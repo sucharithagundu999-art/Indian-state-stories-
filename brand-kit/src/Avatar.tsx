@@ -1,9 +1,10 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {brand} from './brand';
+import {INDIA_PATH} from './indiaPath';
 
 // Profile picture options, 1080x1080. Everything sits inside the central circle that apps crop to.
-export type AvatarVariant = 'tag' | 'ikat' | 'pin';
+export type AvatarVariant = 'tag' | 'ikat' | 'pin' | 'map';
 const BG = 'radial-gradient(circle at 50% 40%, #4A3570 0%, #2A1D46 55%, #160F28 100%)';
 const Y = brand.accent, INK = '#160F28', MAROON = '#8E1630';
 
@@ -62,5 +63,21 @@ const PinMark: React.FC = () => (
   </AbsoluteFill>
 );
 
+// 4. Map of India (official boundary) with the channel name underneath.
+const MapMark: React.FC = () => (
+  <AbsoluteFill style={{background: BG}}>
+    <svg viewBox="0 0 1080 1080" style={{position: 'absolute', inset: 0}}>
+      <g transform="translate(320 95) scale(0.48)">
+        <path d={INDIA_PATH} fill="#0C0818" opacity=".45" transform="translate(14 22)" />
+        <path d={INDIA_PATH} fill={Y} stroke={Y} strokeWidth="3" strokeLinejoin="round" />
+      </g>
+    </svg>
+    <div style={{position: 'absolute', left: 0, right: 0, top: 600, textAlign: 'center', fontFamily: brand.font, lineHeight: 0.98}}>
+      <div style={{fontWeight: 900, fontSize: 104, letterSpacing: -2, color: '#FFFFFF'}}>Indian State</div>
+      <div style={{fontWeight: 900, fontSize: 104, letterSpacing: -2, color: Y}}>Stories</div>
+    </div>
+  </AbsoluteFill>
+);
+
 export const Avatar: React.FC<{variant: AvatarVariant}> = ({variant}) =>
-  variant === 'tag' ? <TagMark /> : variant === 'ikat' ? <IkatMark /> : <PinMark />;
+  variant === 'tag' ? <TagMark /> : variant === 'ikat' ? <IkatMark /> : variant === 'map' ? <MapMark /> : <PinMark />;

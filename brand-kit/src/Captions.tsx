@@ -29,7 +29,8 @@ export const Captions: React.FC<{words: Word[]; groups?: Word[][]}> = ({words, g
   return (
     <AbsoluteFill style={{alignItems: 'center'}}>
       <div style={{
-        position: 'absolute', top: height * brand.captionY, display: 'flex', gap: 24,
+        position: 'absolute', top: height * brand.captionY, left: 70, right: 70, display: 'flex', flexWrap: 'wrap',
+        justifyContent: 'center', columnGap: 24, rowGap: 2, lineHeight: 1.15, textAlign: 'center',
         fontFamily: brand.font, fontWeight: brand.captionWeight, fontSize: brand.captionSize,
         letterSpacing: -0.5, transform: `translateY(${(1 - enter) * 14}px)`, opacity: 0.55 + 0.45 * enter,
       }}>

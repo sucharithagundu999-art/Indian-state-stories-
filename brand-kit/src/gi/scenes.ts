@@ -17,21 +17,29 @@ export const SCENES = [
 
 export type SceneId = (typeof SCENES)[number]['id'];
 
-const GAP = 0.35; // breath between scenes (s)
-export const timeline = (() => {
-  let t = 0.15;
-  const words: Word[] = [];
-  const scenes = SCENES.map((s) => {
-    const w = timeWords(s.text, t);
-    words.push(...w);
-    const start = w[0].start, end = w[w.length - 1].end;
-    t = end + GAP;
-    return {...s, start, end, words: w};
-  });
-  const duration = scenes[scenes.length - 1].end + 2.5;
-  return {words, scenes, duration};
-})();
+import voice from './voice-timeline.json';
 
+// Captions are key phrases timed to the narration (see videos/01-telangana-gi-tags/voice/edit.py).
+// Each phrase's words share its span in proportion to their length, so the highlight follows the voice.
+export const timeline = (() => {
+  const groups: Word[][] = voice.phrases.map((p) => {
+    const ws = p.text.split(' ');
+    const total = ws.reduce((n, w) => n + w.length + 2, 0);
+    let t = p.start;
+    return ws.map((text) => {
+      const d = ((p.end - p.start) * (text.length + 2)) / total;
+      const w = {text, start: t, end: t + d}; t += d; return w;
+    });
+  });
+  const words = groups.flat();
+  const scenes = SCENES.map((s) => {
+    const idx = voice.phrases.map((p, i) => (p.scene === s.id ? i : -1)).filter((i) => i >= 0);
+    const w = idx.flatMap((i) => groups[i]);
+    return {...s, start: w[0].start, end: w[w.length - 1].end, words: w};
+  });
+  const duration = voice.duration + 0.8; // stays under 3:00 for Reels/Shorts
+  return {words, groups, scenes, duration};
+})();
 export const sceneIndex = (id: SceneId) => timeline.scenes.findIndex((s) => s.id === id);
 // Time (s) when a word starting with `prefix` is first spoken in scene `id`.
 export const cue = (id: SceneId, prefix: string) => {

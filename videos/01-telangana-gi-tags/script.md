@@ -19,6 +19,17 @@ Target: about 2 minutes at ~165 words a minute. Scene names match the 3D stages 
 | 10 | Difference | Ante, Pochampally design daaram lo, Gadwal join lo, Narayanpet checks lo, Gollabhama bomma lo. |
 | 11 | Payoff + CTA | Next time saree konetappudu, GI tag check cheyyandi. Follow for more Indian State Stories. |
 
+## Final version (voice take 2)
+The narration was recorded in the speaker's own words (fuller Telugu), not word for word from the table above.
+- Recording: `voice/narration-take2.m4a` (3:36). Edited to **2:59** with cuts only (no speed change) by `voice/edit.py`,
+  which writes `public/gi/narration.m4a` (-14 LUFS) and `brand-kit/src/gi/voice-timeline.json`.
+- Captions are **key phrases** (meaning of each sentence in Telugu-English), not word-for-word, because Whisper cannot
+  transcribe Telugu reliably. Edit the phrases or cut points in `edit.py` and re-run it, then re-render.
+- Cuts (original times): greeting 0:02; restatement 0:30; general line 1:00; repeat 1:10; summary 1:18;
+  duplicate "Pochampalli ikkat cheera" 1:30; 1:34 line; Pochampally summary 1:51; Gadwal summary 2:17;
+  Gollabhama summary 2:51; "each saree is unique" 3:11.
+- The ending captions (2:41 onward in the edit) are a best guess at the meaning: please check them.
+
 ## Recording your voice
 1. Read the narration column top to bottom in one take, at a steady pace (about 2 minutes).
    Phone voice memo is fine: quiet room, phone ~20 cm from your mouth, no music.

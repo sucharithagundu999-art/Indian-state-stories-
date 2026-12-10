@@ -18,11 +18,11 @@ export const chunk = (words: Word[], n = brand.wordsPerCaption) => {
   return out;
 };
 
-export const Captions: React.FC<{words: Word[]}> = ({words}) => {
+export const Captions: React.FC<{words: Word[]; groups?: Word[][]}> = ({words, groups: given}) => {
   const frame = useCurrentFrame();
   const {fps, height} = useVideoConfig();
   const t = frame / fps;
-  const groups = chunk(words);
+  const groups = given ?? chunk(words);
   const g = groups.find((c, i) => t >= c[0].start && t < (groups[i + 1]?.[0].start ?? c[c.length - 1].end + 0.4));
   if (!g) return null;
   const enter = spring({frame: frame - Math.round(g[0].start * fps), fps, config: {damping: 200}, durationInFrames: 6});

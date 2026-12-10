@@ -1,5 +1,5 @@
 import React, {useMemo} from 'react';
-import {AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, spring, Easing} from 'remotion';
+import {AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig, interpolate, spring, Easing} from 'remotion';
 import {ThreeCanvas} from '@remotion/three';
 import {useThree} from '@react-three/fiber';
 import * as THREE from 'three';
@@ -125,17 +125,17 @@ const World: React.FC = () => {
   const sp = (at: number, damping = 12) => spring({frame: f - Math.round(at * fps), fps, config: {damping}});
 
   // hook: tag swings in
-  const hookIn = sp(cue('hook', 'tag'), 9);
-  const swing = Math.sin((t - cue('hook', 'tag')) * 5) * 0.5 * Math.exp(-(t - cue('hook', 'tag')) * 1.2) * (t > cue('hook', 'tag') ? 1 : 0);
+  const hookIn = sp(cue('hook', 'gurthu'), 9);
+  const swing = Math.sin((t - cue('hook', 'gurthu')) * 5) * 0.5 * Math.exp(-(t - cue('hook', 'gurthu')) * 1.2) * (t > cue('hook', 'gurthu') ? 1 : 0);
   // who: stamp
   const stampT = cue('who', 'apply');
   const stampY = interpolate(t, [stampT - 0.5, stampT, stampT + 0.6, stampT + 1.2], [6, 1.55, 1.55, 6], clamp);
   // why: X over the fake
-  const xIn = sp(cue('why', 'Fake'), 14);
+  const xIn = sp(cue('why', 'vaadakoodadhu'), 14);
   // pochampally: threads become cloth
   const weave = ease(t, cue('pochampally', 'tarvaatha'), cue('pochampally', 'tarvaatha') + 1.4);
   // gadwal: border slides in and locks
-  const join = ease(t, cue('gadwal', 'border') - 0.5, cue('gadwal', 'border') + 0.5);
+  const join = ease(t, cue('gadwal', 'Anchu') - 0.5, cue('gadwal', 'Anchu') + 0.5);
   // diff: highlighted swatch
   const diffKeys = ['Pochampally', 'Gadwal', 'Narayanpet', 'Gollabhama'].map((k) => cue('diff', k));
   const diffActive = diffKeys.reduce((a, k, i) => (t >= k ? i : a), -1);
@@ -163,7 +163,7 @@ const World: React.FC = () => {
           <mesh position-y={2.6} castShadow><sphereGeometry args={[0.6, 20, 14]} /><meshStandardMaterial color="#FFD23F" /></mesh>
           <mesh position-y={1.5}><coneGeometry args={[0.45, 1.6, 20]} /><meshStandardMaterial color="#FFD23F" /></mesh>
         </group>
-        <group position={[4, 0, 3]} scale={Math.max(sp(cue('what', 'product')), 0.001)}>
+        <group position={[4, 0, 3]} scale={Math.max(sp(cue('what', 'quality')), 0.001)}>
           <Fabric tex={tex.ikat} w={3} h={4} position={[0, 4.6, 0]} t={t} amp={0.15} />
         </group>
       </group>
@@ -273,18 +273,18 @@ const useProject = () => {
 type Lbl = {scene: SceneId; label: string; at: number; p: [number, number, number]; dx: number; dy: number};
 const LABELS: Lbl[] = [
   {scene: 'what', label: 'Place', at: cue('what', 'place'), p: [-4, 3.2, 3], dx: 80, dy: -240},
-  {scene: 'what', label: 'Product', at: cue('what', 'product'), p: [4, 3.5, 3], dx: -80, dy: -280},
+  {scene: 'what', label: 'Product', at: cue('what', 'quality'), p: [4, 3.5, 3], dx: -80, dy: -280},
   {scene: 'who', label: 'GI Registry · Chennai', at: cue('who', 'Chennai'), p: [0, 7.5, -3], dx: 230, dy: -150},
   {scene: 'why', label: 'GI tagged', at: cue('why', 'peru'), p: [-3.6, 6, 0.4], dx: 60, dy: -300},
-  {scene: 'why', label: 'Fake', at: cue('why', 'Fake'), p: [3.6, 6, 0.4], dx: -60, dy: -300},
+  {scene: 'why', label: 'Fake', at: cue('why', 'vaadakoodadhu'), p: [3.6, 6, 0.4], dx: -60, dy: -300},
   {scene: 'pochampally', label: 'Tie + dye yarn', at: cue('pochampally', 'daaram'), p: [-2.1, 7, 0.2], dx: 120, dy: -330},
   {scene: 'pochampally', label: 'Blurred edges', at: cue('pochampally', 'blur'), p: [0.3, 6.5, 0.5], dx: 140, dy: -320},
   {scene: 'gadwal', label: 'Cotton / silk body', at: cue('gadwal', 'Body'), p: [-2.5, 7, 0.3], dx: 60, dy: -300},
-  {scene: 'gadwal', label: 'Silk + zari border', at: cue('gadwal', 'border'), p: [2.9, 8, 0.3], dx: -80, dy: -380},
+  {scene: 'gadwal', label: 'Silk + zari border', at: cue('gadwal', 'Anchu'), p: [2.9, 8, 0.3], dx: -80, dy: -380},
   {scene: 'gadwal', label: 'Kupadam join', at: cue('gadwal', 'Kupadam'), p: [1.8, 4, 0.3], dx: 60, dy: 170},
   {scene: 'narayanpet', label: 'Checks', at: cue('narayanpet', 'checks'), p: [-1.5, 7, 0.3], dx: -60, dy: -340},
   {scene: 'narayanpet', label: 'Zari border', at: cue('narayanpet', 'zari'), p: [1.5, 1.7, 0.3], dx: 200, dy: -230},
-  {scene: 'gollabhama', label: 'Golla bhama motif', at: cue('gollabhama', 'Golla'), p: [-0.7, 2.2, 0.3], dx: 60, dy: -330},
+  {scene: 'gollabhama', label: 'Golla bhama motif', at: cue('gollabhama', 'bomma'), p: [-0.7, 2.2, 0.3], dx: 60, dy: -330},
 ];
 const DIFF_TXT = ['Daaram lo', 'Join lo', 'Checks lo', 'Bomma lo'];
 
@@ -339,7 +339,8 @@ export const GiTags: React.FC = () => {
         <World />
       </ThreeCanvas>
       <Overlays />
-      <Captions words={timeline.words} />
+      <Captions words={timeline.words} groups={timeline.groups} />
+      <Audio src={staticFile('gi/narration.m4a')} />
     </AbsoluteFill>
   );
 };

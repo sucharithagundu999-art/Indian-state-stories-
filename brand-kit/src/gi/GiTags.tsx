@@ -8,6 +8,7 @@ import {Captions} from '../Captions';
 import {Callout} from '../Callout';
 import {Readout} from '../Readout';
 import {Opener} from '../Opener';
+import {Outro} from '../Outro';
 import {timeline, cue, sceneIndex, SceneId} from './scenes';
 import * as T from './textures';
 
@@ -342,6 +343,7 @@ export const GiTags: React.FC = () => {
       <Overlays />
       <Opener state="Telangana" />
       <Captions words={timeline.words} groups={timeline.groups} />
+      <Outro state="Telangana" />
       <Audio src={staticFile('gi/narration.m4a')} />
     </AbsoluteFill>
   );

@@ -2,11 +2,13 @@ import React from 'react';
 import {Composition} from 'remotion';
 import {Demo} from './Demo';
 import {Monument3D} from './Monument3D';
+import {Avatar} from './Avatar';
 import {GiTags, GI_FRAMES, GI_FPS} from './gi/GiTags';
 export const Root: React.FC = () => (
   <>
     <Composition id="BrandDemo" component={Demo} durationInFrames={210} fps={30} width={1080} height={1920} />
     <Composition id="GiTags" component={GiTags} durationInFrames={GI_FRAMES} fps={GI_FPS} width={1080} height={1920} />
+    <Composition id="Avatar" component={Avatar} durationInFrames={1} fps={30} width={1080} height={1080} defaultProps={{variant: 'tag' as const}} />
     <Composition id="Monument3D" component={Monument3D} durationInFrames={240} fps={30} width={1080} height={1920} />
   </>
 );

@@ -73,7 +73,7 @@ const MapMark: React.FC = () => (
       </g>
     </svg>
     <div style={{position: 'absolute', left: 0, right: 0, top: 600, textAlign: 'center', fontFamily: brand.font, lineHeight: 0.98}}>
-      <div style={{fontWeight: 900, fontSize: 104, letterSpacing: -2, color: '#FFFFFF'}}>Indian State</div>
+      <div style={{fontWeight: 900, fontSize: 104, letterSpacing: -2, color: Y}}>Indian State</div>
       <div style={{fontWeight: 900, fontSize: 104, letterSpacing: -2, color: Y}}>Stories</div>
     </div>
   </AbsoluteFill>

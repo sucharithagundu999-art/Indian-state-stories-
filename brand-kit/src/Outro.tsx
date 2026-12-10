@@ -34,7 +34,7 @@ export const Outro: React.FC<{state?: string}> = ({state}) => {
       <div style={{position: 'absolute', top: 1000, left: 0, right: 0, textAlign: 'center', fontFamily: brand.font}}>
         <div style={{fontWeight: 800, fontSize: 64, color: brand.text, opacity: l1, transform: `translateY(${(1 - l1) * 20}px)`}}>Follow for more</div>
         <div style={{fontWeight: 900, fontSize: 98, letterSpacing: -2.5, lineHeight: 1.02, marginTop: 6, opacity: l2, transform: `translateY(${(1 - l2) * 24}px)`}}>
-          <span style={{color: brand.text}}>Indian State </span><span style={{color: brand.accent}}>Stories</span>
+          <span style={{color: brand.accent}}>Indian State Stories</span>
         </div>
         <div style={{display: 'inline-flex', alignItems: 'center', gap: 18, marginTop: 44, background: brand.accent, color: brand.ink,
           fontWeight: 800, fontSize: 46, padding: '18px 44px', borderRadius: 999, transform: `scale(${btn * pulse})`,

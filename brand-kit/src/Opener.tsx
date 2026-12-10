@@ -25,8 +25,8 @@ export const Opener: React.FC<{state: keyof typeof CAPITALS | string}> = ({state
       <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 45%, #4A3570 0%, #2A1D46 55%, #160F28 100%)',
         transform: `scale(${zoom})`, transformOrigin: `${px}px ${py}px`}}>
         <div style={{position: 'absolute', top: 210, left: 0, right: 0, textAlign: 'center', fontFamily: brand.font, fontWeight: 900,
-          fontSize: 64, letterSpacing: -1.5, color: brand.text, opacity: mapIn}}>
-          Indian State <span style={{color: brand.accent}}>Stories</span>
+          fontSize: 64, letterSpacing: -1.5, color: brand.accent, opacity: mapIn}}>
+          Indian State Stories
         </div>
         <svg width={MAP_W} height={MAP_W * 918 / 800} viewBox="0 0 800 918"
           style={{position: 'absolute', left: MAP_X, top: MAP_Y, opacity: mapIn, transform: `scale(${0.92 + 0.08 * mapIn})`}}>

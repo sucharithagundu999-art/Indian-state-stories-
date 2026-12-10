@@ -325,7 +325,7 @@ const Overlays: React.FC = () => {
       })}
       {s.id === 'cta' && (
         <div style={{position: 'absolute', top: 300, left: 0, right: 0, textAlign: 'center', fontFamily: brand.font, opacity: fade}}>
-          <div style={{fontWeight: 900, fontSize: 84, color: brand.text, letterSpacing: -2, textShadow: '0 4px 20px rgba(0,0,0,.5)'}}>{brand.name}</div>
+          <div style={{fontWeight: 900, fontSize: 84, color: brand.accent, letterSpacing: -2, textShadow: '0 4px 20px rgba(0,0,0,.5)'}}>{brand.name}</div>
           <div style={{fontWeight: 700, fontSize: 40, color: brand.accent, marginTop: 8}}>{brand.handle}</div>
         </div>
       )}

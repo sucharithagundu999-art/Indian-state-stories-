@@ -29,7 +29,7 @@ export const Captions: React.FC<{words: Word[]}> = ({words}) => {
   return (
     <AbsoluteFill style={{alignItems: 'center'}}>
       <div style={{
-        position: 'absolute', top: height * brand.captionY, display: 'flex', gap: 18,
+        position: 'absolute', top: height * brand.captionY, display: 'flex', gap: 24,
         fontFamily: brand.font, fontWeight: brand.captionWeight, fontSize: brand.captionSize,
         letterSpacing: -0.5, transform: `translateY(${(1 - enter) * 14}px)`, opacity: 0.55 + 0.45 * enter,
       }}>
@@ -39,7 +39,7 @@ export const Captions: React.FC<{words: Word[]}> = ({words}) => {
           return (
             <span key={i} style={{
               color: active ? brand.accent : brand.text,
-              transform: `scale(${active ? 1 + 0.08 * pop : 1})`, display: 'inline-block',
+              transform: `scale(${active ? 1 + 0.06 * pop : 1})`, display: 'inline-block',
               textShadow: '0 4px 18px rgba(0,0,0,.45), 0 2px 3px rgba(0,0,0,.6)',
             }}>{w.text}</span>
           );

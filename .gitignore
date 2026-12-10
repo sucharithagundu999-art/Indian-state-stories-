@@ -13,3 +13,4 @@ out/
 *.wav
 !style-guide/*.mp4
 !brand-kit/*.mp4
+!videos/*/*.mp4

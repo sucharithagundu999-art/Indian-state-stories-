@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indian State Stories style</title>
+<meta name="claude:search" content="A style guide for Indian State Stories, a faceless short-form explainer video page in Telugu-English, measured from two reference videos. It shows caption pacing as a timeline, caption, colour and motion rules with what to keep and what to change, a script formula, and a playable 9:16 3D sample clip in the new brand style. Dark sea-blue page with a yellow accent, like a channel's brand bible.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;600;700&display=swap">
+<style>
+/* VOICE everyday creator tool: a channel's brand bible, confident and specific
+   IDEA the style sheet pinned on an editor's wall: one phone frame playing the look, the rhythm drawn as a timeline
+   PICTURE the 9:16 sample clip in a phone frame + a caption-rhythm timeline of both references
+   COLOUR fixed night-sea world: deep #071A3A ground, sea #0E5E8C support, signal yellow #FFD23F accent, white ink
+   TYPE Inter Tight 800 display + Inter text
+   LAYOUT laptop: title and key figures left, phone right; then full-width timeline and two-column rule sections. phone: title, phone, figures */
+:root{color-scheme:dark;--bg:#071A3A;--deep:#0A2752;--sea:#0E5E8C;--ink:#F4F7FB;--mute:#A9B8CF;--acc:#FFD23F;--ref:#E1793A;--line:rgba(255,255,255,.14)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(26px,3vw,34px);font-weight:800;margin-bottom:14px}
+h3{font-size:19px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+.hero{background:linear-gradient(180deg,var(--sea) 0%,var(--deep) 60%,var(--bg) 100%)}
+.top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.lede{font-size:18px;color:#DCE6F3;margin-top:16px}
+.lede b{color:var(--acc)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:26px}
+.fg{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.fg b{display:block;font:800 clamp(28px,3.4vw,38px)/1 "Inter Tight",sans-serif;white-space:nowrap}
+.fg span{font-size:14px;color:var(--mute)}
+.phone{justify-self:center;width:min(100%,300px);aspect-ratio:9/19.5;background:#05070d;border-radius:44px;padding:12px;box-shadow:0 30px 60px rgba(0,0,0,.45),inset 0 0 0 2px #2a3446}
+.phone video{width:100%;height:100%;object-fit:cover;border-radius:33px;display:block;background:#0A3566}
+.cap{text-align:center;color:var(--mute);font-size:14px;margin-top:10px}
+.scroll{overflow-x:auto;display:flex;gap:20px;padding:12px max(5vw,16px);border-block:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.scroll a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:8px 0}
+.scroll a:hover,.scroll a:focus-visible{color:var(--acc)}
+@media(max-width:900px){.scroll{position:static}}
+.fig{position:relative;min-height:230px;margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:600 14px Inter,sans-serif;fill:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:700;color:var(--mute);border-bottom:1px solid var(--line);padding:8px 10px 8px 0}
+td{vertical-align:top;border-bottom:1px solid var(--line);padding:10px 10px 10px 0}
+td:first-child{font-weight:700;width:22%}
+.k{color:var(--acc);font-weight:700}
+.sw{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:12px}
+.chip{border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+.chip i{display:block;height:72px}
+.chip div{padding:8px 12px;font-size:14px}
+.chip div b{display:block;font-size:15px}
+.chip.old{opacity:.7}
+ul.r{margin:0;padding:0;list-style:none}
+ul.r li{padding:10px 0 10px 30px;border-bottom:1px solid var(--line);position:relative}
+ul.r li::before{content:"";position:absolute;left:4px;top:18px;width:12px;height:12px;border-radius:6px;background:var(--acc)}
+.route{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:10px}
+.st{padding:18px 16px 18px 0;border-top:6px solid var(--sea);position:relative}
+.st::before{content:"";position:absolute;top:-13px;left:0;width:20px;height:20px;border-radius:10px;background:var(--acc);border:4px solid var(--bg)}
+.st small{display:block;color:var(--acc);font-weight:700;font-size:14px;margin-bottom:4px}
+.st p{font-size:15px;color:#DCE6F3}
+.st q{display:block;font-style:italic;color:var(--mute);font-size:14px;margin-top:6px}
+.alt{background:var(--deep)}
+.note{font-size:14px;color:var(--mute)}
+code{font:14px/1.4 ui-monospace,monospace;background:rgba(255,255,255,.08);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+@media(max-width:760px){.top,.two{grid-template-columns:minmax(0,1fr)}.phone{width:min(78vw,280px)}.route{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:20px}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 6px 8px 0}td:first-child{width:30%}}
+@media(prefers-reduced-motion:reduce){.phone video{display:none}.phone{background:linear-gradient(180deg,#0E5E8C,#071A3A)}}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div class="wrap top">
+    <div>
+      <h1>Indian State Stories: your style</h1>
+      <p class="lede">Keep the references' <b>rhythm</b>: a "you" hook on frame one, 2–3 word karaoke captions about every 0.9 s, one continuous camera move. Change everything people recognise: <b>colour, typeface, labels, handle, voice</b>.</p>
+      <div class="figs">
+        <div class="fg"><b>0.9 s</b><span>new caption, median</span></div>
+        <div class="fg"><b>2–3</b><span>words per caption</span></div>
+        <div class="fg"><b>~165</b><span>words a minute, est.</span></div>
+        <div class="fg"><b>90–120 s</b><span>video length</span></div>
+        <div class="fg"><b>0</b><span>hard cuts before the end card</span></div>
+        <div class="fg"><b>−14 LUFS</b><span>loudness, music always under</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="phone"><video src="monument_3d.mp4" autoplay muted loop playsinline controls aria-label="Sample clip in the new brand style"></video></div>
+      <div class="cap">3D sample: a monument builds itself as the camera orbits (draft script)</div>
+    </div>
+  </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#rhythm">Rhythm</a><a href="#captions">Captions</a><a href="#colour">Colour</a><a href="#motion">Motion</a><a href="#script">Script formula</a><a href="#voice">Voice &amp; sound</a><a href="#copy">Not a copy</a><a href="#kit">Your kit</a>
+</nav>
+
+<section class="band" id="rhythm"><div class="wrap">
+  <h2>The caption never stops moving: a change every 0.8–1 s</h2>
+  <p>Each tick is a moment the on-screen caption changed, measured from the two references. The gaps hardly vary, so the viewer always has something new to read. The only long pause is the end card.</p>
+  <div class="fig" id="tl"><svg id="tls" role="img" aria-label="Timeline of caption changes in both reference videos"></svg></div>
+  <p class="note">Reference 1: submarine explainer, 92 s, 99 changes. Reference 2: dam explainer, 118 s, 98 changes. Middle half of gaps: 0.7–1.1 s.</p>
+</div></section>
+
+<section class="band alt" id="captions"><div class="wrap">
+  <h2>Captions: same mechanics, your look</h2>
+  <div class="tw"><table>
+    <thead><tr><th>Element</th><th>In the references</th><th>Yours</th></tr></thead>
+    <tbody>
+      <tr><td>Chunk</td><td>2–3 words, split at phrase breaks</td><td>Same. Balanced splits, never one word left alone unless it ends a sentence</td></tr>
+      <tr><td>Highlight</td><td>Spoken word turns orange, no movement</td><td>Spoken word turns <span class="k">signal yellow</span> and pops to 108% scale</td></tr>
+      <tr><td>Entry</td><td>Hard swap</td><td>Rises 14 px while fading in, 0.2 s</td></tr>
+      <tr><td>Typeface</td><td>Rounded bold sans</td><td>Inter Display ExtraBold, tight tracking</td></tr>
+      <tr><td>Position</td><td>Centred, about 79% down</td><td>Centred, 74% down, clear of app buttons</td></tr>
+      <tr><td>Legibility</td><td>White, light shadow</td><td>White, two-layer shadow so it reads on any 3D scene</td></tr>
+      <tr><td>Labels</td><td>White pill, black capitals, thin leader line</td><td>Dark pill with a yellow edge, a yellow dot on the part, line draws itself first</td></tr>
+      <tr><td>Data readout</td><td>Small box ("DEPTH 300 m")</td><td>Big counting number with a progress bar</td></tr>
+      <tr><td>Language</td><td>Telugu-English, romanised</td><td>Same: Telugu-English in Latin letters, English for technical words</td></tr>
+      <tr><td>Watermark</td><td>Handle twice, top and middle</td><td>@indianstatestories once, top left, quiet</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="colour"><div class="wrap two">
+  <div>
+    <h2>Colour: one accent, worlds that change by topic</h2>
+    <p>The references let each topic set its own world: deep ocean blues for the submarine, sky, river and grass for the dam. Keep that. What makes it yours is the accent, which appears on every video in the same places: the spoken word, label edges, readouts.</p>
+    <p class="note">Swatches marked "reference" were sampled from the videos. Use them as a contrast check, not a palette.</p>
+  </div>
+  <div class="sw" id="sw"></div>
+</div></section>
+
+<section class="band alt" id="motion"><div class="wrap two">
+  <div>
+    <h2>Motion: one long camera move, objects explain themselves</h2>
+    <ul class="r">
+      <li><b>No cuts.</b> The camera glides, pushes and orbits continuously; scene changes happen by flying through or zooming into the next part.</li>
+      <li><b>Cutaways.</b> The outer shell opens or turns see-through to show inside parts.</li>
+      <li><b>Build up.</b> Start with something simple (a boat, a river) and add one part per sentence until it becomes the finished thing.</li>
+      <li><b>Arrows for forces.</b> Water pressure, lift and flow get animated arrows; bubbles and particles keep still shots alive.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Your motion signature</h3>
+    <ul class="r">
+      <li>Every label: yellow dot lands, then the line draws, then the pill springs in.</li>
+      <li>Spoken word pops; nothing else bounces.</li>
+      <li>Numbers count up with an eased bar rather than jumping.</li>
+      <li>A slow 1.00 → 1.12 push on held shots so the frame is never still.</li>
+    </ul>
+  </div>
+</div></section>
+
+<section class="band" id="script"><div class="wrap">
+  <h2>Script formula: put the viewer in charge of building it</h2>
+  <div class="route">
+    <div class="st"><small>0–2 s</small><h3>Hook</h3><p>No intro and no logo. The first words cast the viewer as the builder.</p><q>Imagine you want to build a tunnel under the sea…</q></div>
+    <div class="st"><small>2–80 s</small><h3>Add one part at a time</h3><p>Each problem gets one fix, one label and one sentence. "But…" opens the next problem.</p><q>But water pushes back, so you need…</q></div>
+    <div class="st"><small>Last 10 s</small><h3>Payoff</h3><p>Name what they just built and give one surprising real-world fact.</p><q>Congratulations, you just built a…</q></div>
+    <div class="st"><small>Last 3 s</small><h3>Call to action</h3><p>One ask only, over a calm wide shot.</p><q>Follow for the next one.</q></div>
+  </div>
+  <p class="note">Write your own lines and topics; the examples above are placeholders, not from the references.</p>
+</div></section>
+
+<section class="band alt" id="voice"><div class="wrap two">
+  <div>
+    <h2>Voice &amp; sound: yours, steady, always over music</h2>
+    <p>The references are conversational Telugu mixed with English, spoken fast and evenly. If that is how you talk, keep it. Record your own voice; do not imitate theirs.</p>
+    <ul class="r">
+      <li>About 165 words a minute, short sentences, pauses only at "but" and "so".</li>
+      <li>Final mix at −14 LUFS; the references barely change in volume (2.2–2.4 LU range).</li>
+      <li>Music never stops, sitting 18–22 dB under the voice. Use music you own or have licensed.</li>
+      <li>Optional quiet sound effects on reveals: whoosh on the camera move, click on a label.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Captions from your voice</h3>
+    <p>Whisper gives word timings for the karaoke captions. For Telugu-English it needs a larger model and a spelling pass: in tests here the small model could not handle the mixed language. Plan to correct captions by hand, or write your script first and let Whisper only time it.</p>
+  </div>
+</div></section>
+
+<section class="band" id="copy"><div class="wrap two">
+  <div>
+    <h2>Inspired, not a copy</h2>
+    <p>Copy the craft (pace, structure, clarity), never the identity.</p>
+  </div>
+  <ul class="r">
+    <li>Your own accent colour, typeface and label shape; these are what people recognise.</li>
+    <li>Your own page name, handle and logo; never a lookalike of theirs.</li>
+    <li>Your own topics, scripts and 3D models; never reuse their footage, music or wording.</li>
+    <li>Your own voice and phrasing.</li>
+    <li>If you cover a topic they did, find a different angle or a different "you build it" journey.</li>
+  </ul>
+</div></section>
+
+<section class="band alt" id="kit"><div class="wrap two">
+  <div>
+    <h2>Your kit is ready in the project</h2>
+    <p>Remotion components in <code>brand-kit/src</code>: <code>brand.ts</code> (colours, font, handle), <code>Captions.tsx</code> (karaoke captions from Whisper word timings), <code>Callout.tsx</code>, <code>Readout.tsx</code>, and <code>Monument3D.tsx</code>, a real 3D scene (three.js) with shadows, an orbiting camera, and labels that stay pinned to 3D points.</p>
+  </div>
+  <div>
+    <h3>Decided</h3>
+    <ul class="r">
+      <li>Page: Indian State Stories. Each video tells one story about a state: how something there was built, why a border sits where it does, how a city grew.</li>
+      <li>Accent: signal yellow #FFD23F.</li>
+      <li>Language: Telugu-English.</li>
+      <li>Visuals: 3D scenes rendered in code, so every video is made the same way.</li>
+    </ul>
+    <h3 style="margin-top:18px">Still open</h3>
+    <ul class="r">
+      <li>Real handle (the one shown is a placeholder).</li>
+      <li>State map data: must show India's official borders (Survey of India), with a licence that allows a monetised channel.</li>
+    </ul>
+  </div>
+</div></section>
+
+<script>
+{
+const R1=[0.67,1.23,2.53,3.77,4.77,5.53,6.93,7.73,8.6,10.03,10.63,12,13.33,14.1,15.13,16.03,16.73,17.63,18.2,18.53,19.23,19.27,21.2,21.93,22.67,22.93,23.9,24.93,25.97,26.8,27.5,28.7,29.73,30.77,31.83,32.57,33.33,34.4,35.13,35.33,36.07,37.43,38.3,39.3,40.07,40.6,41.33,42.47,43.23,44.2,45.53,45.87,46.73,47.3,48.27,49.47,50.3,51.17,51.9,53.27,54.07,55.47,56.13,56.93,58.1,58.67,59.43,59.93,60.87,61.67,62.47,63.1,63.5,64.23,65.27,66.3,67,67.27,67.33,68.13,68.8,69.6,70.73,71.3,72.23,73.27,74.67,76.03,76.57,78.53,79.07,79.9,80.77,81.33,82.67,83.37,84.2,85.57,87.7];
+const R2=[1.17,2.73,4,5.2,5.63,6.43,7.3,8.2,9.13,10.2,10.77,11.63,12.33,12.77,13.37,14.2,15.53,16.67,17.47,18.53,19.43,20.97,21.87,22.77,25.77,27.27,28.03,28.73,29.17,29.2,29.83,30.77,31.67,32.7,33.6,34.4,35.37,36.43,38.43,40.03,40.97,41.67,43.1,44.47,45.57,46.93,48,49.13,50.23,51.23,51.93,52.97,54.03,54.77,55.67,56.87,56.9,58.03,58.7,59.8,60.6,61.53,62.1,64.63,67.33,68.53,69.43,70.3,71.37,72.53,73.53,74.63,76.03,77,77.97,78.33,79.07,80.53,81.4,82.5,83.13,84.17,85,86.73,87.47,88.6,90.33,91.23,92.17,92.2,92.9,95.6,99.1,100,100.77,101.9,103.03,114.17];
+const rows=[{n:"Submarine",d:91.8,t:R1},{n:"Dam",d:118.2,t:R2}];
+const s=document.getElementById('tls');
+const draw=()=>{
+  const W=s.clientWidth,H=s.clientHeight,narrow=W<520;
+  const L=narrow?80:104,Rm=16,top=20,bot=40,rh=(H-top-bot)/rows.length,max=120;
+  const x=v=>L+(W-L-Rm)*v/max;
+  let o='';
+  rows.forEach((r,i)=>{
+    const y=top+i*rh,mid=y+rh/2;
+    o+=`<rect x="${L}" y="${y+10}" width="${x(r.d)-L}" height="${rh-20}" rx="8" fill="rgba(255,255,255,.06)"/>`;
+    o+=`<text x="0" y="${mid+5}">${r.n}</text>`;
+    o+=r.t.map(t=>`<line x1="${x(t)}" x2="${x(t)}" y1="${y+16}" y2="${y+rh-16}" stroke="#FFD23F" stroke-width="2"/>`).join('');
+    const last=r.t[r.t.length-1];
+    if(r.d-last>3)o+=`<text x="${x(r.d)-4}" y="${y+8}" text-anchor="end" style="fill:#A9B8CF;font-size:13px">end card</text>`;
+  });
+  const step=narrow?30:15;
+  for(let v=0;v<=max;v+=step)o+=`<text x="${x(v)}" y="${H-12}" text-anchor="middle" style="fill:#A9B8CF;font-size:13px">${v}s</text>`;
+  s.innerHTML=o;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+
+const sw=[
+  {c:"#FFD23F",n:"Signal yellow",u:"Yours: spoken word, label edge, readouts"},
+  {c:"#FFFFFF",n:"White",u:"Yours: caption text"},
+  {c:"#0B1020",n:"Ink",u:"Yours: label pills"},
+  {c:"#0C549C",n:"Ocean blue",u:"Reference: underwater world"},
+  {c:"#6CB4CC",n:"Sky water",u:"Reference: outdoor world",old:1},
+  {c:"#E1793A",n:"Orange",u:"Reference highlight: avoid",old:1}
+];
+document.getElementById('sw').innerHTML=sw.map(x=>`<div class="chip${x.old?' old':''}"><i style="background:${x.c}"></i><div><b>${x.n} ${x.c}</b>${x.u}</div></div>`).join('');
+}
+</script>
+</body>
+</html>

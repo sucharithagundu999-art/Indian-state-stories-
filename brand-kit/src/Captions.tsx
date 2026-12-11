@@ -42,6 +42,7 @@ export const Captions: React.FC<{words: Word[]; groups?: Word[][]}> = ({words, g
               color: active ? brand.accent : brand.text,
               transform: `scale(${active ? 1 + 0.06 * pop : 1})`, display: 'inline-block',
               textShadow: '0 4px 18px rgba(0,0,0,.45), 0 2px 3px rgba(0,0,0,.6)',
+              WebkitTextStroke: `10px ${brand.ink}`, paintOrder: 'stroke fill', // dark outline: readable on any background
             }}>{w.text}</span>
           );
         })}

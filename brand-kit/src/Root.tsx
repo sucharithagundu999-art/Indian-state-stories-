@@ -8,7 +8,7 @@ import {Intro, INTRO_FRAMES, INTRO_FPS} from './intro/Intro';
 export const Root: React.FC = () => (
   <>
     <Composition id="BrandDemo" component={Demo} durationInFrames={210} fps={30} width={1080} height={1920} />
-    <Composition id="Intro" component={Intro} durationInFrames={INTRO_FRAMES} fps={INTRO_FPS} width={1080} height={1920} />
+    <Composition id="Intro" component={Intro} durationInFrames={INTRO_FRAMES} fps={INTRO_FPS} width={1080} height={1920} defaultProps={{theme: "night"}} />
     <Composition id="GiTags" component={GiTags} durationInFrames={GI_FRAMES} fps={GI_FPS} width={1080} height={1920} />
     <Composition id="Avatar" component={Avatar} durationInFrames={1} fps={30} width={1080} height={1080} defaultProps={{variant: 'tag' as const}} />
     <Composition id="Monument3D" component={Monument3D} durationInFrames={240} fps={30} width={1080} height={1920} />

@@ -19,11 +19,11 @@ export const Outro: React.FC<{state?: string}> = ({state}) => {
   const pulse = 1 + 0.04 * Math.max(0, Math.sin((lf / fps - 1.4) * 6));
   const cap = state ? CAPITALS[state] : undefined;
   return (
-    <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 40%, #4A3570 0%, #2A1D46 55%, #160F28 100%)', opacity: bg}}>
+    <AbsoluteFill style={{background: brand.bg, opacity: bg}}>
       <svg width={MAP_W} height={MAP_W * 918 / 800} viewBox="0 0 800 918"
         style={{position: 'absolute', left: MAP_X, top: MAP_Y, opacity: map, transform: `scale(${0.9 + 0.1 * map})`}}>
-        <path d={INDIA_PATH} fill="#0C0818" opacity=".4" transform="translate(10 16)" />
-        <path d={INDIA_PATH} fill={brand.accent} stroke={brand.accent} strokeWidth={3} strokeLinejoin="round" />
+        <path d={INDIA_PATH} fill="#020A14" opacity=".45" transform="translate(10 16)" />
+        <path d={INDIA_PATH} fill={brand.map} stroke={brand.map} strokeWidth={3} strokeLinejoin="round" />
         {cap && (
           <g transform={`translate(${cap[0]} ${cap[1] - (1 - pin) * 200})`} opacity={Math.min(1, pin * 3)}>
             <path d="M0 0 C -9 -18, -34 -38, -34 -62 A 34 34 0 1 1 34 -62 C 34 -38, 9 -18, 0 0 Z" fill={brand.ink} stroke="#fff" strokeWidth={5} />

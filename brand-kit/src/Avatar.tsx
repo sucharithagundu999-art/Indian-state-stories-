@@ -65,18 +65,20 @@ const PinMark: React.FC = () => (
 );
 
 // 4. Map of India (official boundary) with the channel name underneath.
-const BADGES: {x: number; y: number; state: string; el: React.ReactNode}[] = [
-  {x: 300, y: 300, state: 'Uttar Pradesh', el: <Taj c={INK} />},
-  {x: 165, y: 330, state: 'Rajasthan', el: <Camel />},
-  {x: 283, y: 600, state: 'Telangana', el: <Charminar c={INK} />},
-  {x: 232, y: 828, state: 'Kerala', el: <Palm />},
-  {x: 655, y: 335, state: 'Assam', el: <Tea c={INK} />},
+// Night-blue look: white picture badges, each picture in its own color.
+const W = '#FFFFFF';
+const BADGES: {x: number; y: number; state: string; color: string; el: React.ReactNode}[] = [
+  {x: 300, y: 300, state: 'Uttar Pradesh', color: '#5C6BC0', el: <Taj c={W} />},
+  {x: 165, y: 330, state: 'Rajasthan', color: '#C68642', el: <Camel />},
+  {x: 283, y: 600, state: 'Telangana', color: brand.home, el: <Charminar c={W} />},
+  {x: 232, y: 828, state: 'Kerala', color: '#388E3C', el: <Palm />},
+  {x: 655, y: 335, state: 'Assam', color: '#2E7D32', el: <Tea c={W} />},
 ];
 
 // Fills the circle: yellow ring, soft glow, a big map with a dot on every state capital.
 const MAP_S = 0.64, MAP_X = 540 - (800 * MAP_S) / 2, MAP_Y = 78;
 const MapMark: React.FC = () => (
-  <AbsoluteFill style={{background: BG}}>
+  <AbsoluteFill style={{background: brand.bg}}>
     <svg viewBox="0 0 1080 1080" style={{position: 'absolute', inset: 0}}>
       <defs>
         <radialGradient id="glow" cx="50%" cy="50%" r="50%">
@@ -88,16 +90,16 @@ const MapMark: React.FC = () => (
       <circle cx="540" cy="540" r="490" fill="none" stroke={Y} strokeWidth="4" opacity=".5" />
       <circle cx="540" cy="540" r="516" fill="none" stroke={Y} strokeWidth="14" />
       <g transform={`translate(${MAP_X} ${MAP_Y}) scale(${MAP_S})`}>
-        <path d={INDIA_PATH} fill="#0C0818" opacity=".5" transform="translate(14 22)" />
-        <path d={INDIA_PATH} fill={Y} stroke={Y} strokeWidth="3" strokeLinejoin="round" />
+        <path d={INDIA_PATH} fill="#020A14" opacity=".5" transform="translate(14 22)" />
+        <path d={INDIA_PATH} fill={brand.map} stroke={brand.map} strokeWidth="3" strokeLinejoin="round" />
         {Object.entries(CAPITALS)
           .filter(([k]) => !BADGES.some((b) => b.state === k))
-          .map(([, [x, y]], i) => <circle key={i} cx={x} cy={y} r="8" fill={INK} opacity=".8" />)}
+          .map(([, [x, y]], i) => <circle key={i} cx={x} cy={y} r="8" fill="#6B5B45" opacity=".8" />)}
         {BADGES.map((b) => (
           <g key={b.state} transform={`translate(${b.x} ${b.y})`}>
-            <circle r="62" fill="#0C0818" opacity=".45" transform="translate(6 10)" />
-            <circle r="62" fill={INK} stroke={Y} strokeWidth="7" />
-            <g transform="scale(0.95)">{b.el}</g>
+            <circle r="62" fill="#020A14" opacity=".45" transform="translate(6 10)" />
+            <circle r="62" fill={W} stroke={Y} strokeWidth="7" />
+            <g transform="scale(0.95)" style={{color: b.color}}>{b.el}</g>
           </g>
         ))}
       </g>

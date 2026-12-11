@@ -22,7 +22,7 @@ export const Opener: React.FC<{state: keyof typeof CAPITALS | string}> = ({state
   const fade = interpolate(t, [1.5, OPENER_SECONDS], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   return (
     <AbsoluteFill style={{opacity: fade}}>
-      <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 45%, #4A3570 0%, #2A1D46 55%, #160F28 100%)',
+      <AbsoluteFill style={{background: brand.bg,
         transform: `scale(${zoom})`, transformOrigin: `${px}px ${py}px`}}>
         <div style={{position: 'absolute', top: 210, left: 0, right: 0, textAlign: 'center', fontFamily: brand.font, fontWeight: 900,
           fontSize: 64, letterSpacing: -1.5, color: brand.accent, opacity: mapIn}}>
@@ -30,8 +30,8 @@ export const Opener: React.FC<{state: keyof typeof CAPITALS | string}> = ({state
         </div>
         <svg width={MAP_W} height={MAP_W * 918 / 800} viewBox="0 0 800 918"
           style={{position: 'absolute', left: MAP_X, top: MAP_Y, opacity: mapIn, transform: `scale(${0.92 + 0.08 * mapIn})`}}>
-          <path d={INDIA_PATH} fill="#0C0818" opacity=".4" transform="translate(10 16)" />
-          <path d={INDIA_PATH} fill={brand.accent} stroke={brand.accent} strokeWidth={3} strokeLinejoin="round" />
+          <path d={INDIA_PATH} fill="#020A14" opacity=".45" transform="translate(10 16)" />
+          <path d={INDIA_PATH} fill={brand.map} stroke={brand.map} strokeWidth={3} strokeLinejoin="round" />
         </svg>
         {/* pin */}
         <svg width={90} height={120} viewBox="0 0 90 120" style={{position: 'absolute', left: px - 45, top: py - 118 - (1 - pin) * 260,

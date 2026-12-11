@@ -2,6 +2,9 @@
 export const brand = {
   name: 'Indian State Stories',
   handle: '@indian.state.stories', // Instagram
+  bg: 'radial-gradient(circle at 50% 40%, #1E5A8C 0%, #10304F 55%, #061424 100%)', // "night blue" background
+  map: '#F3E6C8',        // cream India map
+  home: '#FF8A1F',       // orange: the state a video is about
   accent: '#FFD23F',     // "signal yellow": active-word highlight & accents (refs used orange #E1793A)
   text: '#FFFFFF',
   ink: '#0B1020',        // dark pill / panel color

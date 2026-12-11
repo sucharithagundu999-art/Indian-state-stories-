@@ -1,7 +1,7 @@
 // Brand tokens. Inspired by the reference pacing, but with your own color, type and shapes.
 export const brand = {
   name: 'Indian State Stories',
-  handle: '@indianstatestories', // placeholder until the real handle is chosen
+  handle: '@indian.state.stories', // Instagram
   accent: '#FFD23F',     // "signal yellow": active-word highlight & accents (refs used orange #E1793A)
   text: '#FFFFFF',
   ink: '#0B1020',        // dark pill / panel color

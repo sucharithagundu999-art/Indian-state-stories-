@@ -1,6 +1,6 @@
 # Indian State Stories: style ("my taste")
 
-Page: Indian State Stories (handle placeholder @indianstatestories). One story about an Indian state per video.
+Page: Indian State Stories (Instagram @indian.state.stories). One story about an Indian state per video.
 Language: Telugu-English, romanised captions. Accent: signal yellow #FFD23F. Visuals: 3D scenes rendered in code (Remotion + three.js).
 
 Learned from two reference videos (3D explainers: submarine, 92 s; dam, 118 s).

@@ -7,10 +7,10 @@ import {INDIA_PATH, CAPITALS} from './indiaPath';
 export const OUTRO_SECONDS = 3.2;
 const MAP_W = 520, MAP_X = (1080 - MAP_W) / 2, MAP_Y = 330, K = MAP_W / 800;
 
-export const Outro: React.FC<{state?: string}> = ({state}) => {
+export const Outro: React.FC<{state?: string; seconds?: number}> = ({state, seconds = OUTRO_SECONDS}) => {
   const f = useCurrentFrame();
   const {fps, durationInFrames} = useVideoConfig();
-  const start = durationInFrames - Math.round(OUTRO_SECONDS * fps);
+  const start = durationInFrames - Math.round(seconds * fps);
   const lf = f - start;
   if (lf < 0) return null;
   const sp = (s: number, damping = 14) => spring({frame: lf - Math.round(s * fps), fps, config: {damping}});

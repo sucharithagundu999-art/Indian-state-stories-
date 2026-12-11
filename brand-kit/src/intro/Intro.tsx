@@ -1,43 +1,46 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, spring, Easing} from 'remotion';
-import {brand, timeWords, Word} from '../brand';
+import {brand, Word} from '../brand';
+import voice from './voice-timeline.json';
 import {INDIA_PATH, CAPITALS} from '../indiaPath';
 import {TELANGANA_PATH, STATE_BORDERS_PATH} from '../statePaths';
 import {Charminar, Taj, Camel, Palm, Tea, TagIcon, PinIcon, FoodIcon, DamIcon, RiverIcon, TempleIcon, BathukammaIcon,
-  CropIcon, EconomyIcon, BookIcon, FortIcon, LeaderIcon, TrophyIcon} from '../Icons';
+  CropIcon, EconomyIcon, BookIcon, FortIcon, LeaderIcon, GeoIcon} from '../Icons';
 import {Captions} from '../Captions';
-import {Outro, OUTRO_SECONDS} from '../Outro';
+import {Audio, staticFile} from 'remotion';
+import {Outro} from '../Outro';
 
-// Video 00: channel intro. India map (tilted 3D slab) -> a story in every state -> Telangana lifts out
-// -> the Telangana topics -> episode 1 (GI tags). Timings are drafts until the voice is recorded.
-export const SCRIPT =
-  'India lo 28 states, 8 union territories. Prathi state ki oka different story undhi. ' +
-  'Ee channel lo, prathi state gurinchi detail ga, animated videos tho telusukundam. ' +
-  'Nenu Telangana nunchi. So, mana Telangana tho start cheddam. ' +
-  'GI tags, famous places, food, dams, rivers, temples, festivals, crops, economy, literature, history, leaders, firsts. ' +
-  'Anni okkokkati detail ga. First episode, Telangana GI tags. Follow for more Indian State Stories.';
-
+// Video 00: channel intro, timed to the recorded voice (videos/00-channel-intro/voice/edit.py writes voice-timeline.json).
+// India map (tilted 3D slab) -> a story in every state -> welcome -> Telangana lifts out -> the Telangana topics
+// -> episode 1 (GI tags) -> follow.
 export const INTRO_FPS = 30;
-const words: Word[] = timeWords(SCRIPT, 0.3);
-const at = (text: string, from = 0) => {
-  const i = words.findIndex((w, k) => k >= from && w.text.replace(/[.,]/g, '').toLowerCase() === text.toLowerCase());
-  if (i < 0) throw new Error(`cue word not found: ${text}`);
-  return i;
+// Caption words: each phrase's words share its span in proportion to their length.
+const groups: Word[][] = voice.phrases.map((p) => {
+  const ws = p.text.split(' ');
+  const total = ws.reduce((n, w) => n + w.length + 2, 0);
+  let t = p.start;
+  return ws.map((text) => {
+    const d = ((p.end - p.start) * (text.length + 2)) / total;
+    const w = {text, start: t, end: t + d}; t += d; return w;
+  });
+});
+const words = groups.flat();
+const sceneStart = (id: string) => voice.phrases.find((p) => p.scene === id)!.start;
+export const T = {
+  stories: sceneStart('stories'), welcome: sceneStart('welcome'), channel: sceneStart('channel'), telangana: sceneStart('telangana'),
+  topics: sceneStart('topics'), explore: sceneStart('explore'), episode: sceneStart('episode'), follow: sceneStart('follow'),
+  states: voice.cues.states, uts: voice.cues.uts,
 };
-const wi = {
-  stories: at('Prathi'), channel: at('Ee'), telangana: at('Nenu'), topics: at('GI'),
-  episode: at('First'), follow: at('Follow'),
-};
-export const T = Object.fromEntries(Object.entries(wi).map(([k, i]) => [k, words[i].start])) as Record<keyof typeof wi, number>;
-export const INTRO_DURATION = words[words.length - 1].end + 0.8;
+export const INTRO_DURATION = voice.duration;
 export const INTRO_FRAMES = Math.ceil(INTRO_DURATION * INTRO_FPS);
+export const OUTRO_LEN = INTRO_DURATION - T.follow + 0.2; // end card covers the whole "follow" part
 
 // Color looks. `pics` gives every picture its own color (null = all pictures in the accent color).
 type Theme = {bg: string; map: string; side: string; border: string; dim: string; dimMax: number; tg: string; tgSide: string; tgEdge: string;
   badgeBg: string; ring: string; accent: string; text: string; chipBg: string; chipText: string; pics: Record<string, string> | null};
 const COLORFUL = {gi: '#F2A900', places: '#E53935', food: '#D9772B', dams: '#1E88E5', rivers: '#039BE5', temples: '#FF6F00',
   festivals: '#E91E63', crops: '#43A047', economy: '#00897B', literature: '#8E24AA', history: '#8D6E63', leaders: '#3949AB',
-  firsts: '#F9A825', taj: '#5C6BC0', camel: '#C68642', tea: '#2E7D32', palm: '#388E3C', charminar: '#8D6E63'};
+  firsts: '#F9A825', geography: '#6D4C41', taj: '#5C6BC0', camel: '#C68642', tea: '#2E7D32', palm: '#388E3C', charminar: '#8D6E63'};
 export const THEMES: Record<string, Theme> = {
   purple: {bg: 'radial-gradient(circle at 50% 40%, #4A3570 0%, #2A1D46 55%, #160F28 100%)', map: brand.accent, side: '#B98A12',
     border: '#160F28', dim: '#160F28', dimMax: 0.45, tg: brand.accent, tgSide: '#B98A12', tgEdge: '#FFF6C8',
@@ -55,22 +58,26 @@ const pc = (k: string) => (TH.pics ? TH.pics[k] : TH.ring);
 // Topic chips: one per topic word, appearing as it is spoken.
 // Each topic has a picture: it pops up big over Telangana as the topic is said, and sits in the chip.
 const TOPICS: {label: string; key: string; pic: (c: string) => React.ReactNode}[] = [
-  {label: 'GI tags', key: 'gi', pic: (c) => <TagIcon c={c} />}, {label: 'Famous places', key: 'places', pic: (c) => <PinIcon c={c} />},
-  {label: 'Food', key: 'food', pic: (c) => <FoodIcon c={c} />}, {label: 'Dams', key: 'dams', pic: (c) => <DamIcon c={c} />},
-  {label: 'Rivers', key: 'rivers', pic: () => <RiverIcon />}, {label: 'Temples', key: 'temples', pic: (c) => <TempleIcon c={c} />},
-  {label: 'Festivals', key: 'festivals', pic: () => <BathukammaIcon />}, {label: 'Crops', key: 'crops', pic: () => <CropIcon />},
+  {label: 'Famous places', key: 'places', pic: (c) => <PinIcon c={c} />}, {label: 'Food', key: 'food', pic: (c) => <FoodIcon c={c} />},
+  {label: 'Temples', key: 'temples', pic: (c) => <TempleIcon c={c} />}, {label: 'Festivals', key: 'festivals', pic: () => <BathukammaIcon />},
+  {label: 'Rivers', key: 'rivers', pic: () => <RiverIcon />}, {label: 'Dams', key: 'dams', pic: (c) => <DamIcon c={c} />},
+  {label: 'Geography', key: 'geography', pic: (c) => <GeoIcon c={c} />}, {label: 'Crops', key: 'crops', pic: () => <CropIcon />},
   {label: 'Economy', key: 'economy', pic: () => <EconomyIcon />}, {label: 'Literature', key: 'literature', pic: (c) => <BookIcon c={c} />},
-  {label: 'History', key: 'history', pic: (c) => <FortIcon c={c} />}, {label: 'Leaders', key: 'leaders', pic: (c) => <LeaderIcon c={c} />},
-  {label: 'Firsts', key: 'firsts', pic: (c) => <TrophyIcon c={c} />},
+  {label: 'Leaders', key: 'leaders', pic: (c) => <LeaderIcon c={c} />}, {label: 'History', key: 'history', pic: (c) => <FortIcon c={c} />},
+  {label: 'GI tags', key: 'gi', pic: (c) => <TagIcon c={c} />},
 ];
-const topicStarts = TOPICS.map((tp) => words[at(tp.label.split(' ')[0], wi.topics)].start);
-const currentTopic = (t: number) => (t >= T.episode ? 0 : topicStarts.reduce((cur, s, i) => (t >= s ? i : cur), -1));
+const GI = TOPICS.length - 1;
+const topicStarts = TOPICS.map((tp) => (voice.topics as Record<string, number>)[tp.key]);
+const currentTopic = (t: number) => (t >= T.episode ? GI : topicStarts.slice(0, GI).reduce((cur, s, i) => (t >= s ? i : cur), -1));
 
 const MAP_K = 900 / 800, MAP_W = 900, MAP_H = 918 * MAP_K;
 const TG_C = [300, 590]; // Telangana centre in map units
-const BADGES: {x: number; y: number; key: string; el: (c: string) => React.ReactNode}[] = [
-  {x: 300, y: 300, key: 'taj', el: (c) => <Taj c={c} />}, {x: 165, y: 330, key: 'camel', el: () => <Camel />},
-  {x: 655, y: 335, key: 'tea', el: (c) => <Tea c={c} />}, {x: 232, y: 828, key: 'palm', el: () => <Palm />},
+// Picture badges that stand up on the map: the first wave with "every state has a story", more with "welcome".
+const BADGES: {x: number; y: number; key: string; wave: number; el: (c: string) => React.ReactNode}[] = [
+  {x: 300, y: 300, key: 'taj', wave: 0, el: (c) => <Taj c={c} />}, {x: 165, y: 330, key: 'camel', wave: 0, el: () => <Camel />},
+  {x: 655, y: 335, key: 'tea', wave: 0, el: (c) => <Tea c={c} />}, {x: 232, y: 828, key: 'palm', wave: 0, el: () => <Palm />},
+  {x: 335, y: 730, key: 'temples', wave: 1, el: (c) => <TempleIcon c={c} />}, {x: 238, y: 188, key: 'crops', wave: 1, el: () => <CropIcon />},
+  {x: 150, y: 540, key: 'history', wave: 1, el: (c) => <FortIcon c={c} />}, {x: 545, y: 455, key: 'literature', wave: 1, el: (c) => <BookIcon c={c} />},
 ];
 
 // Camera keyframes: focus point (map units), where it sits on screen, zoom, tilt (deg), spin (deg).
@@ -78,7 +85,8 @@ type Cam = {fx: number; fy: number; sy: number; zoom: number; tilt: number; spin
 const CAMS: [number, Cam][] = [
   [0, {fx: 400, fy: 470, sy: 880, zoom: 0.92, tilt: 8, spin: 0}],
   [T.stories, {fx: 400, fy: 470, sy: 900, zoom: 0.96, tilt: 28, spin: -4}],
-  [T.channel, {fx: 400, fy: 470, sy: 900, zoom: 0.98, tilt: 32, spin: 4}],
+  [T.welcome, {fx: 400, fy: 470, sy: 920, zoom: 1.0, tilt: 30, spin: 4}],
+  [T.channel, {fx: 400, fy: 480, sy: 940, zoom: 1.04, tilt: 36, spin: -3}],
   [T.telangana, {fx: TG_C[0], fy: TG_C[1], sy: 760, zoom: 2.3, tilt: 34, spin: 0}],
   [T.topics, {fx: TG_C[0], fy: TG_C[1], sy: 520, zoom: 2.1, tilt: 22, spin: 0}],
   [T.episode, {fx: TG_C[0], fy: TG_C[1], sy: 500, zoom: 2.3, tilt: 26, spin: 0}],
@@ -156,7 +164,7 @@ export const Intro: React.FC<{theme?: string}> = ({theme = 'night'}) => {
           </svg>
           {/* picture badges stand up out of the map */}
           {BADGES.map((b, i) => {
-            const p = sp(T.stories + 0.4 + i * 0.25, 10, 160) * badgesOut;
+            const p = sp((b.wave ? T.welcome + 0.8 + (i - 4) * 0.3 : T.stories + 0.4 + i * 0.35), 10, 160) * badgesOut;
             return (
               <div key={i} style={{position: 'absolute', left: b.x * MAP_K - 60, top: b.y * MAP_K - 120, width: 120, height: 120,
                 transformOrigin: '60px 120px', transform: `translateZ(2px) rotateX(${-cam.tilt}deg) scale(${p})`}}>
@@ -173,8 +181,9 @@ export const Intro: React.FC<{theme?: string}> = ({theme = 'night'}) => {
       <Headline t={t} sp={sp} />
       <TopicPicture t={t} sp={sp} />
       <TopicChips t={t} sp={sp} />
-      <Captions words={words} />
-      <Outro state="Telangana" />
+      <Outro state="Telangana" seconds={OUTRO_LEN} />
+      <Captions words={words} groups={groups} />
+      <Audio src={staticFile('intro/narration.m4a')} />
     </AbsoluteFill>
   );
 };
@@ -192,16 +201,20 @@ const Headline: React.FC<{t: number; sp: Sp}> = ({t, sp}) => {
     <>
       <div style={{position: 'absolute', top: 190, left: 0, right: 0, display: 'flex', justifyContent: 'center', gap: 40, opacity: show(-1, T.stories + 0.2)}}>
         <div style={{...pill, transform: `scale(${0.6 + 0.4 * sp(0)})`, textAlign: 'center'}}>
-          <div style={{...big, fontSize: 120}}>{count(0, 28)}</div><div style={{...small, color: TH.chipText}}>STATES</div>
+          <div style={{...big, fontSize: 120}}>{count(T.states - 0.9, 28)}</div><div style={{...small, color: TH.chipText}}>STATES</div>
         </div>
-        <div style={{...pill, transform: `scale(${sp(0.6)})`, textAlign: 'center'}}>
-          <div style={{...big, fontSize: 120}}>{count(0.6, 8)}</div><div style={{...small, color: TH.chipText}}>UNION TERRITORIES</div>
+        <div style={{...pill, transform: `scale(${sp(T.uts - 0.4)})`, textAlign: 'center'}}>
+          <div style={{...big, fontSize: 120}}>{count(T.uts - 0.2, 8)}</div><div style={{...small, color: TH.chipText}}>UNION TERRITORIES</div>
         </div>
       </div>
-      <div style={{position: 'absolute', top: 210, left: 60, right: 60, textAlign: 'center', opacity: show(T.stories + 0.2, T.telangana)}}>
+      <div style={{position: 'absolute', top: 210, left: 60, right: 60, textAlign: 'center', opacity: show(T.stories + 0.2, T.welcome)}}>
         <div style={{...big, fontSize: 92, transform: `scale(${sp(T.stories + 0.2)})`}}>Every state,</div>
         <div style={{...big, fontSize: 92, color: TH.text, transform: `scale(${sp(T.stories + 0.4)})`}}>a story</div>
-        <div style={{...small, fontSize: 38, marginTop: 26, opacity: interpolate(t, [T.channel, T.channel + 0.4], [0, 1], clamp)}}>IN DETAIL · ANIMATED</div>
+      </div>
+      <div style={{position: 'absolute', top: 200, left: 40, right: 40, textAlign: 'center', opacity: show(T.welcome, T.telangana)}}>
+        <div style={{...big, fontSize: 60, color: TH.text, letterSpacing: 4, transform: `scale(${sp(T.welcome)})`}}>WELCOME TO</div>
+        <div style={{...big, fontSize: 96, marginTop: 6, transform: `scale(${sp(T.welcome + 0.3, 10)})`}}>Indian State Stories</div>
+        <div style={{...small, fontSize: 38, marginTop: 22, opacity: interpolate(t, [T.channel, T.channel + 0.4], [0, 1], clamp)}}>EVERY STATE · IN DETAIL · ANIMATED</div>
       </div>
       <div style={{position: 'absolute', top: 200, left: 0, right: 0, textAlign: 'center', opacity: show(T.telangana + 0.3, T.topics + 0.1)}}>
         <div style={{...big, fontSize: 60, color: TH.text, letterSpacing: 6}}>STARTING WITH</div>
@@ -219,7 +232,7 @@ const Headline: React.FC<{t: number; sp: Sp}> = ({t, sp}) => {
 const TopicChips: React.FC<{t: number; sp: Sp}> = ({t, sp}) => {
   const out = interpolate(t, [T.follow - 0.4, T.follow], [1, 0], clamp);
   if (t < T.topics - 0.1 || out <= 0) return null;
-  const pick = sp(T.episode + 0.2, 13, 110);
+  const pick = sp(topicStarts[GI] + 0.3, 13, 110);
   const cols = 3, rowH = 92, top = 880;
   return (
     <>
@@ -227,7 +240,7 @@ const TopicChips: React.FC<{t: number; sp: Sp}> = ({t, sp}) => {
         const p = sp(topicStarts[i], 11, 220);
         const row = Math.floor(i / cols), n = Math.min(cols, TOPICS.length - row * cols), col = i % cols;
         const x = 540 + (col - (n - 1) / 2) * 330, y = top + row * rowH;
-        const isGi = i === 0;
+        const isGi = i === GI;
         const gx = isGi ? interpolate(pick, [0, 1], [x, 540]) : x;
         const gy = isGi ? interpolate(pick, [0, 1], [y, 1060]) : y;
         const now = currentTopic(t) === i && t < T.episode;
@@ -267,4 +280,3 @@ const TopicPicture: React.FC<{t: number; sp: Sp}> = ({t, sp}) => {
   );
 };
 
-export const INTRO_OUTRO = OUTRO_SECONDS;

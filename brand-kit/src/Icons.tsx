@@ -178,3 +178,10 @@ export const TrophyIcon: React.FC<{c: string}> = ({c}) => (
     <text y="4" textAnchor="middle" fontSize="38" fill={c} style={T_}>1</text>
   </g>
 );
+export const GeoIcon: React.FC<{c: string}> = ({c}) => (
+  <g fill="currentColor">
+    <circle cx="26" cy="-30" r="11" />
+    <path d="M-48 40 L-14 -22 L4 8 L18 -10 L48 40 Z" />
+    <path d="M-14 -22 L-6 -8 L-12 -4 L-20 -10 Z" fill={c} />
+  </g>
+);

@@ -1,0 +1,246 @@
+{
+ "duration": 80.65,
+ "phrases": [
+  {
+   "scene": "map",
+   "start": 0.43,
+   "end": 2.03,
+   "text": "India is not just"
+  },
+  {
+   "scene": "map",
+   "start": 2.03,
+   "end": 5.6,
+   "text": "28 states, 8 union territories"
+  },
+  {
+   "scene": "stories",
+   "start": 6.11,
+   "end": 8.55,
+   "text": "Every state has a unique story"
+  },
+  {
+   "scene": "stories",
+   "start": 8.65,
+   "end": 10.95,
+   "text": "culture, traditions, geography"
+  },
+  {
+   "scene": "stories",
+   "start": 10.95,
+   "end": 12.75,
+   "text": "and interesting stories."
+  },
+  {
+   "scene": "stories",
+   "start": 13.27,
+   "end": 14.55,
+   "text": "Let's explore them all."
+  },
+  {
+   "scene": "welcome",
+   "start": 16.0,
+   "end": 17.95,
+   "text": "Welcome to Indian State Stories"
+  },
+  {
+   "scene": "welcome",
+   "start": 18.25,
+   "end": 20.1,
+   "text": "Every state of India"
+  },
+  {
+   "scene": "welcome",
+   "start": 20.11,
+   "end": 21.9,
+   "text": "explored in detail."
+  },
+  {
+   "scene": "channel",
+   "start": 21.95,
+   "end": 23.25,
+   "text": "Explained beautifully,"
+  },
+  {
+   "scene": "channel",
+   "start": 23.31,
+   "end": 25.6,
+   "text": "in beautiful animated videos:"
+  },
+  {
+   "scene": "channel",
+   "start": 25.65,
+   "end": 28.75,
+   "text": "specialities, history, interesting facts."
+  },
+  {
+   "scene": "telangana",
+   "start": 29.49,
+   "end": 31.05,
+   "text": "Let's start with Telangana."
+  },
+  {
+   "scene": "telangana",
+   "start": 31.31,
+   "end": 34.45,
+   "text": "Starting from Telangana,"
+  },
+  {
+   "scene": "telangana",
+   "start": 34.53,
+   "end": 36.75,
+   "text": "because every state has its own identity,"
+  },
+  {
+   "scene": "telangana",
+   "start": 37.29,
+   "end": 39.95,
+   "text": "and Telangana has a special story."
+  },
+  {
+   "scene": "topics",
+   "start": 40.22,
+   "end": 41.45,
+   "text": "Famous places,"
+  },
+  {
+   "scene": "topics",
+   "start": 41.49,
+   "end": 42.85,
+   "text": "traditional food,"
+  },
+  {
+   "scene": "topics",
+   "start": 42.93,
+   "end": 44.65,
+   "text": "ancient temples,"
+  },
+  {
+   "scene": "topics",
+   "start": 44.77,
+   "end": 46.25,
+   "text": "famous festivals,"
+  },
+  {
+   "scene": "topics",
+   "start": 46.35,
+   "end": 48.05,
+   "text": "rivers and dams,"
+  },
+  {
+   "scene": "topics",
+   "start": 48.11,
+   "end": 48.49,
+   "text": "geography,"
+  },
+  {
+   "scene": "topics",
+   "start": 48.49,
+   "end": 49.5,
+   "text": "crops,"
+  },
+  {
+   "scene": "topics",
+   "start": 49.55,
+   "end": 51.05,
+   "text": "economy and literature,"
+  },
+  {
+   "scene": "topics",
+   "start": 51.09,
+   "end": 52.0,
+   "text": "great leaders"
+  },
+  {
+   "scene": "topics",
+   "start": 52.03,
+   "end": 53.05,
+   "text": "and historical events."
+  },
+  {
+   "scene": "explore",
+   "start": 53.53,
+   "end": 55.55,
+   "text": "Each topic in detail,"
+  },
+  {
+   "scene": "explore",
+   "start": 55.57,
+   "end": 57.05,
+   "text": "in animated episodes."
+  },
+  {
+   "scene": "episode",
+   "start": 58.77,
+   "end": 61.35,
+   "text": "First episode: Telangana GI tags"
+  },
+  {
+   "scene": "episode",
+   "start": 61.41,
+   "end": 64.45,
+   "text": "Famous products of Telangana"
+  },
+  {
+   "scene": "episode",
+   "start": 64.51,
+   "end": 66.15,
+   "text": "Why a GI tag?"
+  },
+  {
+   "scene": "episode",
+   "start": 66.35,
+   "end": 68.55,
+   "text": "The stories behind them"
+  },
+  {
+   "scene": "episode",
+   "start": 68.73,
+   "end": 70.55,
+   "text": "all in episode one."
+  },
+  {
+   "scene": "follow",
+   "start": 71.39,
+   "end": 73.75,
+   "text": "Follow our journey"
+  },
+  {
+   "scene": "follow",
+   "start": 74.67,
+   "end": 76.45,
+   "text": "Follow Indian State Stories"
+  },
+  {
+   "scene": "follow",
+   "start": 76.49,
+   "end": 78.15,
+   "text": "Oka state, oka story."
+  },
+  {
+   "scene": "follow",
+   "start": 78.31,
+   "end": 79.95,
+   "text": "Let's explore India together!"
+  }
+ ],
+ "topics": {
+  "places": 40.22,
+  "food": 41.49,
+  "temples": 42.93,
+  "festivals": 44.77,
+  "rivers": 46.35,
+  "dams": 47.33,
+  "geography": 48.11,
+  "crops": 48.49,
+  "economy": 49.55,
+  "literature": 50.07,
+  "leaders": 51.09,
+  "history": 52.03,
+  "gi": 60.61
+ },
+ "cues": {
+  "states": 2.03,
+  "uts": 3.81
+ }
+}

@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill} from 'remotion';
 import {brand} from './brand';
-import {INDIA_PATH} from './indiaPath';
+import {INDIA_PATH, CAPITALS} from './indiaPath';
 
 // Profile picture options, 1080x1080. Everything sits inside the central circle that apps crop to.
 export type AvatarVariant = 'tag' | 'ikat' | 'pin' | 'map';
@@ -64,17 +64,31 @@ const PinMark: React.FC = () => (
 );
 
 // 4. Map of India (official boundary) with the channel name underneath.
+// Fills the circle: yellow ring, soft glow, a big map with a dot on every state capital.
+const MAP_S = 0.64, MAP_X = 540 - (800 * MAP_S) / 2, MAP_Y = 78;
 const MapMark: React.FC = () => (
   <AbsoluteFill style={{background: BG}}>
     <svg viewBox="0 0 1080 1080" style={{position: 'absolute', inset: 0}}>
-      <g transform="translate(320 95) scale(0.48)">
-        <path d={INDIA_PATH} fill="#0C0818" opacity=".45" transform="translate(14 22)" />
+      <defs>
+        <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor={Y} stopOpacity=".28" />
+          <stop offset="100%" stopColor={Y} stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="540" cy="380" r="400" fill="url(#glow)" />
+      <circle cx="540" cy="540" r="490" fill="none" stroke={Y} strokeWidth="4" opacity=".5" />
+      <circle cx="540" cy="540" r="516" fill="none" stroke={Y} strokeWidth="14" />
+      <g transform={`translate(${MAP_X} ${MAP_Y}) scale(${MAP_S})`}>
+        <path d={INDIA_PATH} fill="#0C0818" opacity=".5" transform="translate(14 22)" />
         <path d={INDIA_PATH} fill={Y} stroke={Y} strokeWidth="3" strokeLinejoin="round" />
+        {Object.values(CAPITALS).map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r="9" fill={INK} opacity=".85" />
+        ))}
       </g>
     </svg>
-    <div style={{position: 'absolute', left: 0, right: 0, top: 600, textAlign: 'center', fontFamily: brand.font, lineHeight: 0.98}}>
-      <div style={{fontWeight: 900, fontSize: 104, letterSpacing: -2, color: Y}}>Indian State</div>
-      <div style={{fontWeight: 900, fontSize: 104, letterSpacing: -2, color: Y}}>Stories</div>
+    <div style={{position: 'absolute', left: 0, right: 0, top: 655, textAlign: 'center', fontFamily: brand.font, lineHeight: 0.96, textShadow: '0 6px 24px rgba(0,0,0,.55)'}}>
+      <div style={{fontWeight: 900, fontSize: 118, letterSpacing: -3, color: Y}}>Indian State</div>
+      <div style={{fontWeight: 900, fontSize: 118, letterSpacing: -3, color: Y}}>Stories</div>
     </div>
   </AbsoluteFill>
 );

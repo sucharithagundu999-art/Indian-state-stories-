@@ -3,7 +3,8 @@ import {AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, spring, Easi
 import {brand, timeWords, Word} from '../brand';
 import {INDIA_PATH, CAPITALS} from '../indiaPath';
 import {TELANGANA_PATH, STATE_BORDERS_PATH} from '../statePaths';
-import {Charminar, Taj, Camel, Palm, Tea} from '../Icons';
+import {Charminar, Taj, Camel, Palm, Tea, TagIcon, PinIcon, FoodIcon, DamIcon, RiverIcon, TempleIcon, BathukammaIcon,
+  CropIcon, EconomyIcon, BookIcon, FortIcon, LeaderIcon, TrophyIcon} from '../Icons';
 import {Captions} from '../Captions';
 import {Outro, OUTRO_SECONDS} from '../Outro';
 
@@ -32,8 +33,17 @@ export const INTRO_DURATION = words[words.length - 1].end + 0.8;
 export const INTRO_FRAMES = Math.ceil(INTRO_DURATION * INTRO_FPS);
 
 // Topic chips: one per topic word, appearing as it is spoken.
-const TOPICS = ['GI tags', 'Famous places', 'Food', 'Dams', 'Rivers', 'Temples', 'Festivals', 'Crops', 'Economy', 'Literature', 'History', 'Leaders', 'Firsts'];
-const topicStarts = TOPICS.map((tp) => words[at(tp.split(' ')[0], wi.topics)].start);
+// Each topic has a picture: it pops up big over Telangana as the topic is said, and sits in the chip.
+const C = '#160F28';
+const TOPICS: {label: string; pic: React.ReactNode}[] = [
+  {label: 'GI tags', pic: <TagIcon c={C} />}, {label: 'Famous places', pic: <PinIcon c={C} />},
+  {label: 'Food', pic: <FoodIcon c={C} />}, {label: 'Dams', pic: <DamIcon c={C} />}, {label: 'Rivers', pic: <RiverIcon />},
+  {label: 'Temples', pic: <TempleIcon c={C} />}, {label: 'Festivals', pic: <BathukammaIcon />}, {label: 'Crops', pic: <CropIcon />},
+  {label: 'Economy', pic: <EconomyIcon />}, {label: 'Literature', pic: <BookIcon c={C} />}, {label: 'History', pic: <FortIcon c={C} />},
+  {label: 'Leaders', pic: <LeaderIcon c={C} />}, {label: 'Firsts', pic: <TrophyIcon c={C} />},
+];
+const topicStarts = TOPICS.map((tp) => words[at(tp.label.split(' ')[0], wi.topics)].start);
+const currentTopic = (t: number) => (t >= T.episode ? 0 : topicStarts.reduce((cur, s, i) => (t >= s ? i : cur), -1));
 
 const Y = brand.accent, INK = '#160F28', SIDE = '#B98A12', BG = 'radial-gradient(circle at 50% 40%, #4A3570 0%, #2A1D46 55%, #160F28 100%)';
 const MAP_K = 900 / 800, MAP_W = 900, MAP_H = 918 * MAP_K;
@@ -121,7 +131,7 @@ export const Intro: React.FC = () => {
           ))}
           <svg viewBox="0 0 800 918" width={MAP_W} height={MAP_H} style={{position: 'absolute', transform: `translateZ(${0.6 + 34 * lift}px)`}}>
             <path d={TELANGANA_PATH} fill={Y} stroke="#FFF6C8" strokeWidth={3 * lift} strokeLinejoin="round" />
-            <g transform={`translate(${TG_C[0]} ${TG_C[1]}) scale(${0.5 * sp(T.telangana + 0.6, 12)})`}><circle r="62" fill={INK} /><Charminar c={INK} /></g>
+            <g transform={`translate(${TG_C[0]} ${TG_C[1]}) scale(${0.5 * sp(T.telangana + 0.6, 12) * interpolate(t, [T.topics - 0.3, T.topics], [1, 0], clamp)})`}><circle r="62" fill={INK} /><Charminar c={INK} /></g>
           </svg>
           {/* picture badges stand up out of the map */}
           {BADGES.map((b, i) => {
@@ -140,6 +150,7 @@ export const Intro: React.FC = () => {
       </AbsoluteFill>
 
       <Headline t={t} sp={sp} />
+      <TopicPicture t={t} sp={sp} />
       <TopicChips t={t} sp={sp} />
       <Captions words={words} />
       <Outro state="Telangana" />
@@ -191,25 +202,47 @@ const TopicChips: React.FC<{t: number; sp: Sp}> = ({t, sp}) => {
   const cols = 3, rowH = 92, top = 880;
   return (
     <>
-      {TOPICS.map((tp, i) => {
+      {TOPICS.map(({label: tp, pic}, i) => {
         const p = sp(topicStarts[i], 11, 220);
         const row = Math.floor(i / cols), n = Math.min(cols, TOPICS.length - row * cols), col = i % cols;
         const x = 540 + (col - (n - 1) / 2) * 330, y = top + row * rowH;
         const isGi = i === 0;
         const gx = isGi ? interpolate(pick, [0, 1], [x, 540]) : x;
         const gy = isGi ? interpolate(pick, [0, 1], [y, 1060]) : y;
-        const sc = isGi ? 1 + 0.9 * pick : 1;
+        const now = currentTopic(t) === i && t < T.episode;
+        const sc = (isGi ? 1 + 0.9 * pick : 1) * (now ? 1.12 : 1);
         const op = isGi ? 1 : 1 - pick * 0.85;
         return (
           <div key={tp} style={{position: 'absolute', left: gx, top: gy, transform: `translate(-50%, -50%) scale(${p * sc})`, opacity: op * out,
-            background: isGi && pick > 0.5 ? Y : brand.ink, color: isGi && pick > 0.5 ? INK : brand.text,
-            border: `3px solid ${Y}`, borderRadius: 40, padding: '10px 26px', whiteSpace: 'nowrap',
-            fontFamily: brand.font, fontWeight: 800, fontSize: 40, boxShadow: '0 8px 24px rgba(0,0,0,.35)'}}>
+            background: brand.ink, color: now || (isGi && pick > 0.5) ? Y : brand.text,
+            border: `${now ? 5 : 3}px solid ${Y}`, borderRadius: 40, padding: '6px 24px 6px 12px', whiteSpace: 'nowrap',
+            display: 'flex', alignItems: 'center', gap: 8,
+            fontFamily: brand.font, fontWeight: 800, fontSize: 38, boxShadow: '0 8px 24px rgba(0,0,0,.35)'}}>
+            <svg viewBox="-55 -55 110 110" width={50} height={50}>{pic}</svg>
             {tp}
           </div>
         );
       })}
     </>
+  );
+};
+
+// The big picture over Telangana: swaps to the topic being said, with a pop each time.
+const TopicPicture: React.FC<{t: number; sp: Sp}> = ({t, sp}) => {
+  const cur = currentTopic(t);
+  const out = interpolate(t, [T.follow - 0.4, T.follow], [1, 0], clamp);
+  if (cur < 0 || out <= 0) return null;
+  const since = t >= T.episode ? T.episode + 0.2 : topicStarts[cur];
+  const pop = sp(since, 9, 260);
+  const r = t >= T.episode ? 150 : 130;
+  return (
+    <div style={{position: 'absolute', left: 540 - r, top: 545 - r, width: r * 2, height: r * 2, opacity: out,
+      transform: `scale(${0.6 + 0.4 * pop}) rotate(${(1 - pop) * -10}deg)`, filter: 'drop-shadow(0 14px 30px rgba(0,0,0,.5))'}}>
+      <svg viewBox="-70 -70 140 140" width={r * 2} height={r * 2}>
+        <circle r="64" fill={C} stroke={Y} strokeWidth="5" />
+        <g transform="scale(0.92)">{TOPICS[cur].pic}</g>
+      </svg>
+    </div>
   );
 };
 

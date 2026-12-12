@@ -1,5 +1,5 @@
 {
- "duration": 177.736,
+ "duration": 177.111,
  "phrases": [
   {
    "scene": "hook",
@@ -63,13 +63,13 @@
   },
   {
    "scene": "nirmal",
-   "start": 19.74,
-   "end": 20.519,
+   "start": 19.76,
+   "end": 20.53,
    "text": "Famous wooden toys,"
   },
   {
    "scene": "nirmal",
-   "start": 20.519,
+   "start": 20.53,
    "end": 21.34,
    "text": "made from local wood"
   },
@@ -105,55 +105,55 @@
   },
   {
    "scene": "nirmal",
-   "start": 33.44,
+   "start": 33.42,
    "end": 35.68,
    "text": "all kinds of Nirmal toys!"
   },
   {
    "scene": "cheriyal",
-   "start": 36.74,
-   "end": 38.3,
+   "start": 36.76,
+   "end": 38.44,
    "text": "Next: Cheriyal!"
   },
   {
    "scene": "cheriyal",
-   "start": 38.69,
-   "end": 39.557,
+   "start": 38.84,
+   "end": 40.592,
    "text": "No TV, no cinema\u2026"
   },
   {
    "scene": "cheriyal",
-   "start": 39.557,
-   "end": 40.68,
+   "start": 40.592,
+   "end": 42.86,
    "text": "how were stories told?"
   },
   {
    "scene": "cheriyal",
-   "start": 43.32,
+   "start": 42.86,
    "end": 45.52,
    "text": "Cheriyal scroll paintings!"
   },
   {
    "scene": "cheriyal",
    "start": 45.9,
-   "end": 46.89,
+   "end": 46.82,
    "text": "Red background,"
   },
   {
    "scene": "cheriyal",
-   "start": 46.89,
-   "end": 47.88,
+   "start": 46.82,
+   "end": 47.74,
    "text": "on cotton cloth"
   },
   {
    "scene": "cheriyal",
-   "start": 48.14,
-   "end": 50.401,
+   "start": 48.16,
+   "end": 50.405,
    "text": "Ramayanam, Mahabharatam,"
   },
   {
    "scene": "cheriyal",
-   "start": 50.401,
+   "start": 50.405,
    "end": 51.06,
    "text": "Puranas"
   },
@@ -165,7 +165,7 @@
   },
   {
    "scene": "cheriyal",
-   "start": 54.72,
+   "start": 54.7,
    "end": 57.02,
    "text": "Storytellers carried these scrolls"
   },
@@ -214,12 +214,12 @@
   {
    "scene": "karimnagar",
    "start": 70.04,
-   "end": 72.74,
+   "end": 72.72,
    "text": "twisted and curled"
   },
   {
    "scene": "karimnagar",
-   "start": 73.08,
+   "start": 73.06,
    "end": 76.46,
    "text": "into flowers, leaves, birds"
   },
@@ -232,254 +232,260 @@
   {
    "scene": "karimnagar",
    "start": 80.46,
-   "end": 81.911,
+   "end": 81.899,
    "text": "It takes patience"
   },
   {
    "scene": "karimnagar",
-   "start": 81.911,
-   "end": 83.02,
+   "start": 81.899,
+   "end": 83.0,
    "text": "and precision"
   },
   {
    "scene": "karimnagar",
-   "start": 83.02,
+   "start": 83.0,
    "end": 83.92,
    "text": "a lot of it!"
   },
   {
    "scene": "adilabad",
-   "start": 84.32,
-   "end": 85.56,
+   "start": 84.34,
+   "end": 86.4,
    "text": "Next: Adilabad!"
   },
   {
    "scene": "adilabad",
-   "start": 86.42,
-   "end": 88.184,
+   "start": 86.44,
+   "end": 88.194,
    "text": "Dokra: a traditional"
   },
   {
    "scene": "adilabad",
-   "start": 88.184,
+   "start": 88.194,
    "end": 89.86,
    "text": "metal-casting craft"
   },
   {
    "scene": "adilabad",
-   "start": 90.16,
-   "end": 91.576,
+   "start": 90.18,
+   "end": 91.586,
    "text": "A design in wax,"
   },
   {
    "scene": "adilabad",
-   "start": 91.576,
+   "start": 91.586,
    "end": 93.08,
    "text": "then a clay mould"
   },
   {
    "scene": "adilabad",
-   "start": 93.86,
-   "end": 97.331,
+   "start": 94.1,
+   "end": 96.381,
    "text": "Heated, the wax drains out\u2026"
   },
   {
    "scene": "adilabad",
-   "start": 97.331,
-   "end": 100.16,
+   "start": 96.381,
+   "end": 98.24,
    "text": "molten metal poured in"
   },
   {
    "scene": "adilabad",
-   "start": 100.49,
-   "end": 102.622,
+   "start": 100.18,
+   "end": 102.492,
    "text": "Clay broken open\u2026"
   },
   {
    "scene": "adilabad",
-   "start": 102.622,
-   "end": 104.88,
+   "start": 102.492,
+   "end": 104.94,
    "text": "a metal sculpture!"
   },
   {
    "scene": "adilabad",
-   "start": 105.04,
+   "start": 105.1,
    "end": 107.54,
    "text": "This is lost-wax casting!"
   },
   {
    "scene": "pembarthi",
-   "start": 107.54,
-   "end": 110.22,
+   "start": 108.14,
+   "end": 110.18,
    "text": "Next: Pembarthi!"
   },
   {
    "scene": "pembarthi",
-   "start": 110.54,
-   "end": 112.346,
+   "start": 110.18,
+   "end": 112.199,
    "text": "Intricate designs"
   },
   {
    "scene": "pembarthi",
-   "start": 112.346,
-   "end": 113.94,
+   "start": 112.199,
+   "end": 113.98,
    "text": "on brass sheets"
   },
   {
    "scene": "pembarthi",
-   "start": 114.46,
-   "end": 117.953,
+   "start": 114.44,
+   "end": 118.027,
    "text": "Mythological figures, floral patterns,"
   },
   {
    "scene": "pembarthi",
-   "start": 117.953,
-   "end": 119.7,
+   "start": 118.027,
+   "end": 119.82,
    "text": "motifs, all by hand"
   },
   {
    "scene": "pembarthi",
-   "start": 120.9,
-   "end": 123.217,
+   "start": 120.6,
+   "end": 123.113,
    "text": "Temple decorations,"
   },
   {
    "scene": "pembarthi",
-   "start": 123.217,
-   "end": 124.68,
+   "start": 123.113,
+   "end": 124.7,
    "text": "lamps, d\u00e9cor"
   },
   {
    "scene": "hyderabad",
-   "start": 125.8,
-   "end": 127.94,
+   "start": 125.78,
+   "end": 127.96,
    "text": "Last destination: Hyderabad!"
   },
   {
    "scene": "hyderabad",
-   "start": 128.4,
-   "end": 130.18,
+   "start": 128.42,
+   "end": 130.182,
    "text": "Colourful lac bangles"
   },
   {
    "scene": "hyderabad",
-   "start": 130.18,
-   "end": 132.3,
+   "start": 130.182,
+   "end": 132.28,
    "text": "of Laad Bazaar, Charminar"
   },
   {
    "scene": "hyderabad",
-   "start": 132.3,
-   "end": 135.732,
+   "start": 132.5,
+   "end": 135.828,
    "text": "Lac heated, colours mixed,"
   },
   {
    "scene": "hyderabad",
-   "start": 135.732,
-   "end": 138.24,
+   "start": 135.828,
+   "end": 138.26,
    "text": "shaped into bangles"
   },
   {
    "scene": "hyderabad",
-   "start": 139.3,
-   "end": 140.513,
+   "start": 138.26,
+   "end": 140.248,
    "text": "decorated with"
   },
   {
    "scene": "hyderabad",
-   "start": 140.513,
-   "end": 141.9,
+   "start": 140.248,
+   "end": 142.52,
    "text": "stones and beads"
   },
   {
    "scene": "hyderabad",
-   "start": 142.5,
-   "end": 144.52,
+   "start": 142.52,
+   "end": 143.288,
    "text": "A special place in"
   },
   {
    "scene": "hyderabad",
-   "start": 144.52,
-   "end": 146.28,
+   "start": 143.288,
+   "end": 144.44,
    "text": "Hyderabad wedding shopping!"
   },
   {
    "scene": "ending",
-   "start": 148.42,
-   "end": 150.003,
+   "start": 146.98,
+   "end": 148.857,
    "text": "From Nirmal toys"
   },
   {
    "scene": "ending",
-   "start": 150.003,
-   "end": 152.377,
+   "start": 148.857,
+   "end": 151.673,
    "text": "to Hyderabad lac bangles"
   },
   {
    "scene": "ending",
-   "start": 152.377,
-   "end": 155.84,
+   "start": 151.673,
+   "end": 155.78,
    "text": "each with its own identity, history"
   },
   {
    "scene": "ending",
-   "start": 155.84,
-   "end": 156.6,
+   "start": 155.78,
+   "end": 156.82,
    "text": "and tradition"
   },
   {
    "scene": "ending",
-   "start": 157.08,
-   "end": 158.484,
+   "start": 156.82,
+   "end": 158.323,
    "text": "Not just products:"
   },
   {
    "scene": "ending",
-   "start": 158.484,
-   "end": 160.2,
+   "start": 158.323,
+   "end": 160.16,
    "text": "symbols of our culture"
   },
   {
    "scene": "ending",
-   "start": 160.2,
-   "end": 162.938,
+   "start": 160.96,
+   "end": 163.983,
    "text": "Support local artisans,"
   },
   {
    "scene": "ending",
-   "start": 162.938,
-   "end": 165.2,
+   "start": 163.983,
+   "end": 166.48,
    "text": "preserve our crafts"
   },
   {
    "scene": "ending",
-   "start": 165.32,
-   "end": 167.53,
+   "start": 166.48,
+   "end": 167.79,
    "text": "Our traditions matter,"
   },
   {
    "scene": "ending",
-   "start": 167.53,
-   "end": 169.64,
+   "start": 167.79,
+   "end": 169.04,
    "text": "they need our support"
   },
   {
    "scene": "ending",
-   "start": 170.09,
-   "end": 172.114,
+   "start": 169.7,
+   "end": 171.22,
    "text": "See you in the next episode!"
   },
   {
    "scene": "ending",
-   "start": 172.114,
-   "end": 174.788,
+   "start": 171.48,
+   "end": 173.16,
    "text": "Until then, keep exploring Telangana!"
   },
   {
    "scene": "ending",
-   "start": 174.788,
-   "end": 176.74,
+   "start": 173.32,
+   "end": 175.46,
    "text": "Follow Indian State Stories"
+  },
+  {
+   "scene": "ending",
+   "start": 175.74,
+   "end": 176.34,
+   "text": "Thank you!"
   }
  ],
  "steps": {
@@ -493,39 +499,39 @@
   "cheriyal": [
    45.9,
    46.88,
-   48.14,
-   54.72
+   48.16,
+   54.7
   ],
   "karimnagar": [
    66.52,
    70.04,
-   73.08,
+   73.06,
    80.46
   ],
   "adilabad": [
-   90.16,
-   92.64,
-   93.86,
-   97.24,
-   100.49
+   90.18,
+   92.66,
+   94.1,
+   96.78,
+   100.18
   ],
   "pembarthi": [
-   110.54,
-   114.46,
-   120.9
+   110.18,
+   114.44,
+   120.6
   ],
   "hyderabad": [
-   134.72,
-   136.48,
-   137.2,
-   139.3
+   132.5,
+   134.38,
+   136.74,
+   138.26
   ]
  },
  "cues": {
   "wooden": 0.5,
   "silver": 2.26,
   "crafts": 3.46,
-  "next": 170.09,
-  "until": 171.82
+  "next": 169.7,
+  "until": 171.48
  }
 }

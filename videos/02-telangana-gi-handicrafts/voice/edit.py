@@ -1,4 +1,4 @@
-"""Episode 2 voice edit (final recording, 3:08). Every sentence is kept; only long silences are shortened
+"""Episode 2 voice edit (final recording, 2:57). Every sentence is kept; only long silences are shortened
 (no speed-up). Captions are short English phrases with the meaning of each sentence, timed to Whisper segments.
 
 Run:  /opt/video-tools/venv/bin/python -I videos/02-telangana-gi-handicrafts/voice/edit.py
@@ -10,7 +10,7 @@ import numpy as np
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-SRC = HERE / 'crafts-final-raw.m4a'
+SRC = HERE / 'crafts-final2-raw.m4a'
 SR = 16000
 HOP = 0.02
 SPEECH_DB = -45      # louder than this = voice
@@ -64,29 +64,31 @@ CAPS = {
     41: ('hyderabad', ['Colourful lac bangles', 'of Laad Bazaar, Charminar']),
     42: ('hyderabad', ['Lac heated, colours mixed,', 'shaped into bangles']),
     43: ('hyderabad', ['decorated with', 'stones and beads']),
-    44: ('hyderabad', ['A special place in']),
-    45: ('hyderabad', ['Hyderabad wedding shopping!']),
-    46: ('ending', ['From Nirmal toys', 'to Hyderabad lac bangles', 'each with its own identity, history']),
-    47: ('ending', ['and tradition']),
-    48: ('ending', ['Not just products:', 'symbols of our culture']),
-    49: ('ending', ['Support local artisans,', 'preserve our crafts']),
-    50: ('ending', ['Our traditions matter,', 'they need our support']),
-    51: ('ending', ['See you in the next episode!', 'Until then, keep exploring Telangana!', 'Follow Indian State Stories']),
+    44: ('hyderabad', ['A special place in', 'Hyderabad wedding shopping!']),
+    45: ('ending', ['From Nirmal toys', 'to Hyderabad lac bangles', 'each with its own identity, history']),
+    46: ('ending', ['and tradition']),
+    47: ('ending', ['Not just products:', 'symbols of our culture']),
+    48: ('ending', ['Support local artisans,', 'preserve our crafts']),
+    49: ('ending', ['Our traditions matter,', 'they need our support']),
+    50: ('ending', ['See you in the next episode!']),
+    51: ('ending', ['Until then, keep exploring Telangana!']),
+    52: ('ending', ['Follow Indian State Stories']),
+    53: ('ending', ['Thank you!']),
 }
-# Step cues: (segment, word it starts on or None = segment start)
+# Step cues: (segment, word it starts on, an original time in seconds, or None = segment start)
 STEPS = {
     'nirmal': [(7, 'wood,'), (8, None), (9, None), (10, None), (11, None)],
     'cheriyal': [(16, None), (16, 'red'), (17, None), (19, None)],
     'karimnagar': [(24, None), (25, None), (26, None), (28, None)],
     'adilabad': [(32, None), (32, 'clay'), (33, None), (33, 'molten'), (34, None)],
     'pembarthi': [(37, None), (38, None), (39, None)],
-    'hyderabad': [(42, 'heated'), (42, 'colours'), (42, 'bangles'), (43, None)],
+    'hyderabad': [(42, None), (42, 135.0), (42, 'prepared'), (43, None)],
 }
-CUES = {'wooden': (0, 'wooden'), 'silver': (0, 'beautiful'), 'crafts': (1, None), 'next': (51, None), 'until': (51, 'Until')}
+CUES = {'wooden': (0, 'wooden'), 'silver': (0, 'beautiful'), 'crafts': (1, None), 'next': (50, None), 'until': (51, None)}
 
 
 def main():
-    segs = json.load(open(HERE / 'whisper-final-en.json'))['segments']
+    segs = json.load(open(HERE / 'whisper-final2-en.json'))['segments']
     raw = subprocess.run(['ffmpeg', '-loglevel', 'error', '-i', str(SRC), '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'],
                          capture_output=True, check=True).stdout
     x = np.frombuffer(raw, dtype=np.float32)
@@ -133,6 +135,7 @@ def main():
     def at(i, word):
         s = segs[i]
         if word is None: return round(new(s['start']), 3)
+        if isinstance(word, float): return round(new(word), 3)  # an original time
         w = next(w for w in s['words'] if w['word'].strip().lower().startswith(word.lower()))
         return round(new(w['start']), 3)
 

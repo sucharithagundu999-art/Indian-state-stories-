@@ -4,6 +4,7 @@ import {brand, Word} from '../brand';
 import voice from './voice-timeline.json';
 import {TG_OUTLINE, TG_NEIGHBOURS, TG_PLACES, TG_CENTER, TG_WIDTH} from '../tgMap';
 import {Captions} from '../Captions';
+import {Handle} from '../Handle';
 import {Opener} from '../Opener';
 import {Outro, OUTRO_SECONDS} from '../Outro';
 import {NirmalArt, CheriyalArt, FiligreeArt, DokraArt, PembarthiArt, LacArt, ArtProps} from './Arts';
@@ -124,6 +125,7 @@ export const Crafts: React.FC = () => {
       <Ending t={t} sp={sp} />
       <Opener state="Telangana" bg={BG} />
       <Outro state="Telangana" seconds={OUTRO_LEN} bg={BG} />
+      <Handle outroSeconds={OUTRO_LEN} />
       <Captions words={words} groups={groups} />
       <Sequence from={Math.round(VOICE_AT * CRAFTS_FPS)}><Audio src={staticFile('crafts/narration.m4a')} /></Sequence>
     </AbsoluteFill>
@@ -290,7 +292,7 @@ const CraftStage: React.FC<{t: number; sp: Sp}> = ({t, sp}) => {
 
 // ---- ending: every craft back on the map, a callout to its place, then "next episode" ----
 const END_SPOTS: Record<string, [number, number]> = {
-  adilabad: [250, 470], nirmal: [130, 720], hyderabad: [160, 1010], karimnagar: [900, 520], cheriyal: [940, 790], pembarthi: [900, 1060],
+  adilabad: [250, 470], nirmal: [185, 720], hyderabad: [200, 1010], karimnagar: [900, 520], cheriyal: [940, 790], pembarthi: [900, 1060],
 };
 const Ending: React.FC<{t: number; sp: Sp}> = ({t, sp}) => {
   if (t < S.ending.start) return null;

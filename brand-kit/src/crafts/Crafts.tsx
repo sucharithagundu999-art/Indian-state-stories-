@@ -1,6 +1,7 @@
 import React from 'react';
-import {AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, spring, Easing} from 'remotion';
-import {brand, timeWords, Word} from '../brand';
+import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig, interpolate, spring, Easing} from 'remotion';
+import {brand, Word} from '../brand';
+import voice from './voice-timeline.json';
 import {TG_OUTLINE, TG_NEIGHBOURS, TG_PLACES, TG_CENTER, TG_WIDTH} from '../tgMap';
 import {Captions} from '../Captions';
 import {Opener} from '../Opener';
@@ -9,7 +10,7 @@ import {NirmalArt, CheriyalArt, FiligreeArt, DokraArt, PembarthiArt, LacArt, Art
 
 // Video 02: Telangana GI handicrafts. For each craft: fly over the Telangana map to the place (pin + label + journey
 // line), then the map tucks into the corner and the craft picture builds step by step as the process is described.
-// Script: videos/02-telangana-gi-handicrafts/script.md. Timings are drafts until the voice is recorded.
+// Script: videos/02-telangana-gi-handicrafts/script.md. Timings follow the recorded voice.
 export const CRAFTS_FPS = 30;
 const BG = 'radial-gradient(circle at 50% 36%, #D9774A 0%, #A9452A 50%, #5A1E12 100%)'; // terracotta look
 const INK = '#2B140C', CREAM = '#F6E7C8';
@@ -29,11 +30,10 @@ export const SCENES: Scene[] = [
       steps: [{cue: 'Khadi', label: 'Khadi cloth'}, {cue: 'red', label: 'Red background'}, {cue: 'Ramayanam', label: 'Stories, panel by panel'}, {cue: 'Storytellers', label: 'For village storytellers'}]}},
   {id: 'karimnagar', text: 'Next stop Karimnagar! Ikkada Silver Filigree, chala delicate metal craft. Silver ni mould cheyyaru. Very thin wires ga chesi, twist chesi, curl chesi, small patterns create chestharu. Flowers, leaves, birds… chusthunte silver tho lace work chesinattu untundhi! Chala patience and precision kavali.',
     craft: {place: 'karimnagar', name: 'Karimnagar', district: 'Karimnagar district', title: 'Silver Filigree', Art: FiligreeArt,
-      steps: [{cue: 'thin', label: 'Thin silver wires'}, {cue: 'twist', label: 'Twist & curl'}, {cue: 'Flowers', label: 'Flowers & leaves'}, {cue: 'patience', label: 'Patience & precision'}]}},
+      steps: [{cue: 'thin', label: 'Thin silver wires'}, {cue: 'twist', label: 'Twist & curl'}, {cue: 'Flowers', label: 'Flowers & leaves'}]}},
   {id: 'adilabad', text: 'Next, Adilabad! Ikkada Dokra, oka ancient metal-casting craft. Special enti ante… lost-wax casting! First wax tho design chestharu. Daani chuttu clay mould vestharu. Heat chesthe wax karigi bayataki vasthundhi, lopala empty space migiluthundhi. Aa space loki molten metal pour chestharu. Cool ayyaka mould pagalakodithe… metal sculpture ready! Animals, tribal figures… anni Dokra lo untayi.',
     craft: {place: 'adilabad', name: 'Adilabad', district: 'Adilabad district', title: 'Dokra Metal Craft', Art: DokraArt,
-      steps: [{cue: 'wax', label: 'Wax model'}, {cue: 'clay', label: 'Clay mould'}, {cue: 'Heat', label: 'Melt the wax out'}, {cue: 'molten', label: 'Pour molten metal'}, {cue: 'Cool', label: 'Break the mould'}],
-      extra: {cue: 'Animals', label: 'Animals & tribal figures'}}},
+      steps: [{cue: 'wax', label: 'Wax model'}, {cue: 'clay', label: 'Clay mould'}, {cue: 'Heat', label: 'Melt the wax out'}, {cue: 'molten', label: 'Pour molten metal'}, {cue: 'Cool', label: 'Break the mould'}]}},
   {id: 'pembarthi', text: 'Ippudu Pembarthi, Jangaon district! Ikkada brass sheets meedha handwork tho intricate designs chestharu. Mythological figures, floral patterns, traditional motifs… Temple decorations nunchi lamps varaku. Plain metal sheet ni artwork ga marchadam veella speciality!',
     craft: {place: 'pembarthi', name: 'Pembarthi', district: 'Jangaon district', title: 'Pembarthi Brass', Art: PembarthiArt,
       steps: [{cue: 'brass', label: 'Brass sheet'}, {cue: 'handwork', label: 'Hand-worked designs'}, {cue: 'Temple', label: 'Temple décor & lamps'}]}},
@@ -43,34 +43,35 @@ export const SCENES: Scene[] = [
   {id: 'ending', text: 'Nirmal toys nunchi lac bangles varaku… prathi craft ki oka identity, oka history undhi. Ivi just products kaadhu, generations nunchi mana culture ni kaapaaduthunna artisans talent. Mana traditions bathakalante, local artisans ni support cheyyali! Next episode: Telangana GI food and agriculture. Until then… keep exploring Telangana!'},
 ];
 
-// ---- timeline (draft: estimated reading pace; replaced by the recorded voice later) ----
-const clean = (w: string) => w.replace(/[^A-Za-z0-9-]/g, '').toLowerCase();
-const built = (() => {
-  let cursor = 2.0; // the opener plays first
-  return SCENES.map((sc) => {
-    const ws = timeWords(sc.text, cursor);
-    cursor = ws[ws.length - 1].end + 0.6;
-    return {...sc, words: ws, start: ws[0].start, end: ws[ws.length - 1].end};
+// ---- timeline: from the recorded voice (videos/02-telangana-gi-handicrafts/voice/edit.py) ----
+// The voice starts VOICE_AT seconds in, so the opener plays first. Capped to stay under 3:00.
+const VOICE_AT = 1.4;
+const sh = (x: number) => x + VOICE_AT;
+const phrases = voice.phrases.map((p) => ({...p, start: sh(p.start), end: sh(p.end)}));
+// Caption words: each phrase's words share its span in proportion to their length.
+const groups: Word[][] = phrases.map((p) => {
+  const ws = p.text.split(' ');
+  const total = ws.reduce((n, w) => n + w.length + 2, 0);
+  let t = p.start;
+  return ws.map((text) => {
+    const d = ((p.end - p.start) * (text.length + 2)) / total;
+    const w = {text, start: t, end: t + d}; t += d; return w;
   });
-})();
-const words: Word[] = built.flatMap((b) => b.words);
-const findCue = (ws: Word[], cue: string, from: number) => {
-  const i = ws.findIndex((w, k) => k >= from && clean(w.text).startsWith(cue.toLowerCase()));
-  if (i < 0) throw new Error(`cue not found: ${cue}`);
-  return i;
-};
-const TL = built.map((b) => {
-  let from = 0;
-  const cue = (st: Step) => { const i = findCue(b.words, st.cue, from); from = i + 1; return b.words[i].start; };
-  const stepTimes = b.craft ? [...b.craft.steps, ...(b.craft.extra ? [b.craft.extra] : [])].map(cue) : [];
-  return {...b, stepTimes};
+});
+const words: Word[] = groups.flat();
+const steps = voice.steps as Record<string, number[]>;
+const TL = SCENES.map((sc) => {
+  const ps = phrases.filter((p) => p.scene === sc.id);
+  const stepTimes = (steps[sc.id] ?? []).map(sh);
+  if (sc.craft && stepTimes.length !== sc.craft.steps.length + (sc.craft.extra ? 1 : 0)) throw new Error(`step count: ${sc.id}`);
+  return {...sc, start: ps[0].start, end: ps[ps.length - 1].end, stepTimes};
 });
 const S = Object.fromEntries(TL.map((b) => [b.id, b])) as Record<string, (typeof TL)[number]>;
 const crafts = TL.filter((b) => b.craft);
-const hookCues = {wooden: S.hook.words[findCue(S.hook.words, 'wooden', 0)].start, silver: S.hook.words[findCue(S.hook.words, 'silver', 0)].start,
-  crafts: S.hook.words[findCue(S.hook.words, 'crafts', 0)].start};
-const endCues = {next: S.ending.words[findCue(S.ending.words, 'Next', 0)].start, until: S.ending.words[findCue(S.ending.words, 'Until', 0)].start};
-export const CRAFTS_DURATION = words[words.length - 1].end + 0.8;
+const vc = voice.cues;
+const hookCues = {wooden: sh(vc.wooden), silver: sh(vc.silver), crafts: sh(vc.crafts)};
+const endCues = {next: sh(vc.next), until: sh(vc.until)};
+export const CRAFTS_DURATION = Math.min(voice.duration + VOICE_AT, 179.8);
 export const CRAFTS_FRAMES = Math.ceil(CRAFTS_DURATION * CRAFTS_FPS);
 const OUTRO_LEN = Math.max(OUTRO_SECONDS, CRAFTS_DURATION - endCues.until + 0.2);
 
@@ -123,7 +124,8 @@ export const Crafts: React.FC = () => {
       <Ending t={t} sp={sp} />
       <Opener state="Telangana" bg={BG} />
       <Outro state="Telangana" seconds={OUTRO_LEN} bg={BG} />
-      <Captions words={words} />
+      <Captions words={words} groups={groups} />
+      <Sequence from={Math.round(VOICE_AT * CRAFTS_FPS)}><Audio src={staticFile('crafts/narration.m4a')} /></Sequence>
     </AbsoluteFill>
   );
 };

@@ -8,7 +8,7 @@ import {INDIA_PATH, CAPITALS} from './indiaPath';
 export const OPENER_SECONDS = 1.9;
 const MAP_W = 820, MAP_X = 130, MAP_Y = 400, K = MAP_W / 800;
 
-export const Opener: React.FC<{state: keyof typeof CAPITALS | string}> = ({state}) => {
+export const Opener: React.FC<{state: keyof typeof CAPITALS | string; bg?: string}> = ({state, bg = brand.bg}) => {
   const f = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = f / fps;
@@ -22,7 +22,7 @@ export const Opener: React.FC<{state: keyof typeof CAPITALS | string}> = ({state
   const fade = interpolate(t, [1.5, OPENER_SECONDS], [1, 0], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   return (
     <AbsoluteFill style={{opacity: fade}}>
-      <AbsoluteFill style={{background: brand.bg,
+      <AbsoluteFill style={{background: bg,
         transform: `scale(${zoom})`, transformOrigin: `${px}px ${py}px`}}>
         <div style={{position: 'absolute', top: 210, left: 0, right: 0, textAlign: 'center', fontFamily: brand.font, fontWeight: 900,
           fontSize: 64, letterSpacing: -1.5, color: brand.accent, opacity: mapIn}}>

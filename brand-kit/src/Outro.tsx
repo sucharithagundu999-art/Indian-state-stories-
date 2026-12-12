@@ -7,19 +7,19 @@ import {INDIA_PATH, CAPITALS} from './indiaPath';
 export const OUTRO_SECONDS = 3.2;
 const MAP_W = 520, MAP_X = (1080 - MAP_W) / 2, MAP_Y = 330, K = MAP_W / 800;
 
-export const Outro: React.FC<{state?: string; seconds?: number}> = ({state, seconds = OUTRO_SECONDS}) => {
+export const Outro: React.FC<{state?: string; seconds?: number; bg?: string}> = ({state, seconds = OUTRO_SECONDS, bg = brand.bg}) => {
   const f = useCurrentFrame();
   const {fps, durationInFrames} = useVideoConfig();
   const start = durationInFrames - Math.round(seconds * fps);
   const lf = f - start;
   if (lf < 0) return null;
   const sp = (s: number, damping = 14) => spring({frame: lf - Math.round(s * fps), fps, config: {damping}});
-  const bg = interpolate(lf, [0, 10], [0, 1], {extrapolateRight: 'clamp'});
+  const fadeIn = interpolate(lf, [0, 10], [0, 1], {extrapolateRight: 'clamp'});
   const map = sp(0.1, 200), pin = sp(0.45, 9), l1 = sp(0.55), l2 = sp(0.75), btn = sp(1.0, 10);
   const pulse = 1 + 0.04 * Math.max(0, Math.sin((lf / fps - 1.4) * 6));
   const cap = state ? CAPITALS[state] : undefined;
   return (
-    <AbsoluteFill style={{background: brand.bg, opacity: bg}}>
+    <AbsoluteFill style={{background: bg, opacity: fadeIn}}>
       <svg width={MAP_W} height={MAP_W * 918 / 800} viewBox="0 0 800 918"
         style={{position: 'absolute', left: MAP_X, top: MAP_Y, opacity: map, transform: `scale(${0.9 + 0.1 * map})`}}>
         <path d={INDIA_PATH} fill="#020A14" opacity=".45" transform="translate(10 16)" />

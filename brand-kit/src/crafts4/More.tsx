@@ -7,13 +7,17 @@ import {Captions} from '../Captions';
 import {Handle} from '../Handle';
 import {Opener} from '../Opener';
 import {Outro, OUTRO_SECONDS} from '../Outro';
+import {DurrieScene, TeliaScene} from '../all18/Textiles';
+import {FurnitureScene} from '../all18/Crafts';
+import {SceneProps} from '../all18/kit';
 import {DurrieArt, FurnitureArt, TeliaArt, ArtProps, ThoranamIcon, PrayerRugIcon, WeaverIcon, TeakIcon, BrushIcon, CrownIcon, VillageIcon, IkatIcon} from './MoreArts';
 
 // Video 04: more GI crafts of Telangana (Warangal durries, Nirmal furniture, Telia Rumal). Same format as episode 3,
 // with more pictures (side cards that pop in on cue words) and more movement (drifting motifs, floating art, step "punch",
 // slow push-in on the map). Script: videos/04-telangana-more-gi-crafts/script.md. Timings follow the recorded voice.
 export const MORE_FPS = 30;
-const BG = 'radial-gradient(circle at 50% 36%, #B8303F 0%, #74162A 52%, #2A0610 100%)'; // crimson / wine look
+// No flat background: each craft's full-screen picture world moves behind everything (see Worlds below).
+const SHADE = 'rgba(20,6,10,.55)';
 const INK = '#2A0610', CREAM = '#F6E7C8', DEEP = '#2A0610';
 
 type Step = {cue: string; label: string};
@@ -117,14 +121,14 @@ export const More: React.FC = () => {
   const t = f / fps;
   const sp: Sp = (s, damping = 14, stiffness = 120) => spring({frame: f - Math.round(s * fps), fps, config: {damping, stiffness}});
   return (
-    <AbsoluteFill style={{background: BG, overflow: 'hidden'}}>
-      <Motifs t={t} />
+    <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
+      <Worlds t={t} />
       <Hook t={t} sp={sp} />
       <ItemStage t={t} sp={sp} />
       <MapLayer t={t} sp={sp} />
       <Ending t={t} sp={sp} />
-      <Opener state="Telangana" bg={BG} />
-      <Outro state="Telangana" seconds={OUTRO_LEN} bg={BG} />
+      <Opener state="Telangana" bg={SHADE} />
+      <Outro state="Telangana" seconds={OUTRO_LEN} bg={SHADE} />
       <Handle outroSeconds={OUTRO_LEN} />
       <Captions words={words} groups={groups} />
       <Sequence from={Math.round(VOICE_AT * MORE_FPS)}><Audio src={staticFile('more/narration.m4a')} /></Sequence>
@@ -132,24 +136,46 @@ export const More: React.FC = () => {
   );
 };
 
-// ---- background: textile motifs drifting slowly upwards (constant gentle movement) ----
-const Motifs: React.FC<{t: number}> = ({t}) => (
-  <svg width={1080} height={1920} style={{position: 'absolute', inset: 0}}>
-    {Array.from({length: 26}).map((_, i) => {
-      const x = (i * 397 + 60) % 1080, sz = 18 + ((i * 7) % 4) * 10;
-      const y = 2000 - ((t * (22 + (i % 5) * 6) + i * 233) % 2200);
-      const rot = t * (10 + (i % 3) * 8) * (i % 2 ? 1 : -1);
-      const shape = i % 3;
+
+// ---- full-screen picture worlds behind everything: the three crafts side by side in the hook and the ending,
+// and each craft's own world while it is on screen (cross-fading between them) ----
+const WORLD: Record<string, React.FC<SceneProps>> = {durrie: DurrieScene, furniture: FurnitureScene, telia: TeliaScene};
+const Strips: React.FC<{t: number; u: string}> = ({t, u}) => (
+  <AbsoluteFill>
+    {['durrie', 'furniture', 'telia'].map((id, i) => {
+      const Sc = WORLD[id];
       return (
-        <g key={i} transform={`translate(${x} ${y}) rotate(${rot})`} opacity={0.08}>
-          {shape === 0 && <path d={`M0 ${-sz} L${sz} 0 L0 ${sz} L${-sz} 0 Z`} fill={CREAM} />}
-          {shape === 1 && [0, 72, 144, 216, 288].map((a) => <ellipse key={a} cy={-sz * 0.5} rx={sz * 0.25} ry={sz * 0.5} fill={CREAM} transform={`rotate(${a})`} />)}
-          {shape === 2 && <rect x={-sz * 0.7} y={-sz * 0.7} width={sz * 1.4} height={sz * 1.4} fill="none" stroke={CREAM} strokeWidth={6} />}
-        </g>
+        <div key={id} style={{position: 'absolute', left: i * 360, top: 0, width: 360, height: 1920, overflow: 'hidden', borderRight: i < 2 ? '6px solid rgba(0,0,0,.5)' : 'none'}}>
+          <div style={{position: 'absolute', left: -360, top: (i % 2 ? -1 : 1) * 40 * Math.sin(t * 0.4), width: 1080, height: 1920}}>
+            <Sc t={t} lt={2 + t * 0.2} u={`${u}${i}`} />
+          </div>
+        </div>
       );
     })}
-  </svg>
+  </AbsoluteFill>
 );
+const Worlds: React.FC<{t: number}> = ({t}) => {
+  const ws: {key: string; from: number; to: number}[] = [
+    {key: 'hook', from: -1, to: S.durrie.start},
+    ...items.map((x, j) => ({key: x.id, from: x.start, to: items[j + 1]?.start ?? S.ending.start})),
+    {key: 'ending', from: S.ending.start, to: 1e9},
+  ];
+  return (
+    <AbsoluteFill>
+      {ws.map(({key, from, to}) => {
+        const o = interpolate(t, [from - 0.3, from + 0.3, to - 0.3, to + 0.3], [0, 1, 1, 0], clamp);
+        if (o <= 0) return null;
+        const Sc = WORLD[key];
+        return (
+          <AbsoluteFill key={key} style={{opacity: o}}>
+            {Sc ? <Sc t={t} lt={t - from} u={`w${key}`} /> : <Strips t={t} u={`w${key}`} />}
+          </AbsoluteFill>
+        );
+      })}
+      <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 45%, rgba(20,6,10,.28) 0%, rgba(20,6,10,.5) 70%, rgba(20,6,10,.7) 100%)'}} />
+    </AbsoluteFill>
+  );
+};
 
 // A craft picture in a round frame (hook and ending).
 const Disc: React.FC<{item: Item; t: number; size: number; uid: string; white?: boolean}> = ({item, t, size, uid, white}) => (
@@ -239,7 +265,7 @@ const MapLayer: React.FC<{t: number; sp: Sp}> = ({t, sp}) => {
         <defs><clipPath id="inset-clip"><rect x={868 - 172} y={300 - 172} width={344} height={344} rx={26} /></clipPath></defs>
         <g clipPath={inset > 0.5 ? 'url(#inset-clip)' : undefined}>
           <g transform={g()} opacity={1 - 0.6 * inset}>
-            <path d={TG_NEIGHBOURS} fill="#8E2A3A" stroke="#4A0E18" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+            <path d={TG_NEIGHBOURS} fill="rgba(20,6,10,.45)" stroke="rgba(246,231,200,.5)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
           </g>
           {Array.from({length: 6}).map((_, i) => (
             <g key={i} transform={g(thick * (1 - i / 6))}><path d={TG_OUTLINE} fill="#A8806A" /></g>
@@ -256,7 +282,7 @@ const MapLayer: React.FC<{t: number; sp: Sp}> = ({t, sp}) => {
           </g>
         </g>
       </svg>
-      <div style={{position: 'absolute', left: 0, right: 0, top: 1380, height: 540, background: 'linear-gradient(rgba(42,6,16,0), #2A0610 75%)'}} />
+      <div style={{position: 'absolute', left: 0, right: 0, top: 1380, height: 540, background: 'linear-gradient(rgba(20,6,10,0), rgba(20,6,10,.7) 75%)'}} />
       {visited.map((x) => {
         const [px, py] = toScreen(c, TG_PLACES[x.item!.place]);
         const isCur = cur === x && t < S.ending.start;

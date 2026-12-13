@@ -1,14 +1,17 @@
 import React from 'react';
-import {AbsoluteFill, useCurrentFrame, useVideoConfig, spring, interpolate, Easing} from 'remotion';
+import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig, spring, interpolate, Easing} from 'remotion';
 import {brand} from '../brand';
 import {Handle} from '../Handle';
+import {Captions} from '../Captions';
+import {Word} from '../brand';
+import voice from './voice-timeline.json';
 import {SceneProps, ease} from './kit';
 import {IkatScene, GadwalScene, NarayanpetScene, GollabamaScene, DurrieScene, TeliaScene} from './Textiles';
 import {FiligreeScene, NirmalToysScene, NirmalPaintingScene, CheriyalScene, DokraScene, PembarthiScene, LacScene, FurnitureScene} from './Crafts';
 import {HaleemScene, MangoScene, RedgramScene, ChilliScene} from './Foods';
 
 // Video 05: all 18 GI products of Telangana in one minute. Every product fills the whole screen with its own
-// moving "world" (no flat background colour). Silent draft: fixed timings until the voice is recorded.
+// moving "world" (no flat background colour). Timings follow the recorded voice.
 export const ALL18_FPS = 30;
 type P = {id: string; name: string; place: string; line: string; year: string; cat: string; Scene: React.FC<SceneProps>};
 export const PRODUCTS: P[] = [
@@ -32,11 +35,23 @@ export const PRODUCTS: P[] = [
   {id: 'telia', name: 'Telia Rumal', place: 'Puttapaka', line: 'Same design on both sides', year: '2021', cat: 'Crafts', Scene: TeliaScene},
 ];
 
-const HOOK = 4.4, EACH = 2.9, TR = 0.42;
-const startOf = (i: number) => HOOK + i * EACH;
-const END_AT = startOf(PRODUCTS.length);
-export const ALL18_DURATION = 60;
-export const ALL18_FRAMES = ALL18_DURATION * ALL18_FPS;
+// ---- timeline: from the recorded voice (videos/05-telangana-18-gi-in-60s/voice/edit.py) ----
+const VOICE_AT = 0.3, TR = 0.42;
+const sh = (x: number) => x + VOICE_AT;
+const vStarts = voice.starts as Record<string, number>;
+const startOf = (i: number) => sh(vStarts[PRODUCTS[i].id]);
+const HOOK = startOf(0);
+const END_AT = sh(vStarts.end);
+const phrases = voice.phrases.map((p) => ({...p, start: sh(p.start), end: sh(p.end)}));
+const groups: Word[][] = phrases.map((p) => {
+  const ws = p.text.split(' ');
+  const total = ws.reduce((n, w) => n + w.length + 2, 0);
+  let t = p.start;
+  return ws.map((text) => { const d = ((p.end - p.start) * (text.length + 2)) / total; const w = {text, start: t, end: t + d}; t += d; return w; });
+});
+const words: Word[] = groups.flat();
+export const ALL18_DURATION = Math.min(voice.duration + VOICE_AT + 0.6, 179.8);
+export const ALL18_FRAMES = Math.ceil(ALL18_DURATION * ALL18_FPS);
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const INK = '#1A0F08';
 
@@ -45,7 +60,7 @@ export const All18: React.FC = () => {
   const {fps} = useVideoConfig();
   const t = f / fps;
   const sp = (s: number, damping = 13, stiffness = 150) => spring({frame: f - Math.round(s * fps), fps, config: {damping, stiffness}});
-  const visible = PRODUCTS.map((p, i) => ({p, i, s: startOf(i)})).filter(({s}) => t >= s - 0.05 && t < s + EACH + TR);
+  const visible = PRODUCTS.map((p, i) => ({p, i, s: startOf(i)})).filter(({i, s}) => t >= s - 0.05 && t < (i + 1 < PRODUCTS.length ? startOf(i + 1) : END_AT) + TR);
   return (
     <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
       {visible.map(({p, i, s}) => {
@@ -65,6 +80,8 @@ export const All18: React.FC = () => {
       {t < HOOK + TR && <Mosaic t={t} sp={sp} mode="hook" />}
       {t >= END_AT && <Mosaic t={t} sp={sp} mode="end" />}
       <Handle from={0.2} outroSeconds={0.01} />
+      <Captions words={words} groups={groups} />
+      <Sequence from={Math.round(VOICE_AT * ALL18_FPS)}><Audio src={staticFile('all18/narration.m4a')} /></Sequence>
     </AbsoluteFill>
   );
 };
@@ -132,7 +149,7 @@ const Mosaic: React.FC<{t: number; sp: (s: number, d?: number, k?: number) => nu
             <div style={{fontWeight: 900, fontSize: 230, lineHeight: 0.95, color: brand.accent, transform: `scale(${head})`, WebkitTextStroke: `8px ${INK}`, paintOrder: 'stroke fill',
               textShadow: '0 10px 40px rgba(0,0,0,.6)'}}>18 GI<br />TAGS</div>
             <div style={{display: 'inline-block', marginTop: 24, background: '#FFF', color: INK, fontWeight: 900, fontSize: 56, padding: '10px 34px', borderRadius: 50,
-              opacity: sub, transform: `scale(${sub})`}}>in 60 seconds ⏱️</div>
+              opacity: sub, transform: `scale(${sub})`}}>in 1 minute ⏱️</div>
           </>
         ) : (
           <>

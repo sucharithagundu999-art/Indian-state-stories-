@@ -1,0 +1,273 @@
+{
+ "duration": 75.078,
+ "phrases": [
+  {
+   "scene": "hook",
+   "start": 0.0,
+   "end": 2.227,
+   "text": "In one minute, let's see"
+  },
+  {
+   "scene": "hook",
+   "start": 2.227,
+   "end": 4.64,
+   "text": "Telangana's 18 GI products"
+  },
+  {
+   "scene": "ikat",
+   "start": 4.74,
+   "end": 6.137,
+   "text": "Pochampally Ikat:"
+  },
+  {
+   "scene": "ikat",
+   "start": 6.137,
+   "end": 8.11,
+   "text": "our famous tie-dye saree"
+  },
+  {
+   "scene": "gadwal",
+   "start": 8.21,
+   "end": 9.4,
+   "text": "Gadwal Sarees:"
+  },
+  {
+   "scene": "gadwal",
+   "start": 9.4,
+   "end": 11.44,
+   "text": "cotton body, silk border"
+  },
+  {
+   "scene": "narayanpet",
+   "start": 11.54,
+   "end": 12.876,
+   "text": "Narayanpet Sarees:"
+  },
+  {
+   "scene": "narayanpet",
+   "start": 12.876,
+   "end": 15.25,
+   "text": "beautiful checks, temple borders"
+  },
+  {
+   "scene": "gollabama",
+   "start": 15.35,
+   "end": 16.883,
+   "text": "Siddipet Gollabhama:"
+  },
+  {
+   "scene": "gollabama",
+   "start": 16.883,
+   "end": 18.57,
+   "text": "milkmaids on the saree"
+  },
+  {
+   "scene": "filigree",
+   "start": 18.67,
+   "end": 20.554,
+   "text": "Karimnagar Silver Filigree:"
+  },
+  {
+   "scene": "filigree",
+   "start": 20.554,
+   "end": 21.95,
+   "text": "art from silver wire"
+  },
+  {
+   "scene": "toys",
+   "start": 22.05,
+   "end": 23.32,
+   "text": "Nirmal Toys:"
+  },
+  {
+   "scene": "toys",
+   "start": 23.32,
+   "end": 25.33,
+   "text": "made of Poniki wood"
+  },
+  {
+   "scene": "paintings",
+   "start": 25.43,
+   "end": 26.863,
+   "text": "Nirmal Paintings:"
+  },
+  {
+   "scene": "paintings",
+   "start": 26.863,
+   "end": 29.56,
+   "text": "golden art on a black background"
+  },
+  {
+   "scene": "cheriyal",
+   "start": 29.66,
+   "end": 30.75,
+   "text": "Cheriyal Scrolls"
+  },
+  {
+   "scene": "dokra",
+   "start": 30.85,
+   "end": 32.747,
+   "text": "Adilabad Dokra:"
+  },
+  {
+   "scene": "dokra",
+   "start": 32.747,
+   "end": 36.54,
+   "text": "traditional lost-wax brass art"
+  },
+  {
+   "scene": "pembarthi",
+   "start": 36.64,
+   "end": 38.545,
+   "text": "Pembarthi Metal Craft:"
+  },
+  {
+   "scene": "pembarthi",
+   "start": 38.545,
+   "end": 39.93,
+   "text": "designs on brass"
+  },
+  {
+   "scene": "lac",
+   "start": 40.03,
+   "end": 41.704,
+   "text": "Hyderabad Lac Bangles:"
+  },
+  {
+   "scene": "lac",
+   "start": 41.704,
+   "end": 44.14,
+   "text": "colourful bangles of Laad Bazaar"
+  },
+  {
+   "scene": "haleem",
+   "start": 44.24,
+   "end": 45.984,
+   "text": "Hyderabad Haleem:"
+  },
+  {
+   "scene": "haleem",
+   "start": 45.984,
+   "end": 48.24,
+   "text": "a tasty Ramzan special"
+  },
+  {
+   "scene": "mango",
+   "start": 48.34,
+   "end": 50.042,
+   "text": "Banaganapalle Mangoes:"
+  },
+  {
+   "scene": "mango",
+   "start": 50.042,
+   "end": 51.59,
+   "text": "sweet golden mangoes"
+  },
+  {
+   "scene": "redgram",
+   "start": 51.69,
+   "end": 52.947,
+   "text": "Tandur Redgram:"
+  },
+  {
+   "scene": "redgram",
+   "start": 52.947,
+   "end": 54.79,
+   "text": "our famous kandi pappu"
+  },
+  {
+   "scene": "chilli",
+   "start": 54.89,
+   "end": 56.851,
+   "text": "Warangal Chapata Chilli:"
+  },
+  {
+   "scene": "chilli",
+   "start": 56.851,
+   "end": 59.22,
+   "text": "a chilli shaped like a tomato"
+  },
+  {
+   "scene": "durrie",
+   "start": 59.32,
+   "end": 60.456,
+   "text": "Warangal Durries:"
+  },
+  {
+   "scene": "durrie",
+   "start": 60.456,
+   "end": 62.26,
+   "text": "beautiful geometric carpets"
+  },
+  {
+   "scene": "furniture",
+   "start": 62.36,
+   "end": 63.663,
+   "text": "Nirmal Furniture:"
+  },
+  {
+   "scene": "furniture",
+   "start": 63.663,
+   "end": 65.35,
+   "text": "golden flowers on teak"
+  },
+  {
+   "scene": "telia",
+   "start": 65.45,
+   "end": 66.553,
+   "text": "Telia Rumal:"
+  },
+  {
+   "scene": "telia",
+   "start": 66.553,
+   "end": 68.85,
+   "text": "same design on both sides"
+  },
+  {
+   "scene": "end",
+   "start": 68.95,
+   "end": 70.94,
+   "text": "18 products, 18 stories!"
+  },
+  {
+   "scene": "end",
+   "start": 71.04,
+   "end": 72.597,
+   "text": "Tell us your favourite"
+  },
+  {
+   "scene": "end",
+   "start": 72.597,
+   "end": 73.73,
+   "text": "in the comments!"
+  },
+  {
+   "scene": "end",
+   "start": 73.83,
+   "end": 74.43,
+   "text": "Follow for more!"
+  }
+ ],
+ "starts": {
+  "hook": 0.0,
+  "ikat": 4.64,
+  "gadwal": 8.11,
+  "narayanpet": 11.44,
+  "gollabama": 15.25,
+  "filigree": 18.57,
+  "toys": 21.95,
+  "paintings": 25.33,
+  "cheriyal": 29.56,
+  "dokra": 30.75,
+  "pembarthi": 36.54,
+  "lac": 39.93,
+  "haleem": 44.14,
+  "mango": 48.24,
+  "redgram": 51.59,
+  "chilli": 54.79,
+  "durrie": 59.22,
+  "furniture": 62.26,
+  "telia": 65.35,
+  "end": 68.85
+ }
+}

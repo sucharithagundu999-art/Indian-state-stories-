@@ -25,7 +25,7 @@ export const SCENES: Scene[] = [
     item: {place: 'hyderabad', name: 'Hyderabad', district: "Telangana's capital", title: 'Hyderabad Haleem', Art: HaleemArt, hero: 4,
       steps: [{cue: 'Ramzan', label: 'Ramzan season'}, {cue: 'Meat', label: 'Meat, wheat, lentils, ghee'}, {cue: 'slow', label: 'Hours of slow cooking'},
         {cue: 'fried', label: 'Fried onions, mint, lemon'}, {cue: '2010', label: 'GI tag · 2010'}]}},
-  {id: 'mango', text: 'Next… mango orchards loki veldham! Banaganapalle Mangoes sweet taste, smooth texture and golden-yellow colour ki famous. Ee mangoes Telangana tho paatu Andhra Pradesh lo kuda pandisthayi. 2011 lo Andhra Pradesh GI tag ki apply chesinappudu, Telangana lo 5 districts ni secondary cultivation centres ga gurthincharu: Khammam, Mahabubnagar, Rangareddy, Medak and Adilabad. Endhukante, ide Banaganapalle variety ee districts lo kuda pandisthunnaru. Summer season lo fresh ga thinadaniki, juices and desserts prepare cheyadaniki popular. 2017 lo Banaganapalle Mangoes ki GI recognition labhinchindhi.',
+  {id: 'mango', text: 'Next… mango orchards loki veldham! Banaganapalle Mangoes sweet taste, smooth texture and golden-yellow colour ki famous. Ee mangoes Telangana tho paatu Andhra Pradesh lo kuda pandisthayi. Summer season lo fresh ga thinadaniki, juices and desserts prepare cheyadaniki popular. 2017 lo Banaganapalle Mangoes ki GI recognition labhinchindhi.',
     item: {place: 'banaganapalle', name: 'Banaganapalle', district: 'Nandyal district, Andhra Pradesh', title: 'Banaganapalle Mangoes', Art: MangoArt, hero: 1,
       steps: [{cue: 'sweet', label: 'Sweet, smooth, golden'}, {cue: 'Andhra', label: 'Telangana & Andhra Pradesh'}, {cue: 'juices', label: 'Juices & desserts'},
         {cue: '2017', label: 'GI tag · 2017'}]}},
@@ -66,15 +66,16 @@ const items = TL.filter((b) => b.item);
 const cueIn = (id: string, cue: string) => S[id].words[findCue(S[id].words, cue, 0)].start;
 const hookCues = {textiles: cueIn('hook', 'textiles'), handicrafts: cueIn('hook', 'handicrafts'), art: cueIn('hook', 'traditional'),
   food: cueIn('hook', 'Food'), dish: cueIn('hook', 'famous'), crops: cueIn('hook', 'crops')};
-// Mango scene: the map comes back to show the 5 Telangana districts from the 2011 GI application, each lit as it is named.
+// Mango scene: on "Telangana tho paatu Andhra Pradesh…" the map comes back: Andhra Pradesh lights up, then the 5 Telangana
+// districts named in the 2011 GI application, one by one. It tucks away again just before "juices".
 const DIST_IDS = ['khammam', 'mahabubnagar', 'rangareddy', 'medak', 'adilabad'];
 const distMoment = (() => {
   const ws = S.mango.words;
-  const a = findCue(ws, '2011', 0);
-  let from = a;
-  const lit = Object.fromEntries(DIST_IDS.map((id) => { const i = findCue(ws, id, from); from = i + 1; return [id, ws[i].start]; }));
-  const end = ws[findCue(ws, 'Summer', from)].start - 0.3;
-  return {start: ws[a].start - 0.2, lit, end};
+  const a = findCue(ws, 'Telangana', 0);
+  const ap = ws[findCue(ws, 'Andhra', a)].start;
+  const end = ws[findCue(ws, 'juices', a)].start - 0.2;
+  const lit = Object.fromEntries(DIST_IDS.map((id, i) => [id, ap + 0.9 + i * 0.45]));
+  return {start: ws[a].start - 0.2, ap, lit, end};
 })();
 const endCues = {farmers: cueIn('ending', 'farmers'), next: cueIn('ending', 'Next'), until: cueIn('ending', 'Until')};
 export const FOOD_DURATION = words[words.length - 1].end + 0.8;
@@ -206,7 +207,7 @@ const MapLayer: React.FC<{t: number; sp: Sp}> = ({t, sp}) => {
   const cur = [...items].reverse().find((x) => t >= x.start);
   const inset = interpolate(c.k * TG_WIDTH, [320, 600], [1, 0], clamp);
   const visited = items.filter((x) => t >= x.start + MAP_IN * 0.8);
-  const ap = sp(S.mango.start + 0.4) * interpolate(t, [S.redgram.start - 0.2, S.redgram.start + 0.4], [1, 0], clamp)
+  const ap = Math.min(1, 0.7 + 0.3 * distOn(t)) * sp(S.mango.start + 0.4) * interpolate(t, [S.redgram.start - 0.2, S.redgram.start + 0.4], [1, 0], clamp)
     + (t > S.ending.start ? sp(S.ending.start + 1.2) * 0.5 : 0);
   return (
     <AbsoluteFill style={{opacity: vis}}>
@@ -279,6 +280,12 @@ const DistrictLabels: React.FC<{t: number; sp: Sp; c: Cam}> = ({t, sp, c}) => {
         <div style={{fontWeight: 800, fontSize: 28, color: brand.accent, letterSpacing: 3}}>2011 GI APPLICATION</div>
         <div style={{fontWeight: 900, fontSize: 52, color: '#FFFFFF', lineHeight: 1.05}}>Also grown in 5<br />Telangana districts</div>
       </div>
+      {(() => {
+        const p = sp(distMoment.ap, 12, 200);
+        const [x, y] = toScreen(c, [960, 1330]);
+        return <div style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, -50%) scale(${p})`, opacity: p, background: INK, color: '#F2C94C',
+          borderRadius: 30, padding: '8px 24px', fontFamily: brand.font, fontWeight: 900, fontSize: 40, letterSpacing: 2, whiteSpace: 'nowrap'}}>ANDHRA PRADESH</div>;
+      })()}
       {MANGO_DISTRICTS.map((d) => {
         const p = sp(distMoment.lit[d.id], 12, 200);
         const [x, y] = toScreen(c, d.c);

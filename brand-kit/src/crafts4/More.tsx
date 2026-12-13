@@ -265,7 +265,7 @@ const MapLayer: React.FC<{t: number; sp: Sp}> = ({t, sp}) => {
         <defs><clipPath id="inset-clip"><rect x={868 - 172} y={300 - 172} width={344} height={344} rx={26} /></clipPath></defs>
         <g clipPath={inset > 0.5 ? 'url(#inset-clip)' : undefined}>
           <g transform={g()} opacity={1 - 0.6 * inset}>
-            <path d={TG_NEIGHBOURS} fill="rgba(20,6,10,.45)" stroke="rgba(246,231,200,.5)" strokeWidth={2} vectorEffect="non-scaling-stroke" />
+            <path d={TG_NEIGHBOURS} fill="#8E2A3A" stroke="#4A0E18" strokeWidth={2} vectorEffect="non-scaling-stroke" />
           </g>
           {Array.from({length: 6}).map((_, i) => (
             <g key={i} transform={g(thick * (1 - i / 6))}><path d={TG_OUTLINE} fill="#A8806A" /></g>

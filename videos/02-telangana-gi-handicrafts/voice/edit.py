@@ -110,6 +110,7 @@ def main():
     total_src = len(x) / SR
     keep, t = [], 0.0
     for a, b in cuts:
+        if b <= a: continue  # (a trailing silence too short to trim)
         if a > t: keep.append((t, a))
         t = b
     if t < total_src: keep.append((t, total_src))

@@ -1,6 +1,7 @@
 import React from 'react';
-import {AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, spring, Easing} from 'remotion';
-import {brand, timeWords, Word} from '../brand';
+import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig, interpolate, spring, Easing} from 'remotion';
+import {brand, Word} from '../brand';
+import voice from './voice-timeline.json';
 import {TG_OUTLINE, TG_NEIGHBOURS, AP_OUTLINE, TG_PLACES, TG_CENTER, TG_WIDTH, MANGO_DISTRICTS} from '../tgMap';
 import {Captions} from '../Captions';
 import {Handle} from '../Handle';
@@ -10,7 +11,7 @@ import {HaleemArt, MangoArt, RedgramArt, ChilliArt, ArtProps} from './FoodArts';
 
 // Video 03: Telangana GI food & agricultural products. Same format as episode 2: for each product, fly over the map to
 // its place (pin + label + journey line), then the map tucks into the corner and the picture builds step by step.
-// Script: videos/03-telangana-gi-food/script.md. Timings are drafts until the voice is recorded.
+// Script: videos/03-telangana-gi-food/script.md. Timings follow the recorded voice.
 export const FOOD_FPS = 30;
 const BG = 'radial-gradient(circle at 50% 36%, #5FA052 0%, #2F6B2A 50%, #0F2C10 100%)'; // leaf-green look
 const INK = '#13240F', CREAM = '#F6E7C8';
@@ -40,45 +41,43 @@ export const SCENES: Scene[] = [
   {id: 'ending', text: 'Oka famous Hyderabad dish nunchi, mana fields lo pandinche special crops varaku… prathi product mana Telangana pride ni chupisthundhi! Mana local flavours ni celebrate cheddham, mana farmers ni support cheddham! Next episode lo Telangana journey continue cheddham. Until then… keep exploring Telangana! Follow Indian State Stories!'},
 ];
 
-// ---- timeline (draft: estimated reading pace; replaced by the recorded voice later) ----
-const clean = (w: string) => w.replace(/[^A-Za-z0-9-]/g, '').toLowerCase();
-const built = (() => {
-  let cursor = 2.0; // the opener plays first
-  return SCENES.map((sc) => {
-    const ws = timeWords(sc.text, cursor);
-    cursor = ws[ws.length - 1].end + 0.6;
-    return {...sc, words: ws, start: ws[0].start, end: ws[ws.length - 1].end};
+// ---- timeline: from the recorded voice (videos/03-telangana-gi-food/voice/edit.py) ----
+// The voice starts VOICE_AT seconds in, so the opener plays first.
+const VOICE_AT = 1.4;
+const sh = (x: number) => x + VOICE_AT;
+const phrases = voice.phrases.map((p) => ({...p, start: sh(p.start), end: sh(p.end)}));
+// Caption words: each phrase's words share its span in proportion to their length.
+const groups: Word[][] = phrases.map((p) => {
+  const ws = p.text.split(' ');
+  const total = ws.reduce((n, w) => n + w.length + 2, 0);
+  let t = p.start;
+  return ws.map((text) => {
+    const d = ((p.end - p.start) * (text.length + 2)) / total;
+    const w = {text, start: t, end: t + d}; t += d; return w;
   });
-})();
-const words: Word[] = built.flatMap((b) => b.words);
-const findCue = (ws: Word[], cue: string, from: number) => {
-  const i = ws.findIndex((w, j) => j >= from && clean(w.text).startsWith(cue.toLowerCase()));
-  if (i < 0) throw new Error(`cue not found: ${cue}`);
-  return i;
-};
-const TL = built.map((b) => {
-  let from = 0;
-  const stepTimes = b.item ? b.item.steps.map((st) => { const i = findCue(b.words, st.cue, from); from = i + 1; return b.words[i].start; }) : [];
-  return {...b, stepTimes};
+});
+const words: Word[] = groups.flat();
+const vSteps = voice.steps as Record<string, number[]>;
+const TL = SCENES.map((sc) => {
+  const ps = phrases.filter((p) => p.scene === sc.id);
+  const stepTimes = (vSteps[sc.id] ?? []).map(sh);
+  if (sc.item && stepTimes.length !== sc.item.steps.length) throw new Error(`step count: ${sc.id}`);
+  return {...sc, start: ps[0].start, end: ps[ps.length - 1].end, stepTimes};
 });
 const S = Object.fromEntries(TL.map((b) => [b.id, b])) as Record<string, (typeof TL)[number]>;
 const items = TL.filter((b) => b.item);
-const cueIn = (id: string, cue: string) => S[id].words[findCue(S[id].words, cue, 0)].start;
-const hookCues = {textiles: cueIn('hook', 'textiles'), handicrafts: cueIn('hook', 'handicrafts'), art: cueIn('hook', 'traditional'),
-  food: cueIn('hook', 'Food'), dish: cueIn('hook', 'famous'), crops: cueIn('hook', 'crops')};
+const vc = voice.cues;
+const hookCues = {textiles: sh(vc.textiles), handicrafts: sh(vc.handicrafts), art: sh(vc.art), food: sh(vc.food), dish: sh(vc.dish), crops: sh(vc.crops)};
 // Mango scene: on "Telangana tho paatu Andhra Pradesh…" the map comes back: Andhra Pradesh lights up, then the 5 Telangana
-// districts named in the 2011 GI application, one by one. It tucks away again just before "juices".
+// districts named in the 2011 GI application, one by one. It tucks away again during "juices and desserts".
 const DIST_IDS = ['khammam', 'mahabubnagar', 'rangareddy', 'medak', 'adilabad'];
 const distMoment = (() => {
-  const ws = S.mango.words;
-  const a = findCue(ws, 'Telangana', 0);
-  const ap = ws[findCue(ws, 'Andhra', a)].start;
-  const end = ws[findCue(ws, 'juices', a)].start - 0.2;
-  const lit = Object.fromEntries(DIST_IDS.map((id, i) => [id, ap + 0.9 + i * 0.45]));
-  return {start: ws[a].start - 0.2, ap, lit, end};
+  const ap = sh(vc.distAP), end = sh(vc.distEnd) + 1.1;
+  const lit = Object.fromEntries(DIST_IDS.map((id, i) => [id, ap + 0.5 + i * 0.35]));
+  return {start: sh(vc.distStart) - 0.2, ap, lit, end};
 })();
-const endCues = {farmers: cueIn('ending', 'farmers'), next: cueIn('ending', 'Next'), until: cueIn('ending', 'Until')};
-export const FOOD_DURATION = words[words.length - 1].end + 0.8;
+const endCues = {next: sh(vc.next), until: sh(vc.until)};
+export const FOOD_DURATION = Math.min(voice.duration + VOICE_AT, 179.8);
 export const FOOD_FRAMES = Math.ceil(FOOD_DURATION * FOOD_FPS);
 const OUTRO_LEN = Math.max(OUTRO_SECONDS, FOOD_DURATION - endCues.until + 0.2);
 
@@ -134,7 +133,8 @@ export const Food: React.FC = () => {
       <Opener state="Telangana" bg={BG} />
       <Outro state="Telangana" seconds={OUTRO_LEN} bg={BG} />
       <Handle outroSeconds={OUTRO_LEN} />
-      <Captions words={words} />
+      <Captions words={words} groups={groups} />
+      <Sequence from={Math.round(VOICE_AT * FOOD_FPS)}><Audio src={staticFile('food/narration.m4a')} /></Sequence>
     </AbsoluteFill>
   );
 };

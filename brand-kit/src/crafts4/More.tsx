@@ -1,6 +1,7 @@
 import React from 'react';
-import {AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, spring, Easing} from 'remotion';
-import {brand, timeWords, Word} from '../brand';
+import {AbsoluteFill, Audio, Sequence, staticFile, useCurrentFrame, useVideoConfig, interpolate, spring, Easing} from 'remotion';
+import {brand, Word} from '../brand';
+import voice from './voice-timeline.json';
 import {TG_OUTLINE, TG_NEIGHBOURS, TG_PLACES, TG_CENTER, TG_WIDTH} from '../tgMap';
 import {Captions} from '../Captions';
 import {Handle} from '../Handle';
@@ -10,7 +11,7 @@ import {DurrieArt, FurnitureArt, TeliaArt, ArtProps, ThoranamIcon, PrayerRugIcon
 
 // Video 04: more GI crafts of Telangana (Warangal durries, Nirmal furniture, Telia Rumal). Same format as episode 3,
 // with more pictures (side cards that pop in on cue words) and more movement (drifting motifs, floating art, step "punch",
-// slow push-in on the map). Script: videos/04-telangana-more-gi-crafts/script.md. Timings are drafts until the voice is recorded.
+// slow push-in on the map). Script: videos/04-telangana-more-gi-crafts/script.md. Timings follow the recorded voice.
 export const MORE_FPS = 30;
 const BG = 'radial-gradient(circle at 50% 36%, #B8303F 0%, #74162A 52%, #2A0610 100%)'; // crimson / wine look
 const INK = '#2A0610', CREAM = '#F6E7C8', DEEP = '#2A0610';
@@ -42,37 +43,35 @@ export const SCENES: Scene[] = [
   {id: 'ending', text: 'Oka thread aina, oka wood piece aina… mana Telangana chethullo adhi oka kala ga maaruthundhi! Mana artisans ni encourage cheddham… mana heritage ni mundhu tharaalaku andiddham! Until then… keep exploring Telangana!'},
 ];
 
-// ---- timeline (draft: estimated reading pace; replaced by the recorded voice later) ----
-const clean = (w: string) => w.replace(/[^A-Za-z0-9-]/g, '').toLowerCase();
-const built = (() => {
-  let cursor = 2.0;
-  return SCENES.map((sc) => {
-    const ws = timeWords(sc.text, cursor);
-    cursor = ws[ws.length - 1].end + 0.6;
-    return {...sc, words: ws, start: ws[0].start, end: ws[ws.length - 1].end};
+// ---- timeline: from the recorded voice (videos/04-telangana-more-gi-crafts/voice/edit.py) ----
+// The voice starts VOICE_AT seconds in, so the opener plays first.
+const VOICE_AT = 1.4;
+const sh = (x: number) => x + VOICE_AT;
+const phrases = voice.phrases.map((p) => ({...p, start: sh(p.start), end: sh(p.end)}));
+// Caption words: each phrase's words share its span in proportion to their length.
+const groups: Word[][] = phrases.map((p) => {
+  const ws = p.text.split(' ');
+  const total = ws.reduce((n, w) => n + w.length + 2, 0);
+  let t = p.start;
+  return ws.map((text) => {
+    const d = ((p.end - p.start) * (text.length + 2)) / total;
+    const w = {text, start: t, end: t + d}; t += d; return w;
   });
-})();
-const words: Word[] = built.flatMap((b) => b.words);
-const findCue = (ws: Word[], cue: string, from: number) => {
-  const i = ws.findIndex((w, j) => j >= from && clean(w.text).startsWith(cue.toLowerCase()));
-  if (i < 0) throw new Error(`cue not found: ${cue}`);
-  return i;
-};
-const seqCues = (ws: Word[], cues: string[]) => {
-  let from = 0;
-  return cues.map((c) => { const i = findCue(ws, c, from); from = i + 1; return ws[i].start; });
-};
-const TL = built.map((b) => ({
-  ...b,
-  stepTimes: b.item ? seqCues(b.words, b.item.steps.map((s) => s.cue)) : [],
-  cardTimes: b.item ? seqCues(b.words, b.item.cards.map((c) => c.cue)) : [],
-}));
+});
+const words: Word[] = groups.flat();
+const vSteps = voice.steps as Record<string, number[]>, vCards = voice.cards as Record<string, number[]>;
+const TL = SCENES.map((sc) => {
+  const ps = phrases.filter((p) => p.scene === sc.id);
+  const stepTimes = (vSteps[sc.id] ?? []).map(sh), cardTimes = (vCards[sc.id] ?? []).map(sh);
+  if (sc.item && (stepTimes.length !== sc.item.steps.length || cardTimes.length !== sc.item.cards.length)) throw new Error(`cue count: ${sc.id}`);
+  return {...sc, start: ps[0].start, end: ps[ps.length - 1].end, stepTimes, cardTimes};
+});
 const S = Object.fromEntries(TL.map((b) => [b.id, b])) as Record<string, (typeof TL)[number]>;
 const items = TL.filter((b) => b.item);
-const cueIn = (id: string, cue: string) => S[id].words[findCue(S[id].words, cue, 0)].start;
-const hookCues = {thread: cueIn('hook', 'thread'), carpet: cueIn('hook', 'carpet'), royal: cueIn('hook', 'royal'), both: cueIn('hook', 'rendu'), three: cueIn('hook', 'three')};
-const endCues = {series: cueIn('ending', 'heritage'), until: cueIn('ending', 'Until')};
-export const MORE_DURATION = words[words.length - 1].end + 0.8;
+const vc = voice.cues;
+const hookCues = {learned: sh(vc.learned), last: sh(vc.last), thread: sh(vc.thread), carpet: sh(vc.carpet), royal: sh(vc.royal), both: sh(vc.both), three: sh(vc.three)};
+const endCues = {series: sh(vc.series), until: sh(vc.until)};
+export const MORE_DURATION = Math.min(voice.duration + VOICE_AT, 179.8);
 export const MORE_FRAMES = Math.ceil(MORE_DURATION * MORE_FPS);
 const OUTRO_LEN = Math.max(OUTRO_SECONDS, MORE_DURATION - endCues.until + 0.2);
 
@@ -127,7 +126,8 @@ export const More: React.FC = () => {
       <Opener state="Telangana" bg={BG} />
       <Outro state="Telangana" seconds={OUTRO_LEN} bg={BG} />
       <Handle outroSeconds={OUTRO_LEN} />
-      <Captions words={words} />
+      <Captions words={words} groups={groups} />
+      <Sequence from={Math.round(VOICE_AT * MORE_FPS)}><Audio src={staticFile('more/narration.m4a')} /></Sequence>
     </AbsoluteFill>
   );
 };
@@ -176,6 +176,26 @@ const Hook: React.FC<{t: number; sp: Sp}> = ({t, sp}) => {
         <div style={{fontWeight: 800, fontSize: 40, letterSpacing: 6, color: CREAM, opacity: sp(2.0)}}>TELANGANA · EPISODE 4</div>
         <div style={{fontWeight: 900, fontSize: 104, letterSpacing: -3, color: brand.accent, lineHeight: 1, transform: `scale(${row})`, opacity: row,
           textShadow: '0 6px 24px rgba(0,0,0,.35)'}}>3 More<br />GI Crafts</div>
+      </div>
+      {/* "in our GI tags journey…": the episodes so far tick in, then "the last 3" */}
+      <div style={{position: 'absolute', top: 560, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 18,
+        fontFamily: brand.font, opacity: interpolate(t, [hookCues.thread - 0.7, hookCues.thread - 0.1], [1, 0], clamp)}}>
+        {['Textiles', 'Handicrafts', 'Food'].map((x, i) => {
+          const p = sp(hookCues.learned + i * 0.35, 11, 180);
+          return (
+            <div key={x} style={{fontWeight: 800, fontSize: 52, color: INK, background: CREAM, padding: '10px 34px', borderRadius: 40, opacity: p,
+              transform: `translateX(${(1 - p) * (i % 2 ? 260 : -260)}px)`, boxShadow: '0 8px 24px rgba(0,0,0,.3)'}}>✓ {x}</div>
+          );
+        })}
+        {(() => {
+          const p = sp(hookCues.last, 10, 160);
+          return (
+            <div style={{marginTop: 40, textAlign: 'center', opacity: p, transform: `scale(${0.6 + 0.4 * p}) rotate(${(1 - p) * -8}deg)`}}>
+              <div style={{fontWeight: 800, fontSize: 44, letterSpacing: 4, color: CREAM}}>NOW, THE LAST</div>
+              <div style={{fontWeight: 900, fontSize: 150, lineHeight: 1, color: brand.accent, textShadow: '0 8px 28px rgba(0,0,0,.4)'}}>3 GI CRAFTS</div>
+            </div>
+          );
+        })()}
       </div>
       {/* "a simple cotton thread": a yellow thread draws across the screen, then the carpet takes over */}
       <svg width={1080} height={1920} style={{position: 'absolute', inset: 0, opacity: interpolate(t, [hookCues.carpet, hookCues.carpet + 0.6], [1, 0], clamp)}}>

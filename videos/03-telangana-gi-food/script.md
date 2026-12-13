@@ -1,6 +1,6 @@
 # Episode 3: GI-Tagged Food and Agricultural Products of Telangana
 
-Style: animated map documentary | Telugu + English narration | ~2:40 at a normal pace (must stay under 3:00)
+Style: animated map documentary | Telugu + English narration | ~2:56 at a normal pace (must stay under 3:00)
 Background: leaf green (episode 2 was terracotta, episodes 0–1 night blue).
 
 ## Script (as written by the creator)
@@ -20,7 +20,9 @@ Ee traditional preparation and Hyderabad tho unna connection ki recognition ga, 
 **3. Banaganapalle Mangoes**
 Next… mango orchards loki veldham!
 Banaganapalle Mangoes sweet taste, smooth texture and golden-yellow colour ki famous.
-Ee mangoes Telangana tho paatu Andhra Pradesh lo kuda pandisthayi. Summer season lo fresh ga thinadaniki, juices and desserts prepare cheyadaniki popular.
+Ee mangoes Telangana tho paatu Andhra Pradesh lo kuda pandisthayi.
+**(new)** 2011 lo Andhra Pradesh GI tag ki apply chesinappudu, Telangana lo 5 districts ni secondary cultivation centres ga gurthincharu: Khammam, Mahabubnagar, Rangareddy, Medak and Adilabad. Endhukante, ide Banaganapalle variety ee districts lo kuda pandisthunnaru.
+Summer season lo fresh ga thinadaniki, juices and desserts prepare cheyadaniki popular.
 2017 lo Banaganapalle Mangoes ki GI recognition labhinchindhi.
 
 **4. Tandur Redgram (Vikarabad)**
@@ -47,15 +49,15 @@ Follow Indian State Stories!
 - Hook: ✓ Textiles, ✓ Handicrafts, ✓ Art forms → "Next: Food & Crops" + title; then the 4 products pop up (Haleem on "famous Hyderabad dish", the rest on "crops").
 - Each product: map flies to the place (pin + name + district), dashed journey line Hyderabad → Banaganapalle → Tandur → Warangal; then the picture builds on the cue words:
   - Haleem: Ramzan (moon, lantern) → Meat/wheat/lentils/spices/ghee → slow cooking (degh, fire, clock) → fried onions, mint, lemon (served bowl) → GI 2010.
-  - Mango: orchard → sweet golden mango → "Telangana & Andhra Pradesh" mini-map (AP also lights up on the main map) → juices & desserts → GI 2017.
+  - Mango: orchard → sweet golden mango → "Telangana & Andhra Pradesh" mini-map (AP also lights up on the main map) → on "2011" the big map returns: "2011 GI application · Also grown in 5 Telangana districts", each district lights up gold with its name as it is said (Khammam, Mahabubnagar, Rangareddy, Medak, Adilabad) → juices & desserts → GI 2017.
   - Redgram: kandi pappu bowl → Tandur redgram plant & seeds → Tandur · Basheerabad · Peddemul · Yalal → deep black soil → GI 2022.
   - Chapata chilli: round chilli ≈ tomato → not long (crossed-out long chilli) → colour high / heat low meters → pickle jar & chilli powder → GI 2025 + "18th GI".
 - Ending: all four back on the map with callouts, "Next episode" card, end card.
 
 ## Facts used
 - Hyderabad Haleem: GI 2010 (first meat dish in India with a GI).
-- Banaganapalle mangoes: GI 2017; Banaganapalle town is in Nandyal district, Andhra Pradesh; the variety is grown in both states.
+- Banaganapalle mangoes: GI 2017 (applied by Andhra Pradesh in 2011; the application named Khammam, Mahabubnagar, Rangareddy, Medak and Adilabad in Telangana as secondary growing areas — per the creator; district shapes are the Census 2011 districts, i.e. before Telangana's 2016 reorganisation); Banaganapalle town is in Nandyal district, Andhra Pradesh; the variety is grown in both states.
 - Tandur redgram: GI 2022; Vikarabad district.
 - Warangal Chapata chilli ("tomato chilli"): GI 2025, as stated in the creator's script (Telangana's 18th GI).
 
-Map: DataMeet States/Admin2 (CC BY 4.0), same projection as episode 2.
+Map: DataMeet States/Admin2 (CC BY 4.0) and Districts/Census_2011 (CC BY 2.5 IN), same projection as episode 2.

@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame, useVideoConfig, interpolate, spring, Easing} from 'remotion';
 import {brand, timeWords, Word} from '../brand';
-import {TG_OUTLINE, TG_NEIGHBOURS, AP_OUTLINE, TG_PLACES, TG_CENTER, TG_WIDTH} from '../tgMap';
+import {TG_OUTLINE, TG_NEIGHBOURS, AP_OUTLINE, TG_PLACES, TG_CENTER, TG_WIDTH, MANGO_DISTRICTS} from '../tgMap';
 import {Captions} from '../Captions';
 import {Handle} from '../Handle';
 import {Opener} from '../Opener';
@@ -25,7 +25,7 @@ export const SCENES: Scene[] = [
     item: {place: 'hyderabad', name: 'Hyderabad', district: "Telangana's capital", title: 'Hyderabad Haleem', Art: HaleemArt, hero: 4,
       steps: [{cue: 'Ramzan', label: 'Ramzan season'}, {cue: 'Meat', label: 'Meat, wheat, lentils, ghee'}, {cue: 'slow', label: 'Hours of slow cooking'},
         {cue: 'fried', label: 'Fried onions, mint, lemon'}, {cue: '2010', label: 'GI tag · 2010'}]}},
-  {id: 'mango', text: 'Next… mango orchards loki veldham! Banaganapalle Mangoes sweet taste, smooth texture and golden-yellow colour ki famous. Ee mangoes Telangana tho paatu Andhra Pradesh lo kuda pandisthayi. Summer season lo fresh ga thinadaniki, juices and desserts prepare cheyadaniki popular. 2017 lo Banaganapalle Mangoes ki GI recognition labhinchindhi.',
+  {id: 'mango', text: 'Next… mango orchards loki veldham! Banaganapalle Mangoes sweet taste, smooth texture and golden-yellow colour ki famous. Ee mangoes Telangana tho paatu Andhra Pradesh lo kuda pandisthayi. 2011 lo Andhra Pradesh GI tag ki apply chesinappudu, Telangana lo 5 districts ni secondary cultivation centres ga gurthincharu: Khammam, Mahabubnagar, Rangareddy, Medak and Adilabad. Endhukante, ide Banaganapalle variety ee districts lo kuda pandisthunnaru. Summer season lo fresh ga thinadaniki, juices and desserts prepare cheyadaniki popular. 2017 lo Banaganapalle Mangoes ki GI recognition labhinchindhi.',
     item: {place: 'banaganapalle', name: 'Banaganapalle', district: 'Nandyal district, Andhra Pradesh', title: 'Banaganapalle Mangoes', Art: MangoArt, hero: 1,
       steps: [{cue: 'sweet', label: 'Sweet, smooth, golden'}, {cue: 'Andhra', label: 'Telangana & Andhra Pradesh'}, {cue: 'juices', label: 'Juices & desserts'},
         {cue: '2017', label: 'GI tag · 2017'}]}},
@@ -66,6 +66,16 @@ const items = TL.filter((b) => b.item);
 const cueIn = (id: string, cue: string) => S[id].words[findCue(S[id].words, cue, 0)].start;
 const hookCues = {textiles: cueIn('hook', 'textiles'), handicrafts: cueIn('hook', 'handicrafts'), art: cueIn('hook', 'traditional'),
   food: cueIn('hook', 'Food'), dish: cueIn('hook', 'famous'), crops: cueIn('hook', 'crops')};
+// Mango scene: the map comes back to show the 5 Telangana districts from the 2011 GI application, each lit as it is named.
+const DIST_IDS = ['khammam', 'mahabubnagar', 'rangareddy', 'medak', 'adilabad'];
+const distMoment = (() => {
+  const ws = S.mango.words;
+  const a = findCue(ws, '2011', 0);
+  let from = a;
+  const lit = Object.fromEntries(DIST_IDS.map((id) => { const i = findCue(ws, id, from); from = i + 1; return [id, ws[i].start]; }));
+  const end = ws[findCue(ws, 'Summer', from)].start - 0.3;
+  return {start: ws[a].start - 0.2, lit, end};
+})();
 const endCues = {farmers: cueIn('ending', 'farmers'), next: cueIn('ending', 'Next'), until: cueIn('ending', 'Until')};
 export const FOOD_DURATION = words[words.length - 1].end + 0.8;
 export const FOOD_FRAMES = Math.ceil(FOOD_DURATION * FOOD_FPS);
@@ -79,6 +89,7 @@ const ART_IN = MAP_HOLD + 0.3;
 type Cam = {fx: number; fy: number; cx: number; cy: number; k: number; sq: number};
 const OVER: Cam = {fx: TG_CENTER[0], fy: TG_CENTER[1], cx: 540, cy: 860, k: 800 / TG_WIDTH, sq: 0.8};
 const INSET: Cam = {fx: TG_CENTER[0], fy: TG_CENTER[1], cx: 868, cy: 300, k: 290 / TG_WIDTH, sq: 1};
+const DIST: Cam = {fx: TG_CENTER[0], fy: TG_CENTER[1], cx: 540, cy: 800, k: 860 / TG_WIDTH, sq: 0.8};
 const END: Cam = {fx: TG_CENTER[0], fy: TG_CENTER[1], cx: 540, cy: 760, k: 700 / TG_WIDTH, sq: 0.8}; // leaves room for Banaganapalle (AP)
 const FULL = (p: string): Cam => ({fx: TG_PLACES[p][0], fy: TG_PLACES[p][1], cx: 540, cy: 860, k: 1250 / TG_WIDTH, sq: 0.74});
 const KEYS: [number, Cam][] = (() => {
@@ -86,6 +97,7 @@ const KEYS: [number, Cam][] = (() => {
   items.forEach((c, i) => {
     const from = i === 0 ? OVER : INSET;
     keys.push([c.start, from], [c.start + MAP_IN, FULL(c.item!.place)], [c.start + MAP_HOLD, FULL(c.item!.place)], [c.start + MAP_HOLD + MAP_OUT, INSET]);
+    if (c.id === 'mango') keys.push([distMoment.start, INSET], [distMoment.start + 1.0, DIST], [distMoment.end - 0.8, DIST], [distMoment.end, INSET]);
   });
   keys.push([S.ending.start, INSET], [S.ending.start + 1.2, END]);
   return keys;
@@ -102,6 +114,7 @@ const camAt = (t: number): Cam => {
   return KEYS[KEYS.length - 1][1];
 };
 const toScreen = (c: Cam, [x, y]: [number, number]) => [c.cx + (x - c.fx) * c.k, c.cy + (y - c.fy) * c.k * c.sq];
+const distOn = (t: number) => interpolate(t, [distMoment.start, distMoment.start + 0.5, distMoment.end - 0.7, distMoment.end - 0.2], [0, 1, 1, 0], clamp);
 const stepProgress = (t: number, times: number[]) => times.reduce((acc, ts) => acc + interpolate(t, [ts, ts + 0.9], [0, 1], {...clamp, easing: Easing.inOut(Easing.cubic)}), 0);
 
 type Sp = (s: number, damping?: number, stiffness?: number) => number;
@@ -211,6 +224,10 @@ const MapLayer: React.FC<{t: number; sp: Sp}> = ({t, sp}) => {
           ))}
           <g transform={g()}>
             <path d={TG_OUTLINE} fill={CREAM} stroke="#1F4A1A" strokeWidth={2.5} vectorEffect="non-scaling-stroke" />
+            {distOn(t) > 0 && MANGO_DISTRICTS.map((d) => (
+              <path key={d.id} d={d.d} fill="#F2B42B" stroke="#13240F" strokeWidth={2} vectorEffect="non-scaling-stroke"
+                opacity={0.9 * distOn(t) * sp(distMoment.lit[d.id], 12, 200)} />
+            ))}
             {items.slice(1).map((x, i) => {
               const a = TG_PLACES[items[i].item!.place], b = TG_PLACES[x.item!.place];
               const p = interpolate(t, [x.start, x.start + MAP_IN], [0, 1], clamp);
@@ -221,6 +238,8 @@ const MapLayer: React.FC<{t: number; sp: Sp}> = ({t, sp}) => {
           </g>
         </g>
       </svg>
+      {/* soft fade at the bottom so the map's frame edge never shows */}
+      <div style={{position: 'absolute', left: 0, right: 0, top: 1380, height: 540, background: 'linear-gradient(rgba(15,44,16,0), #0F2C10 75%)'}} />
       {visited.map((x) => {
         const [px, py] = toScreen(c, TG_PLACES[x.item!.place]);
         const isCur = cur === x && t < S.ending.start;
@@ -242,7 +261,33 @@ const MapLayer: React.FC<{t: number; sp: Sp}> = ({t, sp}) => {
           </React.Fragment>
         );
       })}
+      <DistrictLabels t={t} sp={sp} c={c} />
       {cur && t < S.ending.start && <PlaceLabel t={t} sp={sp} c={c} scene={cur} />}
+    </AbsoluteFill>
+  );
+};
+
+// District names (and a heading) while the 2011 districts are lit.
+const DistrictLabels: React.FC<{t: number; sp: Sp; c: Cam}> = ({t, sp, c}) => {
+  const on = distOn(t);
+  if (on <= 0) return null;
+  const head = sp(distMoment.start + 0.4);
+  return (
+    <AbsoluteFill style={{opacity: on}}>
+      <div style={{position: 'absolute', left: 56, top: 150, background: INK, borderLeft: `10px solid ${brand.accent}`, borderRadius: 18, padding: '16px 28px',
+        fontFamily: brand.font, opacity: head, transform: `translateX(${(1 - head) * -60}px)`, maxWidth: 620}}>
+        <div style={{fontWeight: 800, fontSize: 28, color: brand.accent, letterSpacing: 3}}>2011 GI APPLICATION</div>
+        <div style={{fontWeight: 900, fontSize: 52, color: '#FFFFFF', lineHeight: 1.05}}>Also grown in 5<br />Telangana districts</div>
+      </div>
+      {MANGO_DISTRICTS.map((d) => {
+        const p = sp(distMoment.lit[d.id], 12, 200);
+        const [x, y] = toScreen(c, d.c);
+        return (
+          <div key={d.id} style={{position: 'absolute', left: x, top: y, transform: `translate(-50%, -50%) scale(${p})`, opacity: p,
+            background: '#FFFFFF', color: INK, borderRadius: 30, padding: '8px 22px', fontFamily: brand.font, fontWeight: 900, fontSize: 36,
+            whiteSpace: 'nowrap', boxShadow: '0 6px 18px rgba(0,0,0,.3)', border: `4px solid ${INK}`}}>{d.name}</div>
+        );
+      })}
     </AbsoluteFill>
   );
 };
@@ -278,7 +323,7 @@ const ItemStage: React.FC<{t: number; sp: Sp}> = ({t, sp}) => {
   const sc = items[i], it = sc.item!;
   const endT = items[i + 1]?.start ?? S.ending.start;
   const inP = sp(sc.start + ART_IN, 12, 120);
-  const out = interpolate(t, [endT - 0.1, endT + 0.4], [1, 0], clamp);
+  const out = interpolate(t, [endT - 0.1, endT + 0.4], [1, 0], clamp) * (1 - distOn(t));
   const s = stepProgress(t, sc.stepTimes);
   const curStep = sc.stepTimes.reduce((acc, ts, j) => (t >= ts ? j : acc), -1);
   const chipPop = curStep >= 0 ? sp(sc.stepTimes[curStep], 12, 200) : 0;

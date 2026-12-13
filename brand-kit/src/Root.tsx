@@ -7,12 +7,14 @@ import {GiTags, GI_FRAMES, GI_FPS} from './gi/GiTags';
 import {Intro, INTRO_FRAMES, INTRO_FPS} from './intro/Intro';
 import {Crafts, CRAFTS_FRAMES, CRAFTS_FPS} from './crafts/Crafts';
 import {Food, FOOD_FRAMES, FOOD_FPS} from './food/Food';
+import {More, MORE_FRAMES, MORE_FPS} from './crafts4/More';
 export const Root: React.FC = () => (
   <>
     <Composition id="BrandDemo" component={Demo} durationInFrames={210} fps={30} width={1080} height={1920} />
     <Composition id="Intro" component={Intro} durationInFrames={INTRO_FRAMES} fps={INTRO_FPS} width={1080} height={1920} defaultProps={{theme: "night"}} />
     <Composition id="Crafts" component={Crafts} durationInFrames={CRAFTS_FRAMES} fps={CRAFTS_FPS} width={1080} height={1920} />
     <Composition id="Food" component={Food} durationInFrames={FOOD_FRAMES} fps={FOOD_FPS} width={1080} height={1920} />
+    <Composition id="More" component={More} durationInFrames={MORE_FRAMES} fps={MORE_FPS} width={1080} height={1920} />
     <Composition id="GiTags" component={GiTags} durationInFrames={GI_FRAMES} fps={GI_FPS} width={1080} height={1920} />
     <Composition id="Avatar" component={Avatar} durationInFrames={1} fps={30} width={1080} height={1080} defaultProps={{variant: 'tag' as const}} />
     <Composition id="Monument3D" component={Monument3D} durationInFrames={240} fps={30} width={1080} height={1920} />

@@ -32,5 +32,24 @@ Length: 1:00 (hook 4.4 s, 18 products × 2.9 s, ending 3.3 s). Silent draft firs
   the years used there (Nirmal Furniture 2008, Telia Rumal 2021). Some lists give Nirmal Furniture 2009 and
   Telia Rumal 2015 (application) / 2020; Chapata Chilli 2025 is reported by some sources and listed as pending by others.
 
-## Voice (to record, ~60 s; about 1 short line per product)
-Write or record your own; each product has ~2.9 s, so a name + 3–4 words fits.
+## Voice script (matched to the draft: hook 4.4 s, each product ~2.9 s, ending 3.3 s)
+Hook: Telangana lo 18 GI tags! Okka minute lo chuddam!
+1. Pochampally Ikat… daaralu mundhe tie-dye!
+2. Gadwal Sarees… cotton body, silk border!
+3. Narayanpet Sarees… checks, temple borders!
+4. Siddipet Gollabhama… cheeralo gollabhamalu!
+5. Karimnagar Silver Filigree… silver theegala art!
+6. Nirmal Toys… Poniki chekka bommalu!
+7. Nirmal Paintings… black meedha golden art!
+8. Cheriyal Scrolls… kathalu cheppe paintings!
+9. Adilabad Dokra… lost-wax brass kala!
+10. Pembarthi Metal Craft… brass meedha designs!
+11. Hyderabad Lac Bangles… Laad Bazaar gaajulu!
+12. Hyderabad Haleem… gantala tharabadi vante!
+13. Banaganapalle Mangoes… tiyyani golden mamidi!
+14. Tandur Redgram… mana kandi pappu!
+15. Warangal Chapata Chilli… tomato laanti mirchi!
+16. Warangal Durries… geometric carpets!
+17. Nirmal Furniture… teak meedha golden puvvulu!
+18. Telia Rumal… rendu vaipula same design!
+Ending: 18 products, 18 kathalu! Mee favourite edhi? Comment cheyyandi!

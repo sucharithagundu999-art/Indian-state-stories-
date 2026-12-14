@@ -7,13 +7,14 @@ import {TE, e01, useTeluguFont} from '../godavari/paint';
 import {Shot, Orbit, Proj, toScreen, LineSpec} from './Earth';
 import {LINES, STATES} from './data';
 import {Origin, Farmland, Holy, SPOTS, Paddy, Grand} from '../godavari/Scenes';
+import {Confluence} from './Confluence';
 
 // Video 06 (3D version): the Godavari over real satellite terrain, in the style of a documentary fly-over.
 // Only key points on screen (no running captions). Silent; timings follow the 7-scene voice script.
 export const GE_FPS = 30;
 export const GE_FRAMES = 60 * GE_FPS;
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
-const ACC = brand.accent, RIVER = '#7FF3FF';
+const ACC = brand.accent, RIVER = '#2E9BFF', TRIB = '#7CCBFF';
 
 // ---------- helpers ----------
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -217,26 +218,26 @@ const SHOTS: ShotDef[] = [
     )},
   ]),
   // 5. 32-40: Telangana; tributaries join one by one
-  {from: 32, to: 40, render: ({lt}) => (
-    <Shot region="basin" haze="#DCE3E2" orbit={orbitAt([[0, {lon: 80.6, lat: 16.3, range: 1850, heading: 0, tilt: 6}], [8, {lon: 80.4, lat: 16.5, range: 1700, heading: 0, tilt: 10}]], lt)}
+  {from: 32, to: 35.6, render: ({lt}) => (
+    <Shot region="basin" haze="#DCE3E2" orbit={orbitAt([[0, {lon: 80.6, lat: 16.3, range: 1850, heading: 0, tilt: 6}], [3.6, {lon: 80.3, lat: 17.0, range: 1500, heading: 0, tilt: 10}]], lt)}
       lines={[
         {name: 'godavari', p: 1, color: RIVER, r: 3.2, glow: 0.3},
-        {name: 'manjira', p: e01((lt - 1) / 1.6), color: ACC, r: 2.6, glow: 0.3},
-        {name: 'maneru', p: e01((lt - 2.8) / 1.4), color: ACC, r: 2.6, glow: 0.3},
-        {name: 'pranahita', p: e01((lt - 4.2) / 1.6), color: ACC, r: 2.6, glow: 0.3},
+        {name: 'manjira', p: e01((lt - 0.4) / 1.0), color: TRIB, r: 2.6, glow: 0.3},
+        {name: 'maneru', p: e01((lt - 1.0) / 1.0), color: TRIB, r: 2.6, glow: 0.3},
+        {name: 'pranahita', p: e01((lt - 1.6) / 1.0), color: TRIB, r: 2.6, glow: 0.3},
       ]}
       overlay={(cam, proj) => (
         <>
           <StateMap cam={cam} proj={proj} o={1} names={['Andhra Pradesh', 'Telangana']} />
-          <TopTag te="ఉపనదులు" title="TRIBUTARIES" o={e01((lt - 0.3) / 0.5)} />
           <Tag cam={cam} proj={proj} lon={80.2} lat={14.6} text="ANDHRA PRADESH" o={1} size={26} />
-          <Tag cam={cam} proj={proj} lon={77.55} lat={17.85} text="MANJIRA" te="మంజీరా" o={e01((lt - 1.8) / 0.5)} color={ACC} size={38} />
-          <Tag cam={cam} proj={proj} lon={79.0} lat={18.05} text="MANERU" te="మానేరు" o={e01((lt - 3.4) / 0.5)} color={ACC} size={38} />
-          <Tag cam={cam} proj={proj} lon={80.1} lat={19.3} text="PRANAHITA" te="ప్రాణహిత" o={e01((lt - 4.9) / 0.5)} color={ACC} size={38} />
+          <Tag cam={cam} proj={proj} lon={77.55} lat={17.85} text="MANJIRA" te="మంజీరా" o={e01((lt - 1.0) / 0.4)} color={ACC} size={38} />
+          <Tag cam={cam} proj={proj} lon={79.0} lat={18.05} text="MANERU" te="మానేరు" o={e01((lt - 1.6) / 0.4)} color={ACC} size={38} />
+          <Tag cam={cam} proj={proj} lon={80.1} lat={19.3} text="PRANAHITA" te="ప్రాణహిత" o={e01((lt - 2.2) / 0.4)} color={ACC} size={38} />
           <Tag cam={cam} proj={proj} lon={82.6} lat={17.55} text="GODAVARI" o={e01((lt - 0.5) / 0.5)} color={RIVER} size={30} />
         </>
       )} />
   )},
+  {from: 35.6, to: 40, flash: true, render: ({t, lt}) => <Confluence t={t} lt={lt} />},
   // 6. 40-51: low over the real fields, then the painted paddy fields and village
   {from: 40, to: 44.5, render: ({lt}) => (
     <Shot region="farms" haze="#F0DDB8" exposure={1.04} orbit={orbitAt([[0, {lon: 78.9, lat: 18.83, range: 7, heading: 10, tilt: 62}], [4.9, {lon: 78.94, lat: 18.86, range: 4.6, heading: 26, tilt: 67}]], lt)} />
@@ -299,6 +300,7 @@ export const GodavariEarth: React.FC = () => {
           </Box>
         </div>
       )}
+      {t >= 32 - XF && t < 40 && <TopTag te="ఉపనదులు" title="TRIBUTARIES" o={win(t, 32.1, 40.1, 0.5, 0.4)} />}
       {t >= 40 && t < 51 && (
         <div style={{position: 'absolute', top: 220, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22, opacity: 1 - e01((t - 50.6) / 0.4)}}>
           {([['🌾', 'WATER FOR FARMS', 'వ్యవసాయానికి నీరు', 0.6], ['💧', 'DRINKING WATER', 'తాగునీరు', 3.2], ['🛶', 'LIVELIHOODS', 'జీవనోపాధి', 5.8]] as const).map(([ic, en, te, at]) => {

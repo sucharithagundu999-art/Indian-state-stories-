@@ -5,7 +5,7 @@ import {brand} from '../brand';
 import {Handle} from '../Handle';
 import {TE, e01, useTeluguFont} from '../godavari/paint';
 import {Shot, Orbit, Proj, toScreen, LineSpec} from './Earth';
-import {LINES} from './data';
+import {LINES, STATES} from './data';
 import {Origin, Farmland, Holy, SPOTS, Paddy, Grand} from '../godavari/Scenes';
 
 // Video 06 (3D version): the Godavari over real satellite terrain, in the style of a documentary fly-over.
@@ -96,6 +96,28 @@ const TopTag: React.FC<{title: string; te?: string; sub?: string; o: number; y?:
     </Box>
   </div>
 );
+// state shapes drawn over the terrain (projected each frame)
+const STATE_STYLE: Record<string, {fill: string; fo: number; stroke: string; sw: number; dash?: string}> = {
+  Telangana: {fill: '#FFD23F', fo: 0.28, stroke: '#FFD23F', sw: 6},
+  'Andhra Pradesh': {fill: '#FF8A3D', fo: 0.22, stroke: '#FFFFFF', sw: 5},
+  Maharashtra: {fill: '#FFFFFF', fo: 0.06, stroke: 'rgba(255,255,255,.85)', sw: 3, dash: '14 10'},
+};
+const StateMap: React.FC<{cam: THREE.PerspectiveCamera; proj: Proj; o: number; names?: string[]}> = ({cam, proj, o, names = ['Maharashtra', 'Andhra Pradesh', 'Telangana']}) => (
+  <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: o}}>
+    {names.map((n) => {
+      const st = STATE_STYLE[n];
+      return (STATES[n] ?? []).map((ring, k) => {
+        const d = ring.map(([lo, la], i) => { const q = toScreen(cam, proj.p3(lo, la)); return `${i ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`; }).join(' ') + 'Z';
+        return (
+          <g key={n + k}>
+            <path d={d} fill={st.fill} fillOpacity={st.fo} stroke="rgba(0,0,0,.55)" strokeWidth={st.sw + 5} strokeLinejoin="round" strokeDasharray={st.dash} />
+            <path d={d} fill="none" stroke={st.stroke} strokeWidth={st.sw} strokeLinejoin="round" strokeDasharray={st.dash} />
+          </g>
+        );
+      });
+    })}
+  </svg>
+);
 const win = (t: number, a: number, b: number, fi = 0.4, fo = 0.4) => e01((t - a) / fi) * (1 - e01((t - (b - fo)) / fo));
 
 // ---------- shots ----------
@@ -153,21 +175,22 @@ const SHOTS: ShotDef[] = [
         )} />
     );
   }},
-  // 3. 14-22: the whole basin; the river draws from Trimbakeshwar to the Bay of Bengal
+  // 3. 14-22: the whole basin, north up, Telangana and Andhra Pradesh fully in view; the river draws to the sea
   {from: 14, to: 22, render: ({lt}) => {
     const p = e01((lt - 1.2) / 4.8);
     return (
-      <Shot region="basin" haze="#D9E1E6" orbit={orbitAt([[0, {lon: 78.0, lat: 18.6, range: 1250, heading: 100, tilt: 24}], [8, {lon: 78.4, lat: 18.5, range: 1120, heading: 106, tilt: 28}]], lt)}
-        lines={[{name: 'godavari', p, color: RIVER, r: 3.2, glow: 0.35}]}
+      <Shot region="basin" haze="#D9E1E6" orbit={orbitAt([[0, {lon: 78.75, lat: 16.9, range: 2550, heading: 0, tilt: 12}], [8, {lon: 78.75, lat: 16.9, range: 2400, heading: 0, tilt: 15}]], lt)}
+        lines={[{name: 'godavari', p, color: RIVER, r: 4.5, glow: 0.35}]}
         overlay={(cam, proj) => (
           <>
+            <StateMap cam={cam} proj={proj} o={e01((lt - 0.2) / 0.6)} />
             <Counter value={1465 * p} unit="km" sub="LENGTH OF THE GODAVARI" o={e01((lt - 1) / 0.5)} />
-            <Tag cam={cam} proj={proj} lon={75.4} lat={20.3} text="MAHARASHTRA" o={e01((lt - 0.6) / 0.6)} size={34} />
-            <Tag cam={cam} proj={proj} lon={79.1} lat={17.6} text="TELANGANA" o={e01((lt - 2.8) / 0.6)} size={40} color={ACC} />
-            <Tag cam={cam} proj={proj} lon={80.6} lat={15.6} text="ANDHRA PRADESH" o={e01((lt - 4.2) / 0.6)} size={30} />
-            <Tag cam={cam} proj={proj} lon={85.0} lat={16.0} text="BAY OF BENGAL" o={e01((lt - 5.4) / 0.6)} size={30} color="#CFF4FF" />
+            <Tag cam={cam} proj={proj} lon={75.9} lat={18.4} text="MAHARASHTRA" o={e01((lt - 0.6) / 0.6)} size={30} />
+            <Tag cam={cam} proj={proj} lon={79.1} lat={17.7} text="TELANGANA" te="తెలంగాణ" o={e01((lt - 2.8) / 0.6)} size={34} color={ACC} />
+            <Tag cam={cam} proj={proj} lon={79.4} lat={14.9} text="ANDHRA PRADESH" te="ఆంధ్రప్రదేశ్" o={e01((lt - 4.2) / 0.6)} size={30} />
+            <Tag cam={cam} proj={proj} lon={83.2} lat={14.6} text="BAY OF BENGAL" o={e01((lt - 5.4) / 0.6)} size={26} color="#CFF4FF" />
             <Pin cam={cam} proj={proj} {...SRC} title="TRIMBAKESHWAR" sub="Origin" o={win(lt, 0.4, 8.4, 0.5)} stem={110} />
-            <div style={{position: 'absolute', bottom: 520, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: e01((lt - 6) / 0.5)}}>
+            <div style={{position: 'absolute', bottom: 300, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: e01((lt - 6) / 0.5)}}>
               <Box style={{borderLeft: `8px solid ${ACC}`}}><div style={{fontFamily: brand.font, fontWeight: 900, fontSize: 40, color: '#fff', letterSpacing: 2}}>2nd LONGEST RIVER IN INDIA</div></Box>
             </div>
           </>
@@ -195,20 +218,22 @@ const SHOTS: ShotDef[] = [
   ]),
   // 5. 32-40: Telangana; tributaries join one by one
   {from: 32, to: 40, render: ({lt}) => (
-    <Shot region="tgw" haze="#DCE3E2" orbit={orbitAt([[0, {lon: 79.2, lat: 18.4, range: 1080, heading: 0, tilt: 20}], [8, {lon: 79.2, lat: 18.5, range: 940, heading: -4, tilt: 27}]], lt)}
+    <Shot region="basin" haze="#DCE3E2" orbit={orbitAt([[0, {lon: 80.6, lat: 16.3, range: 1850, heading: 0, tilt: 6}], [8, {lon: 80.4, lat: 16.5, range: 1700, heading: 0, tilt: 10}]], lt)}
       lines={[
-        {name: 'godavari', p: 1, color: RIVER, r: 2.0, glow: 0.3},
-        {name: 'manjira', p: e01((lt - 1) / 1.6), color: ACC, r: 1.6, glow: 0.3},
-        {name: 'maneru', p: e01((lt - 2.8) / 1.4), color: ACC, r: 1.6, glow: 0.3},
-        {name: 'pranahita', p: e01((lt - 4.2) / 1.6), color: ACC, r: 1.6, glow: 0.3},
+        {name: 'godavari', p: 1, color: RIVER, r: 3.2, glow: 0.3},
+        {name: 'manjira', p: e01((lt - 1) / 1.6), color: ACC, r: 2.6, glow: 0.3},
+        {name: 'maneru', p: e01((lt - 2.8) / 1.4), color: ACC, r: 2.6, glow: 0.3},
+        {name: 'pranahita', p: e01((lt - 4.2) / 1.6), color: ACC, r: 2.6, glow: 0.3},
       ]}
       overlay={(cam, proj) => (
         <>
+          <StateMap cam={cam} proj={proj} o={1} names={['Andhra Pradesh', 'Telangana']} />
           <TopTag te="ఉపనదులు" title="TRIBUTARIES" o={e01((lt - 0.3) / 0.5)} />
+          <Tag cam={cam} proj={proj} lon={80.2} lat={14.6} text="ANDHRA PRADESH" o={1} size={26} />
           <Tag cam={cam} proj={proj} lon={77.55} lat={17.85} text="MANJIRA" te="మంజీరా" o={e01((lt - 1.8) / 0.5)} color={ACC} size={38} />
-          <Tag cam={cam} proj={proj} lon={79.0} lat={18.3} text="MANERU" te="మానేరు" o={e01((lt - 3.4) / 0.5)} color={ACC} size={38} />
+          <Tag cam={cam} proj={proj} lon={79.0} lat={18.05} text="MANERU" te="మానేరు" o={e01((lt - 3.4) / 0.5)} color={ACC} size={38} />
           <Tag cam={cam} proj={proj} lon={80.1} lat={19.3} text="PRANAHITA" te="ప్రాణహిత" o={e01((lt - 4.9) / 0.5)} color={ACC} size={38} />
-          <Tag cam={cam} proj={proj} lon={80.9} lat={17.3} text="GODAVARI" o={e01((lt - 0.5) / 0.5)} color={RIVER} size={34} />
+          <Tag cam={cam} proj={proj} lon={82.6} lat={17.55} text="GODAVARI" o={e01((lt - 0.5) / 0.5)} color={RIVER} size={30} />
         </>
       )} />
   )},
@@ -228,10 +253,11 @@ const SHOTS: ShotDef[] = [
   )},
   // 7b. 55.5-60: pull back over Telangana; end card
   {from: 55.5, to: 60.5, flash: true, render: ({lt}) => (
-    <Shot region="tgw" haze="#E6D3BE" orbit={orbitAt([[0, {lon: 80.4, lat: 17.9, range: 300, heading: -20, tilt: 50}], [4.5, {lon: 79.3, lat: 18.2, range: 1050, heading: 0, tilt: 26}]], lt)}
-      lines={[{name: 'godavari', p: 1, color: RIVER, r: 2.2, glow: 0.4}]}
-      overlay={() => (
+    <Shot region="basin" haze="#E6D3BE" orbit={orbitAt([[0, {lon: 80.6, lat: 17.4, range: 750, heading: -15, tilt: 30}], [4.5, {lon: 80.2, lat: 16.0, range: 2100, heading: 0, tilt: 8}]], lt)}
+      lines={[{name: 'godavari', p: 1, color: RIVER, r: 3.6, glow: 0.4}]}
+      overlay={(cam, proj) => (
         <AbsoluteFill style={{background: `linear-gradient(rgba(0,0,0,${0.45 * e01((lt - 0.8) / 1)}), rgba(0,0,0,0) 50%)`}}>
+          <StateMap cam={cam} proj={proj} o={e01((lt - 0.2) / 0.8)} names={['Andhra Pradesh', 'Telangana']} />
           <div style={{position: 'absolute', top: 250, left: 0, right: 0, textAlign: 'center', opacity: e01((lt - 0.6) / 0.6)}}>
             <div style={{fontFamily: TE, fontWeight: 800, fontSize: 86, color: '#fff', lineHeight: 1.3, textShadow: '0 6px 30px rgba(0,0,0,.6)'}}>మన తెలంగాణ జీవనాడి</div>
             <div style={{fontFamily: TE, fontWeight: 800, fontSize: 150, color: ACC, lineHeight: 1.2, textShadow: '0 8px 40px rgba(0,0,0,.6)'}}>గోదావరి</div>

@@ -6,7 +6,7 @@ import {Handle} from '../Handle';
 import {TE, e01, useTeluguFont} from '../godavari/paint';
 import {Shot, Orbit, Proj, toScreen, LineSpec} from './Earth';
 import {LINES} from './data';
-import {Origin} from '../godavari/Scenes';
+import {Origin, Farmland, Holy, SPOTS, Paddy, Grand} from '../godavari/Scenes';
 
 // Video 06 (3D version): the Godavari over real satellite terrain, in the style of a documentary fly-over.
 // Only key points on screen (no running captions). Silent; timings follow the 7-scene voice script.
@@ -100,7 +100,7 @@ const win = (t: number, a: number, b: number, fi = 0.4, fo = 0.4) => e01((t - a)
 
 // ---------- shots ----------
 type Ctx = {t: number; lt: number};
-type ShotDef = {from: number; to: number; render: (c: Ctx) => React.ReactNode};
+type ShotDef = {from: number; to: number; flash?: boolean; render: (c: Ctx) => React.ReactNode};
 
 const SRC = {lon: 73.528, lat: 19.935};
 const flowKal = along(79.45, 80.45);
@@ -139,16 +139,16 @@ const SHOTS: ShotDef[] = [
       </>
     );
   }},
-  // 2. 7-14: follow the wide river near Kaleshwaram; title
-  {from: 7, to: 14, render: ({lt}) => {
-    const p = flowKal(0.15 + 0.5 * (lt / 7));
+  // 2. 7-14: painted stream grows into the great river (title), then the real river near Kaleshwaram
+  {from: 7, to: 10.6, render: ({t, lt}) => <Farmland t={t} lt={1.3 + lt} />},
+  {from: 10.6, to: 14, flash: true, render: ({lt}) => {
+    const p = flowKal(0.3 + 0.4 * (lt / 3.4));
     return (
-      <Shot region="kal" haze="#E7DCC4" orbit={{lon: p.lon, lat: p.lat, range: 22 - lt * 1.2, heading: p.heading, tilt: 64}}
+      <Shot region="kal" haze="#E7DCC4" orbit={{lon: p.lon, lat: p.lat, range: 20 - lt * 1.5, heading: p.heading, tilt: 64}}
         overlay={() => (
-          <div style={{position: 'absolute', top: 430, left: 0, right: 0, textAlign: 'center', opacity: e01((lt - 0.8) / 0.7), transform: `scale(${1.15 - 0.15 * e01((lt - 0.8) / 0.7)})`}}>
-            <div style={{fontFamily: TE, fontWeight: 800, fontSize: 190, color: '#fff', lineHeight: 1.1, textShadow: '0 8px 40px rgba(0,0,0,.6)'}}>గోదావరి</div>
-            <div style={{fontFamily: brand.font, fontWeight: 900, fontSize: 64, color: ACC, letterSpacing: 18, textShadow: shadow}}>GODAVARI</div>
-            <div style={{display: 'inline-block', marginTop: 22, opacity: e01((lt - 2) / 0.6)}}><Box><div style={{fontFamily: brand.font, fontWeight: 800, fontSize: 32, color: '#fff', letterSpacing: 6}}>DAKSHIN GANGA · <span style={{fontFamily: TE, color: ACC}}>దక్షిణ గంగ</span></div></Box></div>
+          <div style={{position: 'absolute', top: 230, left: 0, right: 0, textAlign: 'center', opacity: e01((lt + 0.2) / 0.5)}}>
+            <div style={{fontFamily: brand.font, fontWeight: 900, fontSize: 72, color: '#fff', letterSpacing: 16, textShadow: shadow}}>GODAVARI</div>
+            <div style={{display: 'inline-block', marginTop: 14}}><Box><div style={{fontFamily: brand.font, fontWeight: 800, fontSize: 32, color: '#fff', letterSpacing: 6}}>DAKSHIN GANGA · <span style={{fontFamily: TE, color: ACC}}>దక్షిణ గంగ</span></div></Box></div>
           </div>
         )} />
     );
@@ -174,21 +174,25 @@ const SHOTS: ShotDef[] = [
         )} />
     );
   }},
-  // 4. 22-32: four holy towns, 2.5 s each
-  ...HOLY.map((h, i): ShotDef => ({from: 22 + i * 2.5, to: 24.5 + i * 2.5, render: ({lt}) => (
-    <Shot region={h.region} haze="#EADFC9" orbit={orbitAt([[0, {lon: h.lon, lat: h.lat, range: 15, heading: h.head, tilt: 52}], [2.9, {lon: h.lon, lat: h.lat, range: 10, heading: h.head + 25, tilt: 60}]], lt)}
-      overlay={(cam, proj) => (
-        <>
-          <Pin cam={cam} proj={proj} lon={h.lon} lat={h.lat} te={h.te} title={h.en} sub={h.sub} o={e01((lt - 0.15) / 0.35)} side={i % 2 ? -1 : 1} stem={190} />
-          <div style={{position: 'absolute', top: 200, left: 0, right: 0, display: 'flex', justifyContent: 'center'}}>
-            <Box style={{display: 'flex', gap: 18, alignItems: 'center', padding: '12px 26px'}}>
-              {HOLY.map((x, k) => <div key={x.id} style={{width: 22, height: 22, borderRadius: 11, background: k <= i ? ACC : 'rgba(255,255,255,.3)'}} />)}
-              <div style={{fontFamily: brand.font, fontWeight: 800, fontSize: 30, color: '#fff', letterSpacing: 3, marginLeft: 6}}>HOLY TOWNS ON THE GODAVARI</div>
-            </Box>
-          </div>
-        </>
-      )} />
-  )})),
+  // 4. 22-32: four holy towns, 2.5 s each: the real place (pin), then the painted temple
+  ...HOLY.flatMap((h, i): ShotDef[] => [
+    {from: 22 + i * 2.5, to: 23.25 + i * 2.5, flash: i > 0, render: ({lt}) => (
+      <Shot region={h.region} haze="#EADFC9" orbit={orbitAt([[0, {lon: h.lon, lat: h.lat, range: 15, heading: h.head, tilt: 52}], [1.6, {lon: h.lon, lat: h.lat, range: 9, heading: h.head + 18, tilt: 60}]], lt)}
+        overlay={(cam, proj) => <Pin cam={cam} proj={proj} lon={h.lon} lat={h.lat} te={h.te} title={h.en} sub={h.sub} o={e01((lt + 0.1) / 0.3)} side={i % 2 ? -1 : 1} stem={190} />} />
+    )},
+    {from: 23.25 + i * 2.5, to: 24.5 + i * 2.5, flash: true, render: ({t, lt}) => (
+      <AbsoluteFill>
+        <Holy t={t} lt={1 + lt} spot={SPOTS[i]} />
+        <div style={{position: 'absolute', top: 310, left: 0, right: 0, display: 'flex', justifyContent: 'center'}}>
+          <Box style={{textAlign: 'center', borderBottom: `6px solid ${ACC}`}}>
+            <div style={{fontFamily: TE, fontWeight: 800, fontSize: 52, color: ACC, lineHeight: 1.2}}>{h.te}</div>
+            <div style={{fontFamily: brand.font, fontWeight: 900, fontSize: 50, color: '#fff', letterSpacing: 4}}>{h.en}</div>
+            <div style={{fontFamily: brand.font, fontWeight: 600, fontSize: 26, color: 'rgba(255,255,255,.85)'}}>{h.sub}</div>
+          </Box>
+        </div>
+      </AbsoluteFill>
+    )},
+  ]),
   // 5. 32-40: Telangana; tributaries join one by one
   {from: 32, to: 40, render: ({lt}) => (
     <Shot region="tgw" haze="#DCE3E2" orbit={orbitAt([[0, {lon: 79.2, lat: 18.4, range: 1080, heading: 0, tilt: 20}], [8, {lon: 79.2, lat: 18.5, range: 940, heading: -4, tilt: 27}]], lt)}
@@ -208,42 +212,22 @@ const SHOTS: ShotDef[] = [
         </>
       )} />
   )},
-  // 6. 40-51: low over the fields; what the river gives
-  {from: 40, to: 51, render: ({lt}) => (
-    <Shot region="farms" haze="#F0DDB8" exposure={1.04} orbit={orbitAt([[0, {lon: 78.9, lat: 18.83, range: 7, heading: 10, tilt: 62}], [11, {lon: 78.98, lat: 18.9, range: 4.2, heading: 40, tilt: 68}]], lt)}
-      overlay={() => (
-        <div style={{position: 'absolute', top: 220, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22}}>
-          {[['🌾', 'WATER FOR FARMS', 'వ్యవసాయానికి నీరు', 0.6], ['💧', 'DRINKING WATER', 'తాగునీరు', 3.2], ['🛶', 'LIVELIHOODS', 'జీవనోపాధి', 5.8]].map(([ic, en, te, at]) => {
-            const o = e01((lt - (at as number)) / 0.5);
-            return (
-              <div key={en as string} style={{opacity: o, transform: `translateX(${(1 - o) * -60}px)`}}>
-                <Box style={{display: 'flex', alignItems: 'center', gap: 20, borderLeft: `8px solid ${ACC}`, minWidth: 620}}>
-                  <div style={{fontSize: 64}}>{ic}</div>
-                  <div>
-                    <div style={{fontFamily: brand.font, fontWeight: 900, fontSize: 46, color: '#fff', letterSpacing: 2}}>{en}</div>
-                    <div style={{fontFamily: TE, fontWeight: 700, fontSize: 32, color: ACC}}>{te}</div>
-                  </div>
-                </Box>
-              </div>
-            );
-          })}
-        </div>
-      )} />
+  // 6. 40-51: low over the real fields, then the painted paddy fields and village
+  {from: 40, to: 44.5, render: ({lt}) => (
+    <Shot region="farms" haze="#F0DDB8" exposure={1.04} orbit={orbitAt([[0, {lon: 78.9, lat: 18.83, range: 7, heading: 10, tilt: 62}], [4.9, {lon: 78.94, lat: 18.86, range: 4.6, heading: 26, tilt: 67}]], lt)} />
   )},
-  // 7a. 51-55.5: fly along the river at Bhadrachalam
-  {from: 51, to: 55.5, render: ({lt}) => {
-    const p = flowBhadra(0.25 + 0.35 * (lt / 4.5));
-    return (
-      <Shot region="bhadra" haze="#F3CFA0" exposure={1.02} orbit={{lon: p.lon, lat: p.lat, range: 14 + lt * 4, heading: p.heading, tilt: 66 - lt * 3}}
-        overlay={() => (
-          <div style={{position: 'absolute', top: 260, left: 0, right: 0, textAlign: 'center', fontFamily: TE, fontWeight: 800, fontSize: 64, color: '#fff', textShadow: '0 6px 30px rgba(0,0,0,.6)', lineHeight: 1.35}}>
-            {['ఒక నది…', 'ఎన్నో ప్రాంతాలు…', 'లక్షలాది జీవితాలు!'].map((s, k) => <div key={s} style={{opacity: e01((lt - 0.3 - k * 1.2) / 0.5), color: k === 2 ? ACC : '#fff'}}>{s}</div>)}
-          </div>
-        )} />
-    );
-  }},
+  {from: 44.5, to: 51, flash: true, render: ({t, lt}) => <Paddy t={t} lt={2.6 + lt * 0.85} />},
+  // 7a. 51-55.5: the painted river glowing at dusk
+  {from: 51, to: 55.5, render: ({t, lt}) => (
+    <AbsoluteFill>
+      <Grand t={t} lt={lt * 1.4} />
+      <div style={{position: 'absolute', top: 260, left: 0, right: 0, textAlign: 'center', fontFamily: TE, fontWeight: 800, fontSize: 64, color: '#fff', textShadow: '0 6px 30px rgba(0,0,0,.6)', lineHeight: 1.35}}>
+        {['ఒక నది…', 'ఎన్నో ప్రాంతాలు…', 'లక్షలాది జీవితాలు!'].map((x, k) => <div key={x} style={{opacity: e01((lt - 0.3 - k * 1.2) / 0.5), color: k === 2 ? ACC : '#fff'}}>{x}</div>)}
+      </div>
+    </AbsoluteFill>
+  )},
   // 7b. 55.5-60: pull back over Telangana; end card
-  {from: 55.5, to: 60.5, render: ({lt}) => (
+  {from: 55.5, to: 60.5, flash: true, render: ({lt}) => (
     <Shot region="tgw" haze="#E6D3BE" orbit={orbitAt([[0, {lon: 80.4, lat: 17.9, range: 300, heading: -20, tilt: 50}], [4.5, {lon: 79.3, lat: 18.2, range: 1050, heading: 0, tilt: 26}]], lt)}
       lines={[{name: 'godavari', p: 1, color: RIVER, r: 2.2, glow: 0.4}]}
       overlay={() => (
@@ -277,6 +261,36 @@ export const GodavariEarth: React.FC = () => {
         const o = i === 0 ? 1 : interpolate(t, [s.from - XF, s.from], [0, 1], clamp);
         return <AbsoluteFill key={i} style={{opacity: o}}>{s.render({t, lt: t - s.from})}</AbsoluteFill>;
       })}
+      {SHOTS.filter((s) => s.flash).map((s, i) => {
+        const k = Math.sin(Math.PI * e01((t - (s.from - 0.45)) / 0.9));
+        return k > 0 ? <AbsoluteFill key={`f${i}`} style={{background: 'radial-gradient(circle at 50% 50%, rgba(255,250,230,1) 0%, rgba(255,240,200,.8) 40%, rgba(255,240,200,0) 80%)', opacity: 0.8 * k}} /> : null;
+      })}
+      {t >= 22 - XF && t < 32 && (
+        <div style={{position: 'absolute', top: 200, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: win(t, 21.7, 32.1, 0.4, 0.4)}}>
+          <Box style={{display: 'flex', gap: 18, alignItems: 'center', padding: '12px 26px'}}>
+            {HOLY.map((x, k) => <div key={x.id} style={{width: 22, height: 22, borderRadius: 11, background: k <= Math.floor((t - 22) / 2.5) ? ACC : 'rgba(255,255,255,.3)'}} />)}
+            <div style={{fontFamily: brand.font, fontWeight: 800, fontSize: 30, color: '#fff', letterSpacing: 3, marginLeft: 6}}>HOLY TOWNS ON THE GODAVARI</div>
+          </Box>
+        </div>
+      )}
+      {t >= 40 && t < 51 && (
+        <div style={{position: 'absolute', top: 220, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22, opacity: 1 - e01((t - 50.6) / 0.4)}}>
+          {([['🌾', 'WATER FOR FARMS', 'వ్యవసాయానికి నీరు', 0.6], ['💧', 'DRINKING WATER', 'తాగునీరు', 3.2], ['🛶', 'LIVELIHOODS', 'జీవనోపాధి', 5.8]] as const).map(([ic, en, te, at]) => {
+            const o = e01((t - 40 - at) / 0.5);
+            return (
+              <div key={en} style={{opacity: o, transform: `translateX(${(1 - o) * -60}px)`}}>
+                <Box style={{display: 'flex', alignItems: 'center', gap: 20, borderLeft: `8px solid ${ACC}`, minWidth: 620}}>
+                  <div style={{fontSize: 64}}>{ic}</div>
+                  <div>
+                    <div style={{fontFamily: brand.font, fontWeight: 900, fontSize: 46, color: '#fff', letterSpacing: 2}}>{en}</div>
+                    <div style={{fontFamily: TE, fontWeight: 700, fontSize: 32, color: ACC}}>{te}</div>
+                  </div>
+                </Box>
+              </div>
+            );
+          })}
+        </div>
+      )}
       {/* cinematic vignette */}
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.38) 100%)', pointerEvents: 'none'}} />
       <Handle from={0.3} outroSeconds={0.01} />

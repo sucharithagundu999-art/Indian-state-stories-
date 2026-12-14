@@ -10,6 +10,7 @@ import {Food, FOOD_FRAMES, FOOD_FPS} from './food/Food';
 import {More, MORE_FRAMES, MORE_FPS} from './crafts4/More';
 import {All18, ALL18_FRAMES, ALL18_FPS} from './all18/All18';
 import {Nasha, NASHA_FRAMES, NASHA_FPS} from './nasha/Nasha';
+import {Godavari, GODAVARI_FRAMES, GODAVARI_FPS} from './godavari/Godavari';
 export const Root: React.FC = () => (
   <>
     <Composition id="BrandDemo" component={Demo} durationInFrames={210} fps={30} width={1080} height={1920} />
@@ -19,6 +20,7 @@ export const Root: React.FC = () => (
     <Composition id="More" component={More} durationInFrames={MORE_FRAMES} fps={MORE_FPS} width={1080} height={1920} />
     <Composition id="All18" component={All18} durationInFrames={ALL18_FRAMES} fps={ALL18_FPS} width={1080} height={1920} />
     <Composition id="Nasha" component={Nasha} durationInFrames={NASHA_FRAMES} fps={NASHA_FPS} width={1080} height={1920} />
+    <Composition id="Godavari" component={Godavari} durationInFrames={GODAVARI_FRAMES} fps={GODAVARI_FPS} width={1080} height={1920} />
     <Composition id="GiTags" component={GiTags} durationInFrames={GI_FRAMES} fps={GI_FPS} width={1080} height={1920} />
     <Composition id="Avatar" component={Avatar} durationInFrames={1} fps={30} width={1080} height={1080} defaultProps={{variant: 'tag' as const}} />
     <Composition id="Monument3D" component={Monument3D} durationInFrames={240} fps={30} width={1080} height={1920} />

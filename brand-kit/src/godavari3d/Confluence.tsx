@@ -4,7 +4,7 @@ import {Full, W, e01, rnd, ridge, ribbon, centre, smooth, Cloud, RoundTree, Bird
 // Painted valley: the Godavari winds away to the mountains; Manjira, Maneru and Pranahita fill with water
 // and join it over small falls; a web of thin blue streams feeds them across green land.
 type P3 = [number, number, number];
-const MAIN: P3[] = smooth([[560, 2060, 340], [470, 1760, 265], [610, 1460, 190], [505, 1210, 130], [590, 985, 86], [522, 820, 52], [560, 700, 26], [546, 648, 10]], 12);
+export const MAIN: P3[] = smooth([[560, 2060, 340], [470, 1760, 265], [610, 1460, 190], [505, 1210, 130], [590, 985, 86], [522, 820, 52], [560, 700, 26], [546, 648, 10]], 12);
 type Trib = {id: string; te: string; en: string; pts: P3[]; at: number; lab: [number, number]};
 export const TRIBS: Trib[] = [
   {id: 'manjira', te: 'మంజీరా', en: 'MANJIRA', at: 0.3, lab: [790, 1700], pts: smooth([[1180, 1660, 96], [1010, 1575, 88], [860, 1440, 80], [700, 1410, 74]], 12)},

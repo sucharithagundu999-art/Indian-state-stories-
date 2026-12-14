@@ -134,7 +134,7 @@ const Flow: React.FC<SP> = ({t, lt}) => {
   );
 };
 
-export const Origin: React.FC<SP> = ({t, lt}) => {
+export const Origin: React.FC<SP & {title?: boolean}> = ({t, lt, title = true}) => {
   // camera tilts down from the spring (front view) and levels out looking along the stream
   const a = e01((lt - 3.1) / 1.4), b = e01((lt - 3.5) / 1.6);
   const tag = e01((lt - 1.9) / 0.5) * (1 - e01((lt - 2.8) / 0.3));
@@ -161,7 +161,7 @@ export const Origin: React.FC<SP> = ({t, lt}) => {
           </g>
         )}
         <text x={540} y={330} textAnchor="middle" fontFamily={TE} fontWeight={800} fontSize={92} fill="#FFFFFF" stroke="#7A3E1E" strokeWidth={10} paintOrder="stroke"
-          opacity={e01((lt - 0.8) / 0.8)} transform={`translate(0 ${(1 - e01((lt - 0.8) / 0.8)) * 30})`}>ఒక నది ప్రయాణం…</text>
+          opacity={title ? e01((lt - 0.8) / 0.8) : 0} transform={`translate(0 ${(1 - e01((lt - 0.8) / 0.8)) * 30})`}>ఒక నది ప్రయాణం…</text>
       </Full>
     </>
   );
@@ -498,3 +498,19 @@ export const Grand: React.FC<SP> = ({t, lt}) => {
     </Full>
   );
 };
+
+// screen position of a point along a painted river (used by the glowing drop)
+const onPath = (pts: [number, number, number][], u: number): [number, number] => {
+  const f = Math.max(0, Math.min(1, u)) * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(f)), k = f - i;
+  return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * k, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * k];
+};
+export const farmlandPoint = (lt: number, u: number): [number, number] => {
+  const [x, y] = onPath(BIG, u), sc = 1.25 - 0.15 * e01(lt / 7), r = ((-4 + lt * 0.6) * Math.PI) / 180;
+  const X = x - 540, Y = y - 960 + lt * 18;
+  return [540 + sc * (X * Math.cos(r) - Y * Math.sin(r)), 960 + sc * (X * Math.sin(r) + Y * Math.cos(r))];
+};
+export const grandPoint = (lt: number, u: number): [number, number] => {
+  const [x, y] = onPath(GRAND, u), z = 1.35 - 0.33 * e01(lt / 9);
+  return [560 + (x - 560) * z, 1000 + (y - 1000) * z];
+};
+export const paddyPan = (lt: number) => -1080 * e01((lt - 5) / 2.6);

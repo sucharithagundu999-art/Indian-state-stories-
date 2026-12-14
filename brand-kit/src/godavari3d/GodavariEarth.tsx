@@ -6,6 +6,7 @@ import {Handle} from '../Handle';
 import {TE, e01, useTeluguFont} from '../godavari/paint';
 import {Shot, Orbit, Proj, toScreen, LineSpec} from './Earth';
 import {LINES} from './data';
+import {Origin} from '../godavari/Scenes';
 
 // Video 06 (3D version): the Godavari over real satellite terrain, in the style of a documentary fly-over.
 // Only key points on screen (no running captions). Silent; timings follow the 7-scene voice script.
@@ -113,16 +114,31 @@ const HOLY: {id: string; region: string; lon: number; lat: number; te: string; e
 ];
 
 const SHOTS: ShotDef[] = [
-  // 1. 0-7: descend over the Western Ghats onto Brahmagiri, Trimbakeshwar
-  {from: 0, to: 7, render: ({lt}) => (
-    <Shot region="source" haze="#F1D9B8" orbit={orbitAt([[0, {...SRC, range: 22, heading: 70, tilt: 40}], [7, {...SRC, range: 9, heading: 115, tilt: 68}]], lt)}
-      overlay={(cam, proj) => (
-        <>
-          <Pin cam={cam} proj={proj} {...SRC} te="త్రయంబకేశ్వర్" title="TRIMBAKESHWAR" sub="Brahmagiri hills · Nashik, Maharashtra" o={win(lt, 2.2, 7.4, 0.5)} />
-          <TopTag te="ఒక నది ప్రయాణం…" title="WHERE IT BEGINS" o={win(lt, 0.6, 7.4, 0.6)} />
-        </>
-      )} />
-  )},
+  // 1. 0-7: descend over the Western Ghats onto Brahmagiri (real map), dive into the pin,
+  //    then the painted spring and the lush green stream flowing through the forest
+  {from: 0, to: 7, render: ({t, lt}) => {
+    const dive = e01((lt - 2.9) / 0.7);          // painted world fades in
+    const flash = Math.sin(Math.PI * e01((lt - 2.8) / 0.9));
+    return (
+      <>
+        {dive < 1 && (
+          <Shot region="source" haze="#F1D9B8" orbit={orbitAt([[0, {...SRC, range: 22, heading: 70, tilt: 40}], [2.6, {...SRC, range: 10, heading: 100, tilt: 58}], [3.6, {...SRC, range: 2.2, heading: 115, tilt: 62}]], lt)}
+            overlay={(cam, proj) => (
+              <>
+                <Pin cam={cam} proj={proj} {...SRC} te="త్రయంబకేశ్వర్" title="TRIMBAKESHWAR" sub="Brahmagiri hills · Nashik, Maharashtra" o={win(lt, 1.0, 3.1, 0.45, 0.3)} />
+                <TopTag te="ఒక నది ప్రయాణం…" title="WHERE IT BEGINS" o={win(lt, 0.4, 3.2, 0.5, 0.4)} />
+              </>
+            )} />
+        )}
+        {dive > 0 && (
+          <AbsoluteFill style={{opacity: dive}}>
+            <Origin t={t} lt={2.75 + (lt - 3.2)} />
+          </AbsoluteFill>
+        )}
+        <AbsoluteFill style={{background: 'radial-gradient(circle at 50% 52%, rgba(255,250,230,1) 0%, rgba(255,240,200,.85) 35%, rgba(255,240,200,0) 75%)', opacity: 0.9 * flash}} />
+      </>
+    );
+  }},
   // 2. 7-14: follow the wide river near Kaleshwaram; title
   {from: 7, to: 14, render: ({lt}) => {
     const p = flowKal(0.15 + 0.5 * (lt / 7));

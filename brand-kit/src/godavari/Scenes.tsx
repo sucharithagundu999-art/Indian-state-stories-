@@ -8,18 +8,42 @@ export type SP = {t: number; lt: number};
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const ACCENT = '#FFD23F', INK = '#1A1410';
 
-// ---------- 1. sunrise over the Brahmagiri hills: a small stream is born ----------
+// ---------- 1. sunrise over the Brahmagiri hills: zoom into the spring, then swing down to follow the flow ----------
 const STREAM = smooth([[540, 1060, 8], [500, 1160, 18], [580, 1280, 34], [480, 1420, 60], [600, 1600, 110], [470, 1800, 180], [560, 2000, 260]], 10);
-export const Origin: React.FC<SP> = ({t, lt}) => {
-  const z = 1 + 0.38 * e01(lt / 7);
+const SRC: [number, number] = [540, 1052];
+const Spring: React.FC<{t: number}> = ({t}) => (
+  <g>
+    {/* mossy rocks around the spring */}
+    <path d="M478 1066 Q482 1030 510 1024 Q530 1012 548 1022 Q574 1016 592 1036 Q606 1050 600 1068 Z" fill="#6F6A5E" />
+    <path d="M486 1062 Q492 1036 514 1032 Q530 1024 546 1030 L540 1062 Z" fill="#8A8476" />
+    <path d="M500 1030 Q520 1018 546 1024 Q560 1018 584 1032 Q560 1028 546 1034 Q522 1026 500 1034 Z" fill="#6E9E5E" />
+    {/* the pool */}
+    <ellipse cx={540} cy={1056} rx={30} ry={9} fill="#3C9A96" />
+    <ellipse cx={540} cy={1054} rx={24} ry={6} fill="#9AE3DA" />
+    {[0, 1, 2].map((k) => {
+      const p = ((t * 0.7 + k / 3) % 1);
+      return <ellipse key={k} cx={540} cy={1055} rx={4 + 22 * p} ry={1.5 + 6 * p} fill="none" stroke="#FFFFFF" strokeWidth={1.4} opacity={0.8 * (1 - p)} />;
+    })}
+    {/* trickle out of the rock */}
+    <path d="M536 1036 Q538 1044 540 1050" stroke="#CFF6F0" strokeWidth={3} strokeLinecap="round" fill="none" strokeDasharray="4 4" strokeDashoffset={-t * 30} />
+    {[0, 1, 2, 3, 4].map((k) => <circle key={k} cx={530 + k * 5} cy={1050 - ((t * 9 + k * 3) % 8)} r={0.9} fill="#FFFFFF" opacity={0.8} />)}
+    <circle cx={540} cy={1054} r={40} fill="#FFF6C8" opacity={0.18 + 0.08 * Math.sin(t * 3)} />
+  </g>
+);
+
+const Front: React.FC<SP> = ({t, lt}) => {
+  const zs = e01((lt - 0.5) / 3.1);
+  const z = 1 + 2.6 * zs;
+  const [fx, fy] = SRC;
+  const cy = interpolate(zs, [0, 1], [fy, 960]);
   return (
     <Full>
       <defs>
         <linearGradient id="o-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F4A876" /><stop offset="0.5" stopColor="#FFD7A0" /><stop offset="1" stopColor="#FFF1D2" /></linearGradient>
         <radialGradient id="o-sun" cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#FFFBEA" /><stop offset="0.35" stopColor="#FFF0B8" stopOpacity={0.9} /><stop offset="1" stopColor="#FFD58A" stopOpacity={0} /></radialGradient>
       </defs>
-      <g transform={`translate(540 1500) scale(${z}) translate(-540 -1500)`}>
-        <rect width={W} height={H} fill="url(#o-sky)" />
+      <g transform={`translate(${fx} ${cy}) scale(${z}) translate(${-fx} ${-fy})`}>
+        <rect x={-200} y={-200} width={W + 400} height={H + 400} fill="url(#o-sky)" />
         <circle cx={700} cy={interpolate(lt, [0, 7], [820, 740])} r={330} fill="url(#o-sun)" />
         <circle cx={700} cy={interpolate(lt, [0, 7], [820, 740])} r={90} fill="#FFFBEA" />
         {[-30, -10, 10, 30].map((a, i) => <path key={a} d="M700 780 L640 2000 L760 2000 Z" fill="#FFF6D8" opacity={0.12 + 0.05 * Math.sin(t * 1.5 + i)} transform={`rotate(${a + 2 * Math.sin(t * 0.4)} 700 780)`} />)}
@@ -28,11 +52,15 @@ export const Origin: React.FC<SP> = ({t, lt}) => {
         <Mist t={t} y={940} u="o1" o={0.6} />
         <path d={ridge(1000, 220, 5)} fill="#B88D7C" />
         <path d={ridge(1080, 200, 7)} fill="#5E8A55" />
-        {Array.from({length: 16}).map((_, i) => <Pine key={i} x={i * 72 + 10} y={1080 - 60 * rnd(i, 4) + 20} s={0.55 + 0.2 * rnd(i, 6)} c="#4B7A47" hl="#6E9E5E" />)}
+        {Array.from({length: 16}).map((_, i) => {
+          const x = i * 72 + 10;
+          if (Math.abs(x - 540) < 70) return null; // keep the spring clear
+          return <Pine key={i} x={x} y={1080 - 60 * rnd(i, 4) + 20} s={0.55 + 0.2 * rnd(i, 6)} c="#4B7A47" hl="#6E9E5E" />;
+        })}
         <Mist t={t * 1.2} y={1090} u="o2" o={0.5} speed={26} />
         <path d={ridge(1200, 120, 9)} fill="#3D6B3A" />
         <Water pts={STREAM} t={t} u="o" deep="#3C9A96" light="#9AE3DA" />
-        <path d={ridge(1300, 90, 11, 7)} fill="#2C5530" opacity={0} />
+        <Spring t={t} />
         {Array.from({length: 14}).map((_, i) => {
           const left = i < 7, x = left ? 30 + i * 55 : 690 + (i - 7) * 60;
           return <Pine key={i} x={x} y={1260 + (i % 3) * 120 + (left ? 0 : 40)} s={1.2 + 0.3 * rnd(i, 2)} c="#22472A" hl="#3A6B3E" />;
@@ -40,9 +68,102 @@ export const Origin: React.FC<SP> = ({t, lt}) => {
         {Array.from({length: 10}).map((_, i) => <RoundTree key={i} x={i < 5 ? 60 + i * 80 : 760 + (i - 5) * 70} y={1700 + (i % 2) * 90} s={1.6} c="#1F4526" hl="#3B6E3A" t={t} />)}
         <Birds t={t} y={560} n={6} c="#6A4A3A" />
       </g>
-      <text x={540} y={330} textAnchor="middle" fontFamily={TE} fontWeight={800} fontSize={92} fill="#FFFFFF" stroke="#7A3E1E" strokeWidth={10} paintOrder="stroke"
-        opacity={e01((lt - 0.8) / 0.8)} transform={`translate(0 ${(1 - e01((lt - 0.8) / 0.8)) * 30})`}>ఒక నది ప్రయాణం…</text>
     </Full>
+  );
+};
+
+// looking down the young river from just above the water, gliding with the flow
+const HZ = 740;
+const rx = (Z: number) => 1.8 * Math.sin(Z * 0.13) + 0.9 * Math.sin(Z * 0.31 + 1);
+const hwAt = (Z: number) => 0.75 + 0.012 * Z;
+const Flow: React.FC<SP> = ({t, lt}) => {
+  const camZ = 1 + Math.max(0, lt - 3.0) * 3.4;
+  const camX = rx(camZ + 2.2);
+  const P = (X: number, Z: number): [number, number] => { const z = Z - camZ; return [540 + ((X - camX) * 620) / z, HZ + 1150 / z]; };
+  const zs: number[] = []; for (let j = 0; j < 64; j++) zs.push(0.55 * Math.pow(1.08, j));
+  const band = (extra: number) => {
+    const L = zs.map((z) => P(rx(camZ + z) - hwAt(camZ + z) - extra, camZ + z));
+    const R = zs.map((z) => P(rx(camZ + z) + hwAt(camZ + z) + extra, camZ + z));
+    return 'M' + L.map((p) => p.join(' ')).join(' L') + ' L' + R.reverse().map((p) => p.join(' ')).join(' L') + ' Z';
+  };
+  type Item = {z: number; el: React.ReactNode};
+  const items: Item[] = [];
+  for (let i = 0; i < 220; i++) {
+    const side = i % 2 ? 1 : -1, Z = Math.floor(i / 2) * 0.85 + rnd(i, 5) * 0.6;
+    const z = Z - camZ; if (z < 0.35 || z > 62) continue;
+    const X = rx(Z) + side * (hwAt(Z) + 0.45 + rnd(i, 7) * 3.2);
+    const [x, y] = P(X, Z), s = 2.3 / z;
+    const far = z > 16, mid = z > 6;
+    const c = far ? '#7FA882' : mid ? '#3F7445' : '#1F4526', hl = far ? '#A6C79A' : mid ? '#5E9E5E' : '#3B6E3A';
+    items.push({z, el: rnd(i, 9) < 0.7 ? <Pine key={`p${i}`} x={x} y={y} s={s * 1.3} c={c} hl={hl} /> : <RoundTree key={`r${i}`} x={x} y={y} s={s * 0.9} c={c} hl={hl} t={t} />});
+  }
+  for (let k = 0; k < 30; k++) {
+    const Z = k * 3.1 + 1.5, z = Z - camZ; if (z < 0.4 || z > 50) continue;
+    const X = rx(Z) + (k % 2 ? 1 : -1) * hwAt(Z) * (0.75 + 0.2 * rnd(k, 2));
+    const [x, y] = P(X, Z), r = (0.16 * 620) / z;
+    items.push({z, el: <g key={`k${k}`}><ellipse cx={x} cy={y} rx={r * 1.3} ry={r * 0.7} fill="#FFFFFF" opacity={0.5} /><ellipse cx={x} cy={y - r * 0.2} rx={r} ry={r * 0.6} fill="#6F6A5E" /><ellipse cx={x - r * 0.2} cy={y - r * 0.35} rx={r * 0.6} ry={r * 0.3} fill="#8A8476" /></g>});
+  }
+  items.sort((a, b) => b.z - a.z);
+  return (
+    <Full>
+      <defs>
+        <linearGradient id="f-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F4A876" /><stop offset="0.7" stopColor="#FFD7A0" /><stop offset="1" stopColor="#FFF1D2" /></linearGradient>
+        <linearGradient id="f-gr" gradientUnits="userSpaceOnUse" x1="0" y1={HZ} x2="0" y2={H}><stop offset="0" stopColor="#9DBB7E" /><stop offset="0.3" stopColor="#5E8A55" /><stop offset="1" stopColor="#2C5530" /></linearGradient>
+        <linearGradient id="f-wa" gradientUnits="userSpaceOnUse" x1="0" y1={HZ} x2="0" y2={H}><stop offset="0" stopColor="#FFF1D2" /><stop offset="0.25" stopColor="#9AE3DA" /><stop offset="1" stopColor="#2F8F8C" /></linearGradient>
+        <radialGradient id="f-sun" cx="50%" cy="50%" r="50%"><stop offset="0" stopColor="#FFFBEA" /><stop offset="0.35" stopColor="#FFF0B8" stopOpacity={0.9} /><stop offset="1" stopColor="#FFD58A" stopOpacity={0} /></radialGradient>
+      </defs>
+      <rect width={W} height={H} fill="url(#f-sky)" />
+      <circle cx={600} cy={HZ - 120} r={300} fill="url(#f-sun)" />
+      <circle cx={600} cy={HZ - 120} r={80} fill="#FFFBEA" />
+      <Cloud x={200} y={380} s={0.8} o={0.85} /><Cloud x={880} y={300} s={0.6} o={0.8} />
+      <path d={ridge(HZ - 40, 200, 13, 9, HZ + 20)} fill="#E8B79A" />
+      <path d={ridge(HZ - 5, 120, 15, 11, HZ + 20)} fill="#B88D7C" />
+      <rect x={0} y={HZ} width={W} height={H - HZ} fill="url(#f-gr)" />
+      <path d={band(0.22)} fill="#B9A97E" />
+      <path d={band(0)} fill="url(#f-wa)" />
+      {Array.from({length: 46}).map((_, k) => {
+        const z = 0.9 + ((k * 3.7 + lt * 5.5) % 44), Z = camZ + z;
+        const u = (rnd(k, 3) * 2 - 1) * 0.7;
+        const [x1, y1] = P(rx(Z) + u * hwAt(Z), Z), [x2, y2] = P(rx(Z + 0.7) + u * hwAt(Z + 0.7), Z + 0.7);
+        return <line key={k} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#FFFFFF" strokeWidth={Math.min(14, 10 / z + 1)} strokeLinecap="round" opacity={0.75 * (1 - z / 46)} />;
+      })}
+      <Mist t={t} y={HZ + 10} u="f1" o={0.55} />
+      {items.map((it) => it.el)}
+      <Birds t={t} y={480} n={6} c="#6A4A3A" />
+    </Full>
+  );
+};
+
+export const Origin: React.FC<SP> = ({t, lt}) => {
+  // camera tilts down from the spring (front view) and levels out looking along the stream
+  const a = e01((lt - 3.1) / 1.4), b = e01((lt - 3.5) / 1.6);
+  const tag = e01((lt - 1.9) / 0.5) * (1 - e01((lt - 2.8) / 0.3));
+  return (
+    <>
+      <div style={{position: 'absolute', inset: 0, background: 'linear-gradient(#F4A876, #FFD7A0 60%, #5E8A55 60%)'}} />
+      {b < 1 && (
+        <div style={{position: 'absolute', inset: 0, opacity: 1 - b, transformOrigin: '50% 50%', transform: `translateY(${-700 * a}px) scale(${1 + 0.5 * a})`}}>
+          <Front t={t} lt={lt} />
+        </div>
+      )}
+      {b > 0 && (
+        <div style={{position: 'absolute', inset: 0, opacity: b, transformOrigin: '50% 40%', transform: `translateY(${240 * (1 - b)}px) scale(${1 + 0.3 * (1 - b)})`}}>
+          <Flow t={t} lt={lt} />
+        </div>
+      )}
+      <Full>
+        {tag > 0 && (
+          <g opacity={tag} transform={`translate(540 ${800 - 20 * (1 - tag)})`}>
+            <rect x={-250} y={-52} width={500} height={86} rx={43} fill="#FFFFFF" opacity={0.92} />
+            <text x={0} y={-12} textAnchor="middle" fontFamily={TE} fontWeight={800} fontSize={32} fill={INK}>బ్రహ్మగిరి · త్రయంబకేశ్వర్</text>
+            <text x={0} y={22} textAnchor="middle" fontFamily={TE} fontWeight={600} fontSize={22} fill="#7A3E1E">Brahmagiri hills · Maharashtra</text>
+            <path d="M0 34 L-12 34 L0 70 L12 34 Z" fill="#FFFFFF" opacity={0.92} />
+          </g>
+        )}
+        <text x={540} y={330} textAnchor="middle" fontFamily={TE} fontWeight={800} fontSize={92} fill="#FFFFFF" stroke="#7A3E1E" strokeWidth={10} paintOrder="stroke"
+          opacity={e01((lt - 0.8) / 0.8)} transform={`translate(0 ${(1 - e01((lt - 0.8) / 0.8)) * 30})`}>ఒక నది ప్రయాణం…</text>
+      </Full>
+    </>
   );
 };
 

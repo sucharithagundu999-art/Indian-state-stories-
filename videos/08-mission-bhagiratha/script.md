@@ -1,25 +1,25 @@
-# Episode 8 — రవి & మిషన్ భగీరథ (rural Telangana: fictional village రామాపురం)
+# Episode 8 — రవి & మిషన్ భగీరథ (rural Telangana, fictional village రామాపురం)
 
-90 s, 1080x1920, silent preview (`preview-silent.mp4`) waiting for the Telugu voice. No subtitles; only map labels and key-point tags
-(రామాపురం, తెలంగాణ, గోదావరి, కృష్ణా, మిషన్ భగీరథ, 2014, name card, 100 L counter).
-Ravi never smiles or laughs (user request) — scared / thinking / hopeful only.
-Composition: `brand-kit` → `Bhagiratha` (`src/bhagiratha/`). River lines: Natural Earth; state outlines: DataMeet (CC BY 4.0).
+128 s, 1080x1920, synced to the user's narration.
+- Voice: `voice/narration-raw.m4a` (raw), trimmed from 2.4 s → `public/bhagiratha/narration.m4a`. Line timings from Whisper (`voice/transcript-timing.json`).
+- Final: `final-voice.mp4`. Old silent draft: `preview-silent.mp4`.
+- Composition: `brand-kit` → `Bhagiratha` (`src/bhagiratha/`). River lines: Natural Earth; state outlines: DataMeet (CC BY 4.0).
+- No subtitles; labels only (place names, title, 2016 date, name cards, ₹42,000 కోట్లు, 100 L, water-journey stage tags).
+- Ravi never smiles or laughs (user request).
 
-| Time | Line | Shot |
+| Video time | Narration (as recorded) | Shot |
 |---|---|---|
-| 0–6.5 | రామాపురం అనే ఒక పల్లెటూరిలో రవి అనే అబ్బాయి ఉన్నాడు. (suggested; was హైదరాబాద్‌లోని ఒక కాలనీలో) | Telangana map, pin on రామాపురం → village (tiled houses, fields, palms), Ravi flying a kite on the village tank |
-| 6.5–11.2 | ఒకరోజు ఆడుకుంటూ వెళ్లి… ట్యాంక్‌లో పడిపోయాడు! | Steps back watching the kite, falls through the open hatch; 3D splash |
-| 11.2–17 | పైకి చూస్తే మూత కనిపిస్తోంది... కానీ ఎలా బయటపడాలో అర్థం కావట్లేదు! | POV up at the hatch; scared face close-up |
-| 17–26.6 | సీన్ 2 – కాలనీలో ఎవరి పనుల్లో వాళ్లు: వంట, స్నానం, బట్టలు | Tank feeding the houses; kitchen, bath, washing |
-| 26.6–29.4 | కానీ రవికి ఒకటే ప్రశ్న.. | Face: thinking |
-| 29.4–35.4 | ఈ నీళ్లన్నీ అసలు ఎక్కడి నుంచి వస్తున్నాయి? | Glowing drop travels back along the pipe: city → fields → treatment plant → river |
-| 35.4–42.4 | …అదే... మిషన్ భగీరథ! | Pipeline network: Godavari + Krishna intakes → treatment plants → trunk mains → branch lines → village tanks, water flowing; key at the top; title |
-| 42.4–46 | తెలంగాణ ఏర్పడిన తర్వాత | Outline draws itself, 2014 |
-| 46–53 | …కె. చంద్రశేఖర్ రావు ఈ పథకానికి రూపకల్పన చేశారు. | Plan drawn on paper, name card, taps come alive in a row of homes |
-| 53–60 | గ్రామీణ ప్రాంతాల్లో ఒక్కొక్కరికి రోజుకు 100 లీటర్లు… | Village house, five 20 L pots fill, counter 0 → 100 L |
-| 60–63.2 | భగీరథ అనే పేరు ఎందుకు పెట్టారు? | Face: thinking |
-| 63.2–70.6 | భగీరథుడు… గంగను భూమికి తీసుకొచ్చాడు. | Bhagiratha's penance in the Himalaya, Ganga descends and flows to the plains |
-| 70.6–77.4 | అదే స్ఫూర్తితో ప్రతి ఇంటికీ తాగునీరు… | River becomes a pipeline, taps open house by house |
-| 77.4–81.4 | ఇంతలో రవి ఉన్న ట్యాంక్‌లోకి నీళ్లు రావడం మొదలైంది! | 3D: inlet pipe pours in; face: startled hope |
-| 81.4–85 | నీటి మట్టం పెరుగుతోంది... రవి పైకి తేలుతున్నాడు... | Top view, floating up |
-| 85–90 | చివరికి ట్యాంక్ మూత దగ్గరికి చేరుకున్నాడు! | From the hatch: Ravi reaching up; final face looking up into the light, fade |
+| 0–4.6 | తెలంగాణలో రామాపురం అనే చిన్న గ్రామంలో రవి అనే అబ్బాయి ఉన్నాడు. | Map pin రామాపురం → village, kite on the tank |
+| 4.6–9.6 | ఒకరోజు ఆడుకుంటూ వెళ్లి ఊరందరికీ నీళ్లు సరఫరా చేసే పెద్ద ట్యాంక్‌లో పడిపోయాడు. | Roof fall, 3D splash |
+| 9.6–14 | పైకి చూస్తే మూత కనిపిస్తోంది, కానీ ఎలా బయటపడాలో అర్థం కావట్లేదు. | POV hatch; scared face |
+| 14–21.9 | అదే సమయంలో గ్రామంలో… వంట, స్నానం, బట్టలు ఉతకడం. | Tank feeding houses; kitchen, bath, washing |
+| 21.9–28.4 | కానీ రవికి ఒకటే ప్రశ్న, …ఈ నీళ్లన్నీ అసలు ఎక్కడి నుంచి వస్తున్నాయి? | Thinking face; drop travels back along the pipe |
+| 28.4–35.4 | దీని వెనుక తెలంగాణ ప్రభుత్వం ప్రారంభించిన ఒక భారీ పథకం ఉంది. అదే మిషన్ భగీరథ. | Pipeline network map + title |
+| 35.4–48.2 | తెలంగాణ ఏర్పడిన తర్వాత… అప్పటి ముఖ్యమంత్రి కె. చంద్రశేఖర్ రావు గారు… రూపకల్పన | Formation 2014; plan on paper, homes' taps, name card |
+| 48.2–57 | 2016 ఆగస్టు 7 గజ్వేల్‌లోని కోమటిబండ గ్రామంలో ప్రధానమంత్రి నరేంద్ర మోదీ… ప్రారంభించారు. | Map pin Komatibanda, date; plaque, first tap opens, name card |
+| 57–66.5 | దాదాపు 42,000 కోట్ల అంచనా వ్యయంతో… అతిపెద్ద తాగునీటి సరఫరా కార్యక్రమాల్లో ఒకటి. | ₹ counter, coin stacks |
+| 66.5–74.6 | అసలు ఈ నీళ్లు ఎక్కడి నుంచి? గోదావరి, కృష్ణా… జలాశయాల నుంచి సేకరిస్తారు. | Thinking face; rivers + reservoirs map |
+| 74.6–91.6 | పెద్ద పైపుల ద్వారా శుద్ధి కేంద్రాలకు… భారీ పైప్‌లైన్ నెట్‌వర్క్ ద్వారా గ్రామాలకు… ఓవర్‌హెడ్ ట్యాంకులు… ఇంటి కుళాయిలకే | One continuous journey: river intake → big pipes → శుద్ధి కేంద్రం (muddy → clean) → big tank → pipelines → village tank → house taps |
+| 91.6–99.8 | గ్రామీణ ప్రాంతాల్లో ఒక్కొక్కరికి రోజుకు 100 లీటర్లు… | Village, five 20 L pots, 100 L counter |
+| 99.8–116.4 | భగీరథ అనే పేరు ఎందుకు? పురాణాల ప్రకారం… అదే స్ఫూర్తితో… | Thinking face; Bhagiratha & Ganga; river → pipeline → homes |
+| 116.4–128 | ఇంతలో ట్యాంక్‌లోకి నీళ్లు… మట్టం పెరుగుతోంది… పైకి తేలుతున్నాడు… మూత దగ్గరికి చేరుకున్నాడు. | Inlet pours; startled face; floating up; at the hatch; face in the light, fade |

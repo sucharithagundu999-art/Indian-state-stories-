@@ -13,6 +13,7 @@ import {Nasha, NASHA_FRAMES, NASHA_FPS} from './nasha/Nasha';
 import {Godavari, GODAVARI_FRAMES, GODAVARI_FPS} from './godavari/Godavari';
 import {GodavariEarth, GE_FRAMES, GE_FPS} from './godavari3d/GodavariEarth';
 import {Tank, TANK_FRAMES, TANK_FPS} from './tank/Tank';
+import {Bhagiratha, BH_FRAMES, BH_FPS} from './bhagiratha/Bhagiratha';
 export const Root: React.FC = () => (
   <>
     <Composition id="BrandDemo" component={Demo} durationInFrames={210} fps={30} width={1080} height={1920} />
@@ -24,6 +25,7 @@ export const Root: React.FC = () => (
     <Composition id="Nasha" component={Nasha} durationInFrames={NASHA_FRAMES} fps={NASHA_FPS} width={1080} height={1920} />
     <Composition id="Godavari" component={Godavari} durationInFrames={GODAVARI_FRAMES} fps={GODAVARI_FPS} width={1080} height={1920} />
     <Composition id="Tank" component={Tank} durationInFrames={TANK_FRAMES} fps={TANK_FPS} width={1080} height={1920} />
+    <Composition id="Bhagiratha" component={Bhagiratha} durationInFrames={BH_FRAMES} fps={BH_FPS} width={1080} height={1920} />
     <Composition id="GodavariEarth" component={GodavariEarth} durationInFrames={GE_FRAMES} fps={GE_FPS} width={1080} height={1920} />
     <Composition id="GiTags" component={GiTags} durationInFrames={GI_FRAMES} fps={GI_FPS} width={1080} height={1920} />
     <Composition id="Avatar" component={Avatar} durationInFrames={1} fps={30} width={1080} height={1080} defaultProps={{variant: 'tag' as const}} />

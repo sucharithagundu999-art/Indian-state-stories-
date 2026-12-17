@@ -9,7 +9,7 @@ const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const SKIN = '#8A5A3C', RAVI_SHIRT = '#E0A526';
 
 // ---------- city pieces ----------
-const House: React.FC<{x: number; y: number; w: number; h: number; c: string; tank?: boolean; lit?: number; seed?: number}> = ({x, y, w, h, c, tank = true, lit = 0, seed = 1}) => (
+export const House: React.FC<{x: number; y: number; w: number; h: number; c: string; tank?: boolean; lit?: number; seed?: number}> = ({x, y, w, h, c, tank = true, lit = 0, seed = 1}) => (
   <g>
     <rect x={x} y={y - h} width={w} height={h} fill={c} />
     <rect x={x - 6} y={y - h - 10} width={w + 12} height={12} fill="#00000022" />
@@ -19,7 +19,7 @@ const House: React.FC<{x: number; y: number; w: number; h: number; c: string; ta
     )))}
   </g>
 );
-const Metro: React.FC<{y: number; t: number; train?: number; c?: string}> = ({y, t, train = 1, c = '#B9B2A6'}) => (
+export const Metro: React.FC<{y: number; t: number; train?: number; c?: string}> = ({y, t, train = 1, c = '#B9B2A6'}) => (
   <g>
     {Array.from({length: 8}).map((_, i) => <rect key={i} x={i * 160 - 20} y={y} width={26} height={H} fill={c} opacity={0.9} />)}
     <rect x={-50} y={y - 34} width={W + 100} height={36} fill={c} />
@@ -37,7 +37,7 @@ const Metro: React.FC<{y: number; t: number; train?: number; c?: string}> = ({y,
   </g>
 );
 // the Kukatpally overhead tank on pillars
-const OHT: React.FC<{x: number; y: number; s?: number; tone?: string; band?: string}> = ({x, y, s = 1, tone = '#EDE3CF', band = '#2E8C8A'}) => (
+export const OHT: React.FC<{x: number; y: number; s?: number; tone?: string; band?: string}> = ({x, y, s = 1, tone = '#EDE3CF', band = '#2E8C8A'}) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
     {[-150, -75, 0, 75, 150].map((px, i) => <rect key={i} x={px - 13 + (i - 2) * -10} y={-620} width={26} height={620} fill={i % 2 ? '#D6CCB6' : '#CFC4AC'} />)}
     {[-120, -320, -520].map((by) => <rect key={by} x={-190} y={by} width={380} height={16} fill="#C7BBA2" />)}
@@ -56,13 +56,13 @@ const OHT: React.FC<{x: number; y: number; s?: number; tone?: string; band?: str
     {Array.from({length: 34}).map((_, i) => <rect key={i} x={200} y={-1010 + i * 30} width={33} height={4} fill="#7A5A3A" />)}
   </g>
 );
-const Defs: React.FC = () => (
+export const Defs: React.FC = () => (
   <defs>
     <linearGradient id="oht-shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#000" stopOpacity={0.25} /><stop offset="0.35" stopColor="#fff" stopOpacity={0.15} /><stop offset="0.7" stopColor="#000" stopOpacity={0} /><stop offset="1" stopColor="#000" stopOpacity={0.3} /></linearGradient>
   </defs>
 );
-const COLONY = ['#E8B04A', '#D9785A', '#8FB8A8', '#E6D3B3', '#C98FA0', '#A8C66C', '#E59C6C'];
-const Colony: React.FC<{y: number; lit?: number; dark?: number}> = ({y, lit = 0, dark = 0}) => (
+export const COLONY = ['#E8B04A', '#D9785A', '#8FB8A8', '#E6D3B3', '#C98FA0', '#A8C66C', '#E59C6C'];
+export const Colony: React.FC<{y: number; lit?: number; dark?: number}> = ({y, lit = 0, dark = 0}) => (
   <g>
     {Array.from({length: 9}).map((_, i) => <House key={i} x={i * 130 - 40} y={y} w={120} h={150 + rnd(i, 3) * 140} c={COLONY[i % COLONY.length]} lit={lit} seed={i + 1} />)}
     {dark > 0 && <rect x={0} y={y - 400} width={W} height={400} fill="#0A0E14" opacity={dark} />}
@@ -101,7 +101,7 @@ export const Exterior: React.FC<SP & {mode: 'fall'}> = ({t, lt}) => {
 };
 
 // ---------- 2. colony: the water goes out, bucket by bucket ----------
-const Tap: React.FC<{x: number; y: number; t: number; flow?: number; len?: number}> = ({x, y, t, flow = 1, len = 160}) => (
+export const Tap: React.FC<{x: number; y: number; t: number; flow?: number; len?: number}> = ({x, y, t, flow = 1, len = 160}) => (
   <g>
     <rect x={x - 50} y={y - 14} width={60} height={14} rx={6} fill="#B8BEC4" />
     <rect x={x - 6} y={y - 14} width={14} height={26} rx={4} fill="#A2A8AE" />
@@ -109,7 +109,7 @@ const Tap: React.FC<{x: number; y: number; t: number; flow?: number; len?: numbe
     {flow > 0 && <path d={`M${x + 1} ${y + 12} L${x + 1} ${y + 12 + len}`} stroke="#BFEFFF" strokeWidth={12} strokeDasharray="22 10" strokeDashoffset={-t * 300} opacity={0.85 * flow} />}
   </g>
 );
-const Bucket: React.FC<{x: number; y: number; c?: string; s?: number; t: number}> = ({x, y, c = '#D9463B', s = 1, t}) => (
+export const Bucket: React.FC<{x: number; y: number; c?: string; s?: number; t: number}> = ({x, y, c = '#D9463B', s = 1, t}) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
     <path d="M-70 -120 L70 -120 L55 0 L-55 0 Z" fill={c} />
     <ellipse cx={0} cy={-120} rx={70} ry={16} fill="#8FD8E8" />
@@ -175,7 +175,7 @@ export const Washing: React.FC<SP> = ({t}) => {
     </Full>
   );
 };
-const Bike: React.FC<{x: number; y: number; s?: number}> = ({x, y, s = 1}) => (
+export const Bike: React.FC<{x: number; y: number; s?: number}> = ({x, y, s = 1}) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
     {[-170, 170].map((wx) => <g key={wx}><circle cx={wx} cy={0} r={78} fill="#1A1A1A" /><circle cx={wx} cy={0} r={46} fill="#8C9196" /><circle cx={wx} cy={0} r={14} fill="#333" /></g>)}
     <path d="M-170 0 L-40 -40 L90 -40 L170 0" stroke="#555" strokeWidth={14} fill="none" />

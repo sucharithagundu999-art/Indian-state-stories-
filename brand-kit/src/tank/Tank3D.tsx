@@ -33,6 +33,8 @@ export type Pose = {
   aL?: [number, number]; aR?: [number, number]; eL?: number; eR?: number; // shoulder [forward, sideways], elbow bend (rad)
   lL?: [number, number]; lR?: [number, number]; kL?: number; kR?: number; // hip [forward, sideways], knee bend
   head?: number; // nod (rad, + looks up)
+  fear?: number; // 0..1 wide eyes, raised inner brows, open mouth
+  smile?: number;
 };
 const SKIN = '#8A5A3C', SHIRT = '#E0A526', CHECK = '#B97C12', PANTS = '#2B3550', HAIR = '#141010';
 const Limb: React.FC<{len: number; r: number; color: string; rot: [number, number]; bend: number; len2: number; r2: number; color2: string; flip?: number}> = ({len, r, color, rot, bend, len2, r2, color2, flip = 1}) => (
@@ -44,7 +46,7 @@ const Limb: React.FC<{len: number; r: number; color: string; rot: [number, numbe
   </group>
 );
 export const Ravi: React.FC<{pos: [number, number, number]; rot?: [number, number, number]; pose?: Pose}> = ({pos, rot = [0, 0, 0], pose = {}}) => {
-  const {aL = [0, 0.15], aR = [0, 0.15], eL = 0.2, eR = 0.2, lL = [0, 0.05], lR = [0, 0.05], kL = 0.1, kR = 0.1, head = 0} = pose;
+  const {aL = [0, 0.15], aR = [0, 0.15], eL = 0.2, eR = 0.2, lL = [0, 0.05], lR = [0, 0.05], kL = 0.1, kR = 0.1, head = 0, fear = 0.6, smile = 0} = pose;
   return (
     <group position={pos} rotation={rot}>
       {/* hips at origin */}
@@ -54,7 +56,19 @@ export const Ravi: React.FC<{pos: [number, number, number]; rot?: [number, numbe
       <group position={[0, 0.62, 0]} rotation={[-head, 0, 0]}>
         <mesh position={[0, 0.07, 0]}><cylinderGeometry args={[0.05, 0.06, 0.12, 10]} /><meshStandardMaterial color={SKIN} /></mesh>
         <mesh position={[0, 0.24, 0]} scale={[0.92, 1.08, 1]}><sphereGeometry args={[0.13, 20, 16]} /><meshStandardMaterial color={SKIN} roughness={0.6} /></mesh>
-        <mesh position={[0, 0.3, -0.015]} scale={[0.98, 0.75, 1]}><sphereGeometry args={[0.135, 20, 14, 0, Math.PI * 2, 0, Math.PI / 1.9]} /><meshStandardMaterial color={HAIR} roughness={0.9} /></mesh>
+        <mesh position={[0, 0.3, -0.015]} scale={[0.98, 0.75, 1]}><sphereGeometry args={[0.135, 20, 14, 0, Math.PI * 2, 0, Math.PI / 1.9]} /><meshStandardMaterial color={HAIR} roughness={0.35} /></mesh>
+        {/* face: ears, eyes, brows, nose, mouth */}
+        {[-1, 1].map((sx) => (
+          <group key={sx}>
+            <mesh position={[sx * 0.118, 0.235, 0]} scale={[0.5, 1, 0.8]}><sphereGeometry args={[0.032, 10, 8]} /><meshStandardMaterial color={SKIN} roughness={0.6} /></mesh>
+            <mesh position={[sx * 0.046, 0.262, 0.112]} scale={[1.2, 0.85 + 0.45 * fear, 0.5]}><sphereGeometry args={[0.024, 14, 10]} /><meshStandardMaterial color="#F4EFE6" roughness={0.3} /></mesh>
+            <mesh position={[sx * 0.046, 0.262 + 0.004 * fear, 0.124]}><sphereGeometry args={[0.0125 - 0.003 * fear, 10, 8]} /><meshBasicMaterial color="#1A0E08" /></mesh>
+            <mesh position={[sx * 0.046 - sx * 0.004, 0.268, 0.134]}><sphereGeometry args={[0.0035, 6, 5]} /><meshBasicMaterial color="#FFFFFF" /></mesh>
+            <mesh position={[sx * 0.048, 0.292 + 0.012 * fear, 0.118]} rotation={[0, 0, sx * (-0.12 - 0.45 * fear)]}><boxGeometry args={[0.05, 0.009, 0.012]} /><meshStandardMaterial color={HAIR} /></mesh>
+          </group>
+        ))}
+        <mesh position={[0, 0.232, 0.128]} scale={[1, 1.3, 1]}><sphereGeometry args={[0.014, 10, 8]} /><meshStandardMaterial color="#7A4C31" roughness={0.6} /></mesh>
+        <mesh position={[0, 0.188 - 0.006 * fear, 0.113]} scale={[1.1 - 0.3 * fear + 0.3 * smile, 0.25 + 0.75 * fear, 0.45]}><sphereGeometry args={[0.022, 12, 10]} /><meshBasicMaterial color="#3A1510" /></mesh>
       </group>
       <group position={[-0.23, 0.5, 0]}><Limb len={0.3} r={0.055} color={SHIRT} rot={aL} bend={-eL} len2={0.3} r2={0.045} color2={SKIN} flip={-1} /></group>
       <group position={[0.23, 0.5, 0]}><Limb len={0.3} r={0.055} color={SHIRT} rot={aR} bend={-eR} len2={0.3} r2={0.045} color2={SKIN} /></group>
@@ -93,6 +107,8 @@ export type TankProps = {
   showWet?: number;       // 0..1 how visible the wet line is
   wetFrom?: number;       // a recent higher level: wall stays dark (wet) between it and the water
   topView?: boolean;
+  inflow?: number;        // 0..1 water pouring from the inlet pipe
+  waterColor?: string;
 };
 
 const Ripples: React.FC<{x: number; z: number; y: number; t: number; strength: number}> = ({x, z, y, t, strength}) => (
@@ -122,7 +138,7 @@ const Splash: React.FC<{x: number; z: number; y: number; p: number}> = ({x, z, y
   </>
 );
 
-export const TankScene: React.FC<TankProps> = ({t, level, tod, cam, ravi, splash = 0, showWet = 1, wetFrom}) => {
+export const TankScene: React.FC<TankProps> = ({t, level, tod, cam, ravi, splash = 0, showWet = 1, wetFrom, inflow = 0}) => {
   const sk = SKY[tod];
   const tex = useMemo(() => concrete(), []);
   const pos = new THREE.Vector3(...cam.pos), look = new THREE.Vector3(...cam.look);
@@ -161,6 +177,25 @@ export const TankScene: React.FC<TankProps> = ({t, level, tod, cam, ravi, splash
           {[-0.22, 0.22].map((x) => <mesh key={x} position={[x, ROOF - 0.55, -R + 0.12]}><boxGeometry args={[0.05, 1.1, 0.05]} /><meshStandardMaterial color="#7A3E1E" roughness={1} /></mesh>)}
           {[0, 1, 2].map((k) => <mesh key={k} position={[0, ROOF - 0.2 - k * 0.32, -R + 0.12]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.022, 0.022, 0.44, 8]} /><meshStandardMaterial color="#8B4A22" roughness={1} /></mesh>)}
           <mesh position={[0.1, ROOF - 1.28, -R + 0.16]} rotation={[0.2, 0, 0.5]}><cylinderGeometry args={[0.022, 0.022, 0.4, 8]} /><meshStandardMaterial color="#6E3418" roughness={1} /></mesh>
+        </group>
+        {/* inlet pipe through the wall */}
+        <group rotation={[0, -1.25, 0]}>
+          <mesh position={[0, ROOF - 1.4, -R + 0.35]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.2, 0.2, 0.8, 20]} /><meshStandardMaterial color="#5E6A70" roughness={0.6} metalness={0.3} /></mesh>
+          <mesh position={[0, ROOF - 1.4, -R + 0.76]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.2, 0.04, 8, 20]} /><meshStandardMaterial color="#4A5458" /></mesh>
+          {inflow > 0 && (() => {
+            const top = ROOF - 1.45, h = Math.max(0.05, top - level), z0 = -R + 0.85;
+            return (
+              <>
+                <mesh position={[0, top - h / 2, z0 + 0.15]}><cylinderGeometry args={[0.13 * inflow, 0.22 * inflow, h, 16, 1, true]} /><meshBasicMaterial color="#D8F6FF" transparent opacity={0.55 + 0.15 * Math.sin(t * 30)} depthWrite={false} /></mesh>
+                <mesh position={[0, top - h / 2, z0 + 0.15]}><cylinderGeometry args={[0.06 * inflow, 0.1 * inflow, h, 12, 1, true]} /><meshBasicMaterial color="#FFFFFF" transparent opacity={0.6} depthWrite={false} /></mesh>
+                {Array.from({length: 18}).map((_, i) => {
+                  const p = (t * 1.6 + i / 18) % 1, a = rnd(i, 3) * Math.PI * 2;
+                  return <mesh key={i} position={[Math.cos(a) * 0.7 * p, level + 0.6 * p * (1 - p) * 2, z0 + 0.15 + Math.sin(a) * 0.7 * p]}><sphereGeometry args={[0.035, 6, 5]} /><meshBasicMaterial color="#EFFCFF" transparent opacity={(1 - p) * inflow} /></mesh>;
+                })}
+                {[0, 1, 2].map((k) => { const p = (t * 1.2 + k / 3) % 1; return <mesh key={k} position={[0, level + 0.02, z0 + 0.15]} rotation={[-Math.PI / 2, 0, 0]}><ringGeometry args={[0.25 + p * 1.6, 0.35 + p * 1.6, 40]} /><meshBasicMaterial color="#FFFFFF" transparent opacity={0.6 * (1 - p) * inflow} depthWrite={false} /></mesh>; })}
+              </>
+            );
+          })()}
         </group>
         {/* water volume + surface */}
         <mesh position={[0, level / 2, 0]}><cylinderGeometry args={[R - 0.03, R - 0.03, level, 64, 1, true]} /><meshBasicMaterial color="#0E5E60" side={THREE.BackSide} transparent opacity={0.6} /></mesh>

@@ -1,5 +1,6 @@
 import React from 'react';
 import {interpolate} from 'remotion';
+import {Farmer} from './Farmer';
 import {Full, W, H, e01, rnd, ridge, ribbon, smooth, Water, Cloud, Pine, RoundTree, Palm, Birds, Mist, Temple, TE} from './paint';
 import {INDIA, STATES, GODAVARI, GODAVARI_PTS, PRANAHITA, MANJIRA, MANERU, INDRAVATI, PLACES} from './geo';
 import {Person} from '../nasha/People';
@@ -263,7 +264,7 @@ type Spot = {id: string; te: string; en: string; sub: string; sky: [string, stri
 export const SPOTS: Spot[] = [
   {id: 'basara', te: 'బాసర', en: 'Basara', sub: 'Gnana Saraswati Temple · Nirmal', sky: ['#FFC48A', '#FFEFD0'], kind: 'basara'},
   {id: 'dharmapuri', te: 'ధర్మపురి', en: 'Dharmapuri', sub: 'Lakshmi Narasimha Temple · Jagtial', sky: ['#F6D08A', '#FFF6DC'], kind: 'dharmapuri'},
-  {id: 'kaleshwaram', te: 'కాళేశ్వరం', en: 'Kaleshwaram', sub: 'Godavari meets Pranahita · Bhupalpally', sky: ['#9ED2C6', '#F2F4D8'], kind: 'kaleshwaram'},
+  {id: 'kaleshwaram', te: 'కాళేశ్వరం', en: 'Kaleshwaram', sub: 'Kaleshwara Mukteswara Swamy Temple · Bhupalpally', sky: ['#9ED2C6', '#F2F4D8'], kind: 'kaleshwaram'},
   {id: 'bhadrachalam', te: 'భద్రాచలం', en: 'Bhadrachalam', sub: 'Sri Sita Ramachandra Swamy Temple · Kothagudem', sky: ['#F7A26B', '#FFE3B8'], kind: 'bhadrachalam'},
 ];
 const SHORE = smooth([[-100, 1250, 0], [300, 1210, 0], [700, 1260, 0], [1180, 1220, 0]], 8);
@@ -435,10 +436,12 @@ export const Paddy: React.FC<SP> = ({t, lt}) => {
             </g>
           );
         })}
-        {[[240, 1420], [560, 1500], [860, 1440]].map(([x, y], i) => (
+        {([[230, 1430, 'woman', '#C0392B', '#E0A526', false], [560, 1510, 'man', '#EFE8D8', '#B8462E', true], [880, 1450, 'woman', '#2E8B57', '#F2C14E', false]] as const).map(([x, y, kind, c1, c2, flip], i) => (
           <g key={i}>
-            <Person x={x} y={y} s={1.5} pose={{lean: 38, armL: 40 + 15 * Math.sin(t * 3 + i), armR: 30, legL: 8, legR: -8}} shirt={['#E85D75', '#F2F2F2', '#2E8B57'][i]} body="#3A2418" />
-            <path d={`M${x - 60} ${y - 230} L${x} ${y - 290} L${x + 60} ${y - 230} Z`} fill="#D8B26A" transform={`rotate(38 ${x} ${y - 78})`} />
+            <ellipse cx={x} cy={y} rx={70} ry={10} fill="#6FC6C0" opacity={0.5} />
+            <Farmer x={x} y={y} s={1.15} kind={kind} pose="bend" t={t} seed={i} cloth={c1} cloth2={c2} flip={flip} wet />
+            {/* fresh seedlings already planted around them */}
+            {Array.from({length: 6}).map((_, k) => <path key={k} d={`M${x - 120 + k * 45} ${y + 20} q4 -18 8 -30 M${x - 120 + k * 45} ${y + 20} q-4 -14 -10 -22`} stroke="#6FAE2E" strokeWidth={4} fill="none" />)}
           </g>
         ))}
         {/* the village on the river (right half) */}
@@ -451,15 +454,13 @@ export const Paddy: React.FC<SP> = ({t, lt}) => {
             <rect x={-22} y={-70} width={44} height={70} fill="#5A3A1A" />
           </g>
         ))}
-        {[[1300, 1420], [1500, 1440], [1700, 1410]].map(([x, y], i) => (
-          <g key={i}>
-            <Person x={x} y={y} s={1.3} pose={{armR: -170, armL: 10}} shirt={['#E85D75', '#F2B134', '#7A3E9A'][i]} body="#3A2418" />
-            <ellipse cx={x + 10} cy={y - 300} rx={30} ry={24} fill="#C8742E" transform={`translate(0 ${3 * Math.sin(t * 3 + i)})`} />
-          </g>
+        {([[1300, 1430, '#E85D75', '#F2B134'], [1520, 1450, '#2E86C1', '#E0A526'], [1740, 1420, '#7A3E9A', '#F2C14E']] as const).map(([x, y, c1, c2], i) => (
+          <Farmer key={i} x={x} y={y} s={0.85} kind="woman" pose="carry" t={t} seed={i + 4} cloth={c1} cloth2={c2} />
         ))}
         <g transform={`translate(${1980 + 40 * Math.sin(t * 0.6)} 1250)`}>
           <path d="M-110 0 Q0 46 110 0 L86 -18 L-86 -18 Z" fill="#6E4520" />
-          <Person x={30} y={-14} s={0.9} pose={{armR: -60, armL: -40}} body="#3A2418" />
+          <Farmer x={10} y={-14} s={0.55} kind="man" pose="row" t={t} seed={7} cloth="#EFE8D8" cloth2="#2E8B57" />
+          <path d={`M${40 + 20 * Math.sin(t * 2.4 + 11.9)} -120 L${90 + 30 * Math.sin(t * 2.4 + 11.9)} 20`} stroke="#5A3A1A" strokeWidth={6} />
         </g>
       </g>
       <rect width={W} height={H} fill="url(#p-light)" />
@@ -470,7 +471,7 @@ export const Paddy: React.FC<SP> = ({t, lt}) => {
 
 // ---------- 7. grand aerial shot at dusk: forest, glowing river, temple island ----------
 const GRAND = smooth([[300, -100, 120], [520, 260, 170], [320, 640, 220], [560, 1000, 260], [820, 1360, 300], [560, 1700, 340], [300, 2050, 380]], 12);
-export const Grand: React.FC<SP> = ({t, lt}) => {
+export const Grand: React.FC<SP & {temple?: boolean}> = ({t, lt, temple = true}) => {
   const z = 1.35 - 0.33 * e01(lt / 9);
   return (
     <Full>
@@ -488,7 +489,7 @@ export const Grand: React.FC<SP> = ({t, lt}) => {
         {/* temple island in the bend */}
         <ellipse cx={640} cy={1160} rx={130} ry={70} fill="#C9A26A" />
         <ellipse cx={640} cy={1150} rx={110} ry={56} fill="#3E6E3A" />
-        <Temple x={640} y={1160} s={0.45} c="#FFF3DC" trim="#C0392B" lights={1} t={t} />
+        {temple && <Temple x={640} y={1160} s={0.45} c="#FFF3DC" trim="#C0392B" lights={1} t={t} />}
         {Array.from({length: 20}).map((_, i) => <circle key={i} cx={560 + rnd(i, 9) * 160} cy={1120 + rnd(i, 11) * 60} r={3} fill="#FFD27A" opacity={0.6 + 0.4 * Math.sin(t * 4 + i)} />)}
         <Mist t={t} y={700} u="g1" o={0.35} c="#FFE2C0" />
         <Mist t={t * 0.8} y={1500} u="g2" o={0.3} c="#FFE2C0" />
@@ -514,3 +515,50 @@ export const grandPoint = (lt: number, u: number): [number, number] => {
   return [560 + (x - 560) * z, 1000 + (y - 1000) * z];
 };
 export const paddyPan = (lt: number) => -1080 * e01((lt - 5) / 2.6);
+
+// ---------- 8. a farmer's dry field: the drop stops here, the cracked land drinks ----------
+const CANAL: [number, number][] = [[-120, 1180], [150, 1200], [380, 1250], [560, 1330], [640, 1420]];
+const canalAt = (u: number): [number, number] => {
+  const f = Math.max(0, Math.min(1, u)) * (CANAL.length - 1), i = Math.min(CANAL.length - 2, Math.floor(f)), k = f - i;
+  return [CANAL[i][0] + (CANAL[i + 1][0] - CANAL[i][0]) * k, CANAL[i][1] + (CANAL[i + 1][1] - CANAL[i][1]) * k];
+};
+export const dryPoint = (lt: number): [number, number] => canalAt(e01((lt - 0.3) / 2.2));
+export const DryField: React.FC<SP> = ({t, lt}) => {
+  const flow = e01((lt - 0.3) / 2.2), wet = e01((lt - 3.6) / 2.6);
+  const canalD = `M${CANAL.map(([x, y]) => `${x} ${y}`).join(' L')}`;
+  return (
+    <Full>
+      <defs>
+        <linearGradient id="df-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F2B45A" /><stop offset="0.6" stopColor="#FBE0A6" /><stop offset="1" stopColor="#FFF0CC" /></linearGradient>
+        <radialGradient id="df-wet" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stopColor="#5E7A2E" /><stop offset="0.7" stopColor="#6E5A36" /><stop offset="1" stopColor="#6E5A36" stopOpacity={0} /></radialGradient>
+      </defs>
+      <rect width={W} height={H} fill="url(#df-sky)" />
+      <circle cx={820} cy={380} r={130} fill="#FFF4D0" />
+      {Array.from({length: 5}).map((_, i) => <path key={i} d={`M${700 + i * 50} ${560 + 20 * Math.sin(t * 2 + i)} q20 -20 40 0 q20 20 40 0`} stroke="#F7D27A" strokeWidth={4} fill="none" opacity={0.6} />)}
+      <path d="M-50 1080 Q300 1000 600 1060 T1130 1040 L1130 1180 L-50 1180 Z" fill="#C9A46A" />
+      {[120, 960].map((x, i) => <g key={x}><rect x={x - 6} y={960} width={12} height={140} fill="#6A4A2A" /><path d={`M${x} 980 l-40 -40 M${x} 1000 l46 -50 M${x} 1020 l-30 -10`} stroke="#6A4A2A" strokeWidth={6} /></g>)}
+      {/* cracked earth */}
+      <rect x={-50} y={1150} width={W + 100} height={800} fill="#B98B5A" />
+      {Array.from({length: 46}).map((_, i) => {
+        const x = rnd(i, 3) * W, y = 1200 + rnd(i, 5) * 700, a = rnd(i, 7) * 6;
+        return <path key={i} d={`M${x} ${y} l${30 * Math.cos(a)} ${12 * Math.sin(a)} l${24 * Math.cos(a + 1)} ${10 * Math.sin(a + 1)} M${x} ${y} l${-26 * Math.cos(a - 0.8)} ${14 * Math.sin(a - 0.8)}`} stroke="#7A5634" strokeWidth={4} fill="none" />;
+      })}
+      {/* withered stalks that perk up green when the water arrives */}
+      {Array.from({length: 22}).map((_, i) => {
+        const x = 60 + (i % 11) * 95 + (i > 10 ? 40 : 0), y = 1560 + (i > 10 ? 220 : 0), g = e01((wet - 0.15 - (i % 11) * 0.04) / 0.3);
+        const c = g > 0.5 ? '#6FAE2E' : '#9A7A4A';
+        return <path key={i} d={`M${x} ${y} q${8 - 22 * (1 - g)} ${-40} ${14 - 50 * (1 - g)} ${-70 + 20 * (1 - g)} M${x} ${y} q-10 -24 -24 -40`} stroke={c} strokeWidth={5} fill="none" strokeLinecap="round" />;
+      })}
+      {/* the field darkens and greens as it drinks */}
+      <ellipse cx={640} cy={1560} rx={900 * wet} ry={420 * wet} fill="url(#df-wet)" opacity={0.75 * wet} />
+      {/* canal bringing Godavari water */}
+      <path d={canalD} stroke="#8A6440" strokeWidth={70} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d={canalD} stroke="#6FC6E0" strokeWidth={50} fill="none" strokeLinecap="round" strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - flow} />
+      {flow > 0.05 && <path d={canalD} stroke="#FFFFFF" strokeWidth={6} fill="none" strokeDasharray="26 30" strokeDashoffset={-t * 120} opacity={0.6 * flow} />}
+      {wet > 0 && [0, 1, 2].map((k) => <path key={k} d={`M640 1420 q${-120 - k * 90} ${60 + k * 40} ${-240 - k * 160} ${120 + k * 60}`} stroke="#6FC6E0" strokeWidth={14 - k * 3} fill="none" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - e01((wet - k * 0.15) / 0.5)} opacity={0.8} />)}
+      {/* the farmer waits, looking at the empty canal, then at the water */}
+      <Farmer x={800} y={1560} s={1.45} kind="man" pose="stand" t={t * 0.4} cloth="#EFE8D8" cloth2="#B8462E" flip />
+      <g transform="translate(905 1555)"><path d="M0 0 L-6 -300" stroke="#6A4A2A" strokeWidth={8} /><path d="M-6 -300 q-40 -10 -60 20" stroke="#8A8A8A" strokeWidth={8} fill="none" /></g>
+    </Full>
+  );
+};

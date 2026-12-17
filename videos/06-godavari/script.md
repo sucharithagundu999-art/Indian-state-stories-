@@ -58,11 +58,10 @@ Heights are exaggerated (x2–x14) so the relief reads on a phone.
 
 ---
 
-## Voice version (final-voice.mp4, 119 s) — synced to the user's narration (17 Dec)
+## Voice version (final-voice.mp4, 101 s) — synced to the user's narration (17 Dec)
 
 - Voice: `voice/narration-raw.m4a`, trimmed from 2.5 s → `public/godavari/narration.m4a`. Timings: `voice/transcript-timing.json` (Whisper).
-- Districts insert: `voice/districts-insert-raw.m4a` (1.6–19.3 s) spliced in after "…భారతదేశంలో రెండవ పొడవైన నది" (main voice 44.7 s). Everything after it moves +17.7 s.
-- Districts are shown as labelled pins on the river, not boundary outlines: the only 33-district boundary file found has no licence or source.
+- The districts insert recording was removed at the user's request (raw file kept in `voice/`).
 - Farmers redrawn as realistic figures (`brand-kit/src/godavari/Farmer.tsx`): women in sarees, man with head towel and dhoti.
 - Temple names on screen: శ్రీ జ్ఞాన సరస్వతి అమ్మవారి ఆలయం (Basara), శ్రీ లక్ష్మీ నరసింహ స్వామి ఆలయం (Dharmapuri), శ్రీ కాళేశ్వర ముక్తీశ్వర స్వామి ఆలయం (Kaleshwaram), శ్రీ సీతారామచంద్ర స్వామి ఆలయం (Bhadrachalam). The unnamed temple island in the dusk shot was removed.
 
@@ -72,14 +71,12 @@ Heights are exaggerated (x2–x14) so the relief reads on a phone.
 | 6–12.6 | ఆ కొండ పేరు బ్రహ్మగిరి… త్ర్యంబకేశ్వర్… ఒక మహా నది ప్రయాణం. | Satellite pin Brahmagiri → dive into the spring |
 | 12.6–19.4 | ఆ బిందువు ఒంటరిగా లేదు… వాగు నదిగా మారింది. | Many drops join, farmland river |
 | 19.4–29.8 | ఆ నది పేరే మన గోదావరి, దక్షిణ గంగ… నేను ఎంత దూరం వెళ్లాలి? | Satellite river · DAKSHINA GANGA, question |
-| 29.8–42.2 | 1,465 కి.మీ… దాటి బంగాళాఖాతంలో… 2వ పొడవైన నది | Basin map, counter, states, 2nd longest |
-| 42.2–59.9 | (insert) districts on the Godavari | Telangana satellite map; drop flows down the river and each district lights up as it is named: Nizamabad (Kandakurthi), Nirmal, Jagtial, Mancherial, Peddapalli, Jayashankar Bhupalpally, Mulugu, Bhadradri Kothagudem · తెలంగాణకు జీవనాధారం |
-| 59.9–64.6 | గంటల శబ్దం… పవిత్ర క్షేత్రాలు | Basin map, holy places |
-| 64.6–75.2 | బాసర… ధర్మపురి… కాళేశ్వరం… భద్రాచలం | Satellite pin + painted temple with its name, ×4 |
-| 75.2–84.3 | దారిలో కొత్త స్నేహితులు… మంజీరా, మానేరు, ప్రాణహిత | Tributaries drawn on the map |
-| 84.3–92 | …మరింత బలంగా… ప్రాణహిత అతిపెద్ద ఉపనది | Painted valley; Pranahita highlighted |
-| 92–98.9 | ఒక రైతు పొలం దగ్గర బిందువు ఆగింది. ఎండిన నేల… ఎదురుచూస్తోంది | Cracked dry field, farmer waiting, canal water arrives, field greens |
-| 98.9–105.9 | లక్షల ఎకరాల పొలాలకు ప్రాణం, ఊళ్లకు తాగునీరు, జాలర్లకు జీవనోపాధి | Paddy transplanting, women with pots, boatman |
-| 105.9–108.2 | చివరికి బిందువు సముద్రాన్ని చేరింది. | Delta into the Bay of Bengal |
-| 108.2–113.5 | వెనక్కి తిరిగి చూస్తే… ఎన్నో ప్రాంతాలు… లక్షలాది జీవితాలు | Dusk aerial |
-| 113.5–118.7 | ఇదే మన తెలంగాణ జీవనాడి, మన గోదావరి. | Map, end card, imagery credit |
+| 29.8–46.9 | 1,465 కి.మీ… దాటి బంగాళాఖాతంలో… 2వ పొడవైన నది… గంటల శబ్దం | Basin map, counter, states, 2nd longest, holy places |
+| 46.9–57.5 | బాసర… ధర్మపురి… కాళేశ్వరం… భద్రాచలం | Whole Telangana map: the river grows and the drop flows Basara → Dharmapuri → Kaleshwaram → Bhadrachalam; each temple lights up on the map, with its picture and full name in a card below |
+| 57.5–66.6 | దారిలో కొత్త స్నేహితులు… మంజీరా, మానేరు, ప్రాణహిత | Tributaries drawn on the map |
+| 66.6–74.3 | …మరింత బలంగా… ప్రాణహిత అతిపెద్ద ఉపనది | Painted valley; Pranahita highlighted |
+| 74.3–81.2 | ఒక రైతు పొలం దగ్గర బిందువు ఆగింది. ఎండిన నేల… ఎదురుచూస్తోంది | Cracked dry field, farmer waiting, canal water arrives, field greens |
+| 81.2–88.2 | లక్షల ఎకరాల పొలాలకు ప్రాణం, ఊళ్లకు తాగునీరు, జాలర్లకు జీవనోపాధి | Paddy transplanting, women with pots, boatman |
+| 88.2–90.5 | చివరికి బిందువు సముద్రాన్ని చేరింది. | Delta into the Bay of Bengal |
+| 90.5–95.8 | వెనక్కి తిరిగి చూస్తే… ఎన్నో ప్రాంతాలు… లక్షలాది జీవితాలు | Dusk aerial |
+| 95.8–101 | ఇదే మన తెలంగాణ జీవనాడి, మన గోదావరి. | Map, end card, imagery credit |

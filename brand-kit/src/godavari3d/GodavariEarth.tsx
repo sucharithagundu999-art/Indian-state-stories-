@@ -13,7 +13,7 @@ import {Confluence, MAIN, confluenceZoom} from './Confluence';
 // Only key points on screen (no running captions). A glowing drop travels with the river through every scene.
 // Silent; timings follow the user's script (videos/06-godavari/script.md, ~70 s).
 export const GE_FPS = 30;
-export const GE_FRAMES = 119 * GE_FPS;
+export const GE_FRAMES = 101 * GE_FPS;
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const ACC = brand.accent, RIVER = '#2E9BFF', TRIB = '#7CCBFF';
 
@@ -184,75 +184,74 @@ const Ask: React.FC<{te: string; en: string; o: number; y?: number}> = ({te, en,
 );
 
 
-// ---------- districts insert: the Godavari through Telangana, district by district ----------
+// ---------- the Godavari through Telangana ----------
 const GOD_U = (lon: number) => { // fraction along the river of its point nearest this longitude, inside Telangana
   let best = 0, bd = 1e9;
   for (let i = 0; i < GOD.length; i++) { const [lo, la] = GOD[i]; if (la < 17.2 || la > 19.4) continue; const dd = Math.abs(lo - lon); if (dd < bd) { bd = dd; best = i; } }
   return GCUM[best] / GCUM[GCUM.length - 1];
 };
-// it: seconds into the insert recording when the name is said (shot starts at it = 1.6)
-const DISTS: {te: string; en: string; lon: number; at: number; side: 1 | -1; extra?: string}[] = [
-  {te: 'నిజామాబాద్', en: 'NIZAMABAD', lon: 77.93, at: 3.68, side: 1, extra: 'కందకుర్తి · Kandakurthi'},
-  {te: 'నిర్మల్', en: 'NIRMAL', lon: 78.45, at: 7.1, side: -1},
-  {te: 'జగిత్యాల', en: 'JAGTIAL', lon: 78.95, at: 8.62, side: 1},
-  {te: 'మంచిర్యాల', en: 'MANCHERIAL', lon: 79.42, at: 9.42, side: -1},
-  {te: 'పెద్దపల్లి', en: 'PEDDAPALLI', lon: 79.62, at: 10.2, side: 1},
-  {te: 'జయశంకర్ భూపాలపల్లి', en: 'JAYASHANKAR BHUPALPALLY', lon: 79.95, at: 11.26, side: -1},
-  {te: 'ములుగు', en: 'MULUGU', lon: 80.4, at: 12.78, side: 1},
-  {te: 'భద్రాద్రి కొత్తగూడెం', en: 'BHADRADRI KOTHAGUDEM', lon: 80.9, at: 13.52, side: -1},
-];
-const DIST_U = DISTS.map((d) => GOD_U(d.lon));
-const Districts: React.FC<Ctx> = ({t, lt}) => {
-  const it = lt + 1.6;
-  // drop position along the river: keyed to the moment each district is named
-  const keys: [number, number][] = [[2.6, DIST_U[0] - 0.015], ...DISTS.map((d, i): [number, number] => [d.at + 0.1, DIST_U[i]]), [15.6, GOD_U(81.25)]];
+// the holy places on one Telangana map: the river grows, the drop flows temple to temple, each temple's picture below
+const HOLY_U = HOLY.map((h) => GOD_U(h.lon));
+const HolyMap: React.FC<Ctx> = ({t, lt}) => {
+  const st = T.step, at = (i: number) => i * st + 0.35;
+  const keys: [number, number][] = [[0, GOD_U(77.55)], ...HOLY.map((h, i): [number, number] => [at(i), HOLY_U[i]]), [T.friends - T.holy, GOD_U(81.3)]];
   let u = keys[0][1];
-  for (let i = 1; i < keys.length; i++) if (it >= keys[i - 1][0]) u = lerp(keys[i - 1][1], keys[i][1], e01((it - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0])));
+  for (let i = 1; i < keys.length; i++) if (lt >= keys[i - 1][0]) u = lerp(keys[i - 1][1], keys[i][1], e01((lt - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0])));
   const [dl, dt] = godAt(u);
-  const life = e01((it - 15.84) / 0.6);
-  const cx = lerp(78.7, 80.1, e01((it - 4) / 9)), cy = lerp(18.75, 18.2, e01((it - 9) / 5));
+  const cur = Math.max(0, Math.min(3, Math.floor(lt / st)));
   return (
-    <Shot region="tgw" haze="#DCE3E2" orbit={{lon: cx, lat: cy, range: 820 + 120 * life, heading: 0, tilt: 26}}
-      lines={[{name: 'godavari', p: u, color: RIVER, r: 2.6, glow: 0.5}]}
-      overlay={(cam, proj) => {
-        const d = onScreen(cam, proj, dl, dt);
-        return (
-          <>
-            <StateMap cam={cam} proj={proj} o={1} names={['Telangana']} />
-            <TopTag te="గోదావరి ప్రవహించే జిల్లాలు" title="DISTRICTS ON THE GODAVARI" o={e01((lt - 0.2) / 0.5) * (1 - life)} />
-            <Ask te="తెలంగాణకు జీవనాధారం" en="THE LIFELINE OF TELANGANA" o={life} y={250} />
-            {DISTS.map((ds, i) => {
-              const [lo, la] = godAt(DIST_U[i]), q = onScreen(cam, proj, lo, la);
-              const on = e01((it - ds.at + 0.15) / 0.3), act = Math.max(0, 1 - Math.max(0, it - ds.at - 1.2) / 0.5);
-              if (on <= 0 || !q.ok) return null;
-              const stem = 120 + (i % 2) * 70, up = ds.side;
-              const pulse = (it - ds.at) % 1.2 / 1.2;
-              return (
-                <div key={ds.en} style={{position: 'absolute', left: q.x, top: q.y, opacity: on}}>
-                  <div style={{position: 'absolute', left: -60 * pulse, top: -60 * pulse, width: 120 * pulse, height: 120 * pulse, borderRadius: '50%', border: `4px solid rgba(255,210,63,${act * (1 - pulse)})`}} />
-                  <div style={{position: 'absolute', left: -12, top: -12, width: 24, height: 24, borderRadius: 12, background: act > 0.5 ? ACC : '#fff', border: '4px solid #1a1a1a'}} />
-                  <div style={{opacity: act, transform: `scale(${0.85 + 0.25 * act})`, transformOrigin: '0 0'}}>
-                    <div style={{position: 'absolute', left: -2, top: up < 0 ? -stem : 0, width: 4, height: stem, background: '#fff'}} />
-                    <Box style={{position: 'absolute', top: up < 0 ? -stem : stem, left: Math.min(800, Math.max(260, q.x)) - q.x, transform: `translate(-50%, ${up < 0 ? '-100%' : '0'})`, whiteSpace: 'nowrap', borderLeft: `8px solid ${ACC}`, padding: '10px 20px'}}>
-                      <div style={{fontFamily: TE, fontWeight: 800, fontSize: 40, color: ACC, lineHeight: 1.15}}>{ds.te} <span style={{fontSize: 28, color: '#fff'}}>జిల్లా</span></div>
-                      <div style={{fontFamily: brand.font, fontWeight: 800, fontSize: 22, color: 'rgba(255,255,255,.85)', letterSpacing: 2}}>{ds.en}{ds.extra ? ` · ${ds.extra}` : ''}</div>
-                    </Box>
+    <AbsoluteFill>
+      <Shot region="tgw" haze="#DCE3E2" orbit={{lon: 79.25, lat: 16.45, range: 1250, heading: 0, tilt: 14}}
+        lines={[{name: 'godavari', p: u, color: RIVER, r: 3.2, glow: 0.55}]}
+        overlay={(cam, proj) => {
+          const d = onScreen(cam, proj, dl, dt);
+          return (
+            <>
+              <StateMap cam={cam} proj={proj} o={1} names={['Telangana']} />
+              {HOLY.map((h, i) => {
+                const q = onScreen(cam, proj, h.lon, h.lat), on = e01((lt - at(i) + 0.3) / 0.3), act = i === cur && lt > at(i) - 0.3 ? 1 : 0;
+                const pulse = ((lt - at(i)) % 1.1 + 1.1) % 1.1 / 1.1, up = i % 2 ? 1 : -1;
+                return (
+                  <div key={h.id} style={{position: 'absolute', left: q.x, top: q.y}}>
+                    <div style={{position: 'absolute', left: -60 * pulse, top: -60 * pulse, width: 120 * pulse, height: 120 * pulse, borderRadius: '50%', border: `4px solid rgba(255,210,63,${act * (1 - pulse)})`}} />
+                    <div style={{position: 'absolute', left: -13, top: -13, width: 26, height: 26, borderRadius: 13, background: on > 0 ? ACC : 'rgba(255,255,255,.7)', border: '4px solid #1a1a1a'}} />
+                    <div style={{position: 'absolute', left: 0, top: up < 0 ? -26 : 26, transform: `translate(-50%, ${up < 0 ? '-100%' : '0'}) scale(${0.8 + 0.3 * act})`, transformOrigin: `50% ${up < 0 ? '100%' : '0'}`, whiteSpace: 'nowrap', textAlign: 'center', opacity: 0.55 + 0.45 * Math.max(act, on * 0.6)}}>
+                      <div style={{fontFamily: TE, fontWeight: 800, fontSize: 36, color: act ? ACC : '#fff', textShadow: '0 2px 6px #000, 0 0 3px #000', lineHeight: 1.1}}>🛕 {h.te}</div>
+                      <div style={{fontFamily: brand.font, fontWeight: 800, fontSize: 20, color: '#fff', letterSpacing: 2, textShadow: '0 2px 6px #000'}}>{h.en}</div>
+                    </div>
                   </div>
-                  <div style={{position: 'absolute', opacity: 1 - act, left: 0, top: up < 0 ? -22 : 22, transform: `translate(-50%, ${up < 0 ? '-100%' : '0'})`, whiteSpace: 'nowrap', fontFamily: TE, fontWeight: 800, fontSize: 26, color: '#fff', textShadow: '0 2px 6px #000, 0 0 3px #000'}}>{ds.te}</div>
-                </div>
-              );
-            })}
-            <Drop t={t} x={d.x} y={d.y} s={0.75} />
-          </>
+                );
+              })}
+              <Tag cam={cam} proj={proj} lon={79.1} lat={17.2} text="TELANGANA" te="తెలంగాణ" o={0.9} size={30} color={ACC} />
+              <Drop t={t} x={d.x} y={d.y} s={0.7} />
+            </>
+          );
+        }} />
+      <div style={{position: 'absolute', left: 0, right: 0, top: 1040, bottom: 0, background: 'linear-gradient(rgba(14,22,20,0), rgba(14,22,20,.92) 14%, #0E1614 40%)'}} />
+      {HOLY.map((h, i) => {
+        const o = i === 3 ? e01((lt - i * st) / 0.3) : win(lt, i * st, (i + 1) * st, 0.3, 0.3);
+        if (o <= 0) return null;
+        const sc = 0.72;
+        return (
+          <div key={h.id} style={{position: 'absolute', left: 0, right: 0, top: 1130, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: o, transform: `translateY(${30 * (1 - o)}px)`}}>
+            <div style={{position: 'relative', width: 820 * sc, height: 740 * sc, overflow: 'hidden', borderRadius: 28, border: `5px solid ${ACC}`, boxShadow: '0 12px 40px rgba(0,0,0,.5)'}}>
+              <div style={{position: 'absolute', left: -(i === 0 ? 290 : 130) * sc, top: -500 * sc, width: 1080, height: 1920, transform: `scale(${sc})`, transformOrigin: '0 0'}}>
+                <Holy t={t} lt={1 + (lt - i * st)} spot={SPOTS[i]} />
+              </div>
+            </div>
+            <Box style={{position: 'relative', zIndex: 2, textAlign: 'center', border: `3px solid ${ACC}`, padding: '10px 24px', marginTop: -40}}>
+              <div style={{fontFamily: TE, fontWeight: 800, fontSize: 38, color: '#fff', lineHeight: 1.25}}>🛕 {h.temple}</div>
+              <div style={{fontFamily: brand.font, fontWeight: 700, fontSize: 24, color: ACC, marginTop: 2}}>{h.sub}</div>
+            </Box>
+          </div>
         );
-      }} />
+      })}
+    </AbsoluteFill>
   );
 };
 
 // ---------- timeline (seconds) — synced to the user's narration (public/godavari/narration.m4a = raw voice from 2.5 s) ----------
-// the districts insert (second recording) sits between "…రెండవ పొడవైన నది" and "తెలంగాణలోకి అడుగుపెట్టగానే…"
-const INS = 17.7;
-const T = {spring: 0, source: 6, farm: 12.6, name: 19.4, basin: 29.8, ins: 42.2, holy: 46.9 + INS, step: 2.65, friends: 57.5 + INS, valley: 66.6 + INS, pran: 70.9 + INS, dry: 74.3 + INS, paddy: 81.2 + INS, sea: 88.2 + INS, grand: 90.5 + INS, end: 95.8 + INS, out: 101 + INS};
+const T = {spring: 0, source: 6, farm: 12.6, name: 19.4, basin: 29.8, holy: 46.9, step: 2.65, friends: 57.5, valley: 66.6, pran: 70.9, dry: 74.3, paddy: 81.2, sea: 88.2, grand: 90.5, end: 95.8, out: 101};
 
 // the painted spring: the drop "opens its eyes" on the Western Ghats at dawn
 const springDrop = (ol: number) => {
@@ -341,11 +340,7 @@ const SHOTS: ShotDef[] = [
   }},
   // "1,465 కిలోమీటర్లు… మహారాష్ట్ర, తెలంగాణ, ఆంధ్రప్రదేశ్ దాటి బంగాళాఖాతంలో కలుస్తుంది. గంగ తర్వాత… రెండవ పొడవైన నది…"
   // "తెలంగాణలోకి అడుగుపెట్టగానే బిందువుకు గంటల శబ్దం వినిపించింది."
-  ...((r: (c: Ctx) => React.ReactNode): ShotDef[] => [
-    {from: T.basin, to: T.ins, render: r},
-    {from: T.ins + INS, to: T.holy, flash: true, render: ({t, lt}) => r({t, lt: lt + (T.ins - T.basin)})},
-    {from: T.ins, to: T.ins + INS, flash: true, render: (c) => <Districts {...c} />},
-  ])(({t, lt}) => {
+  {from: T.basin, to: T.holy, render: ({t, lt}) => {
     const p = e01((lt - 0.3) / 7.4);
     const [dl, dt] = lt < 12.6 ? godAt(p) : godAt(lerp(0.43, 0.62, e01((lt - 12.6) / 4)));
     return (
@@ -376,41 +371,9 @@ const SHOTS: ShotDef[] = [
           );
         }} />
     );
-  }),
+  }},
   // "బాసరలో జ్ఞాన సరస్వతి… ధర్మపురిలో లక్ష్మీనరసింహ స్వామి… కాళేశ్వరం నుంచి భద్రాచలం వరకు…"
-  ...HOLY.flatMap((h, i): ShotDef[] => [
-    {from: T.holy + i * T.step, to: T.holy + T.step / 2 + i * T.step, flash: i > 0, render: ({t, lt}) => (
-      <Shot region={h.region} haze="#EADFC9" orbit={orbitAt([[0, {lon: h.lon, lat: h.lat, range: 15, heading: h.head, tilt: 52}], [1.6, {lon: h.lon, lat: h.lat, range: 9, heading: h.head + 18, tilt: 60}]], lt)}
-        overlay={(cam, proj) => {
-          const d = onScreen(cam, proj, h.lon, h.lat);
-          return (
-            <>
-              <Pin cam={cam} proj={proj} lon={h.lon} lat={h.lat} te={h.te} title={h.en} sub={`🛕 ${h.sub}`} o={e01((lt + 0.1) / 0.3)} side={i % 2 ? -1 : 1} stem={190} />
-              <Drop t={t} x={d.x + 70} y={d.y + 60} s={0.7} />
-            </>
-          );
-        }} />
-    )},
-    {from: T.holy + T.step / 2 + i * T.step, to: T.holy + T.step + i * T.step + (i === 3 ? 0.6 : 0), flash: true, render: ({t, lt}) => (
-      <AbsoluteFill>
-        <Holy t={t} lt={1 + lt} spot={SPOTS[i]} />
-        <div style={{position: 'absolute', top: 310, left: 0, right: 0, display: 'flex', justifyContent: 'center'}}>
-          <Box style={{textAlign: 'center', borderBottom: `6px solid ${ACC}`}}>
-            <div style={{fontFamily: TE, fontWeight: 800, fontSize: 52, color: ACC, lineHeight: 1.2}}>{h.te}</div>
-            <div style={{fontFamily: brand.font, fontWeight: 900, fontSize: 50, color: '#fff', letterSpacing: 4}}>{h.en}</div>
-          </Box>
-        </div>
-        {/* the temple's name, under the temple */}
-        <div style={{position: 'absolute', top: 1290, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: e01(lt / 0.3)}}>
-          <Box style={{textAlign: 'center', border: `3px solid ${ACC}`, padding: '12px 26px'}}>
-            <div style={{fontFamily: TE, fontWeight: 800, fontSize: 44, color: '#fff', lineHeight: 1.25}}>🛕 {h.temple}</div>
-            <div style={{fontFamily: brand.font, fontWeight: 700, fontSize: 26, color: ACC, marginTop: 4}}>{h.sub}</div>
-          </Box>
-        </div>
-        <Drop t={t} x={380 + 120 * lt} y={1560 + 14 * Math.sin(t * 2)} s={0.9} />
-      </AbsoluteFill>
-    )},
-  ]),
+  {from: T.holy, to: T.friends, flash: true, render: (c) => <HolyMap {...c} />},
   // "మరి ఇంతటి విశాలమైన నదికి నీరు ఎక్కడి నుంచి వస్తుంది?"  "ప్రాణహిత, మంజీరా, మానేరు వంటి ఉపనదులు గోదావరిలో కలుస్తూ…"
   {from: T.friends, to: T.valley, flash: true, render: ({t, lt}) => {
     const k0 = 5.4; // tributaries start after the question

@@ -2,7 +2,31 @@ import React from 'react';
 import {interpolate} from 'remotion';
 import {Full, W, H, e01, rnd, Cloud, Birds, Palm, RoundTree, TE} from '../godavari/paint';
 import {Person} from '../nasha/People';
-import {House, Metro, OHT, Defs, Colony, Tap, Bucket, COLONY} from '../tank/Painted';
+import {OHT, Defs, Tap, COLONY} from '../tank/Painted';
+
+export const VILLAGE = 'రామాపురం';
+const WALLS = ['#F2EEE4', '#EBD9B8', '#E7C9A0', '#F4E6CC', '#DCC6A6', '#EFE2CF'];
+// village house: tiled roof, whitewashed walls, a door and a window; feet at (x, y)
+export const Hut: React.FC<{x: number; y: number; w: number; h: number; seed?: number; lit?: number}> = ({x, y, w, h, seed = 1, lit = 0}) => (
+  <g>
+    <rect x={x} y={y - h} width={w} height={h} fill={WALLS[seed % WALLS.length]} />
+    <rect x={x} y={y - h * 0.22} width={w} height={h * 0.22} fill={seed % 2 ? '#C9744A' : '#9C6A44'} opacity={0.85} />
+    <path d={`M${x - w * 0.12} ${y - h} L${x + w / 2} ${y - h - w * 0.42} L${x + w * 1.12} ${y - h} Z`} fill={seed % 3 ? '#B0563A' : '#9A4A30'} />
+    <path d={`M${x - w * 0.12} ${y - h} L${x + w * 1.12} ${y - h}`} stroke="#7A3A24" strokeWidth={6} />
+    <rect x={x + w * 0.42} y={y - h * 0.62} width={w * 0.2} height={h * 0.62} fill="#6A3E22" />
+    <rect x={x + w * 0.12} y={y - h * 0.7} width={w * 0.18} height={h * 0.22} fill={rnd(seed, 3) < lit ? '#FFD98A' : '#3E6E8E'} />
+  </g>
+);
+const Fields: React.FC<{y: number; t: number}> = ({y, t}) => (
+  <g>
+    <path d={`M-300 ${y} Q300 ${y - 60} 700 ${y - 20} T1400 ${y - 30} L1400 ${y + 120} L-300 ${y + 120} Z`} fill="#8DBA5A" />
+    {Array.from({length: 12}).map((_, i) => <rect key={i} x={-200 + i * 120} y={y + 10 + (i % 2) * 18} width={110} height={50} fill={i % 3 ? '#9CC865' : '#7FAE4E'} />)}
+    {[60, 380, 820, 1060].map((x, i) => <Palm key={x} x={x} y={y + 20} s={0.7} c="#2F4A2A" t={t + i} />)}
+  </g>
+);
+const VillageRow: React.FC<{y: number; lit?: number}> = ({y, lit = 0}) => (
+  <g>{Array.from({length: 8}).map((_, i) => <Hut key={i} x={i * 140 - 30} y={y} w={120} h={130 + rnd(i, 3) * 60} seed={i + 2} lit={lit} />)}</g>
+);
 import {TG_OUTLINE, TG_NEIGHBOURS, AP_OUTLINE, TG_CENTER} from '../tgMap';
 import {GODAVARI, KRISHNA, TOWNS} from './mapData';
 
@@ -52,7 +76,7 @@ const Pin: React.FC<{x: number; y: number; s: number; t: number; o?: number}> = 
 
 // 1. Telangana → pin on Hyderabad → dive in
 export const MapHyd: React.FC<SP> = ({t, lt}) => {
-  const [hx, hy] = TOWNS.hyderabad;
+  const [hx, hy] = [TOWNS.siddipet[0] - 22, TOWNS.siddipet[1] + 28]; // a fictional village in rural Telangana
   const k = e01((lt - 1.7) / 1.5);
   const v = {fx: lerp(TG_CENTER[0], hx, k), fy: lerp(TG_CENTER[1], hy, k), s: lerp(1.3, 9, k * k)};
   return (
@@ -63,7 +87,7 @@ export const MapHyd: React.FC<SP> = ({t, lt}) => {
         <Rivers s={v.s} />
         <Label x={TG_CENTER[0] + 40} y={TG_CENTER[1] - 120} s={v.s} text="తెలంగాణ" size={66} o={1 - k} c="#7A4A10" />
         <Pin x={hx} y={hy} s={v.s} t={t} o={e01((lt - 0.3) / 0.4)} />
-        <Label x={hx} y={hy + 70 / v.s} s={v.s} text="హైదరాబాద్" size={52} o={e01((lt - 0.5) / 0.4)} />
+        <Label x={hx} y={hy + 70 / v.s} s={v.s} text={VILLAGE} size={52} o={e01((lt - 0.5) / 0.4)} />
       </MapG>
     </Full>
   );
@@ -89,16 +113,17 @@ export const ColonyKite: React.FC<SP> = ({t, lt}) => {
         <rect x={-300} y={-300} width={W + 600} height={H + 600} fill="url(#ck-sky)" />
         <Cloud x={220} y={240} s={0.8} o={0.9} shade="#E5ECEF" /><Cloud x={760} y={150} s={0.5} o={0.8} shade="#E5ECEF" />
         <Birds t={t} y={420} n={5} c="#3A3A3A" />
-        {Array.from({length: 7}).map((_, i) => <House key={i} x={i * 160 - 30} y={1240} w={130} h={420 + rnd(i, 9) * 220} c={i % 2 ? '#D8D2C6' : '#C9C2B6'} tank={false} seed={i + 20} />)}
-        <Metro y={1180} t={t} />
-        <OHT x={540} y={1560} s={1} />
+        <path d="M-300 1150 L0 1000 L250 1090 L520 960 L800 1080 L1080 990 L1400 1150 Z" fill="#9FB08A" opacity={0.8} />
+        <Fields y={1180} t={t} />
+        <g><rect x={120} y={1060} width={80} height={110} fill="#F2E3C4" /><path d="M110 1060 L160 960 L210 1060 Z" fill="#C7853E" /></g>
+        <OHT x={540} y={1560} s={1} name={VILLAGE} band="#3E8E41" />
         {/* kite string from Ravi's hand */}
         <path d={`M568 452 Q${(568 + kx) / 2} ${(452 + ky) / 2 + 80} ${kx} ${ky + 60}`} stroke="#FFFFFF" strokeWidth={2.5} fill="none" opacity={0.9} />
         <Kite x={kx} y={ky} t={t} s={0.9} />
         <Person x={545} y={532} s={0.42} body={SKIN} shirt={RAVI} pose={{armR: -140 + 10 * Math.sin(t * 5), armL: 20, legL: 12 * Math.sin(t * 4), legR: -12 * Math.sin(t * 4), head: -15}} />
         {/* other kites over the colony */}
         <Kite x={180} y={520} t={t + 1} s={0.35} /><Kite x={420} y={260} t={t + 2} s={0.3} />
-        <Colony y={1700} />
+        <VillageRow y={1700} />
         {[[80, 1760], [990, 1790]].map(([x, y], i) => <Palm key={i} x={x} y={y} s={0.9} c="#2F4A2A" t={t} />)}
         <rect x={-300} y={1700} width={W + 600} height={700} fill="#8C8069" />
       </g>
@@ -120,7 +145,8 @@ export const RoofFall: React.FC<SP> = ({t, lt}) => {
       </defs>
       <rect width={W} height={H} fill="url(#rf-sky2)" />
       <Cloud x={760} y={420} s={0.7} o={0.9} shade="#E5ECEF" />
-      {Array.from({length: 10}).map((_, i) => <House key={i} x={i * 120 - 40} y={1110} w={110} h={180 + rnd(i, 9) * 340} c={COLONY[i % COLONY.length]} tank seed={i + 60} />)}
+      <Fields y={1050} t={t} />
+      {Array.from({length: 9}).map((_, i) => <Hut key={i} x={i * 130 - 40} y={1140} w={110} h={90 + rnd(i, 9) * 50} seed={i + 5} />)}
       <path d="M-50 1200 L1130 1200 L1130 1920 L-50 1920 Z" fill="#CFC4AC" />
       <path d="M-50 1200 L1130 1200 L1130 1230 L-50 1230 Z" fill="#B8AC92" />
       {Array.from({length: 13}).map((_, i) => <rect key={i} x={i * 90} y={1130} width={6} height={80} fill="#6A6A6A" />)}
@@ -155,8 +181,9 @@ export const ColonyPipes: React.FC<SP> = ({t, lt}) => {
       <defs><linearGradient id="cp-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#8CCBEA" /><stop offset="1" stopColor="#FBEBD0" /></linearGradient></defs>
       <rect width={W} height={H} fill="url(#cp-sky)" />
       <Cloud x={240} y={260} s={0.7} o={0.9} shade="#E5ECEF" />
-      <g transform="translate(540 980) scale(0.62) translate(-540 -1560)"><OHT x={540} y={1560} s={1} /></g>
-      {houses.map((x, i) => <House key={i} x={x - 80} y={1500} w={160} h={260 + rnd(i, 4) * 120} c={COLONY[i % COLONY.length]} seed={i + 3} />)}
+      <g transform="translate(540 980) scale(0.62) translate(-540 -1560)"><OHT x={540} y={1560} s={1} name={VILLAGE} band="#3E8E41" /></g>
+      <Fields y={1180} t={t} />
+      {houses.map((x, i) => <Hut key={i} x={x - 75} y={1500} w={150} h={200 + rnd(i, 4) * 60} seed={i + 3} />)}
       <rect x={0} y={1500} width={W} height={420} fill="#9B8E78" />
       {/* main from the tank, branches to each house */}
       <path d="M540 980 L540 1580 M60 1580 L1020 1580" stroke="#5E6A70" strokeWidth={22} fill="none" />
@@ -231,9 +258,8 @@ export const PipeTrace: React.FC<SP> = ({t, lt}) => {
         {/* far hills */}
         <path d={`M0 1080 ${Array.from({length: 30}).map((_, i) => `L${i * 150} ${1040 - rnd(i, 3) * 160}`).join(' ')} L${WIDE} 1080 L${WIDE} 1200 L0 1200 Z`} fill="#A9B98A" opacity={0.7} />
         {/* city (start, left) */}
-        {Array.from({length: 9}).map((_, i) => <House key={i} x={i * 120 - 40} y={1200} w={110} h={260 + rnd(i, 5) * 300} c={COLONY[i % COLONY.length]} seed={i + 9} />)}
-        <g transform="translate(560 1200) scale(0.42) translate(-540 -1560)"><OHT x={540} y={1560} /></g>
-        <Metro y={1080} t={t} c="#C9C2B6" />
+        {Array.from({length: 8}).map((_, i) => <Hut key={i} x={i * 130 - 40} y={1200} w={110} h={110 + rnd(i, 5) * 60} seed={i + 9} />)}
+        <g transform="translate(560 1200) scale(0.42) translate(-540 -1560)"><OHT x={540} y={1560} name={VILLAGE} band="#3E8E41" /></g>
         {/* fields + palms */}
         <rect x={1100} y={1110} width={1300} height={90} fill="#8DBA5A" />
         {Array.from({length: 12}).map((_, i) => <rect key={i} x={1100 + i * 110} y={1120 + (i % 2) * 20} width={100} height={60} fill={i % 3 ? '#9CC865' : '#7FAE4E'} />)}
@@ -280,31 +306,89 @@ const VILLAGES = Object.entries(TOWNS).filter(([n]) => !['srisailam', 'nagarjuna
     return {x: x + Math.cos(a) * r, y: y + Math.sin(a) * r, fx: x, fy: y, d: rnd(i * 13 + k, 7)};
   }));
 const poly = (names: string[]) => names.map((n) => TOWNS[n]).map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join(' ');
-export const MissionMap: React.FC<SP & {formation?: boolean}> = ({t, lt}) => {
-  const v = {fx: TG_CENTER[0] + 20, fy: TG_CENTER[1] + 60, s: 1.22 + 0.03 * lt};
-  const rivers = e01(lt / 1.4), trunks = e01((lt - 1.2) / 1.8), vill = e01((lt - 2.6) / 1.6), title = e01((lt - 4.2) / 0.6);
+const SOURCES = ['srisailam', 'nagarjunasagar', 'yellampalli', 'kaleshwaram', 'sriramsagar', 'bhadrachalam', 'jurala'];
+type Seg = {d: string; t0: number; len: number};
+// the network: intake → treatment plant → trunk main → branch to each mandal → spokes to village tanks
+const NET = (() => {
+  const trunks: Seg[] = [], wtps: {x: number; y: number; t0: number}[] = [], branches: Seg[] = [], spokes: Seg[] = [], tanks: {x: number; y: number; t0: number}[] = [];
+  const seen = new Set<string>();
+  TRUNKS.forEach(([src, path], ti) => {
+    const pts = [src, ...path].map((n) => TOWNS[n]);
+    const [sx, sy] = pts[0], [nx, ny] = pts[1];
+    wtps.push({x: sx + (nx - sx) * 0.3, y: sy + (ny - sy) * 0.3, t0: 0.05 + ti * 0.02});
+    pts.slice(1).forEach(([x, y], k) => {
+      const [px, py] = pts[k];
+      const t0 = 0.1 * ti / TRUNKS.length + k * 0.12;
+      trunks.push({d: `M${px} ${py} L${x} ${y}`, t0, len: Math.hypot(x - px, y - py)});
+      const name = path[k];
+      if (seen.has(name)) return; seen.add(name);
+      for (let b = 0; b < 3; b++) {
+        const seed = ti * 31 + k * 7 + b, a = rnd(seed, 3) * Math.PI * 2, r = 42 + rnd(seed, 5) * 30;
+        const bx = x + Math.cos(a) * r, by = y + Math.sin(a) * r, bt = t0 + 0.12 + 0.05 * b;
+        branches.push({d: `M${x} ${y} L${bx} ${by}`, t0: bt, len: r});
+        for (let v = 0; v < 3; v++) {
+          const sv = seed * 5 + v, av = a + (rnd(sv, 7) - 0.5) * 2.4, rv = 16 + rnd(sv, 9) * 18;
+          const vx = bx + Math.cos(av) * rv, vy = by + Math.sin(av) * rv;
+          spokes.push({d: `M${bx} ${by} L${vx} ${vy}`, t0: bt + 0.08 + 0.03 * v, len: rv});
+          tanks.push({x: vx, y: vy, t0: bt + 0.14 + 0.03 * v});
+        }
+      }
+    });
+  });
+  return {trunks, wtps, branches, spokes, tanks};
+})();
+const Legend: React.FC<{o: number}> = ({o}) => {
+  const items: [string, React.ReactNode][] = [
+    ['నది', <circle r={22} fill={RIVER} stroke="#fff" strokeWidth={4} />],
+    ['శుద్ధి కేంద్రం', <rect x={-22} y={-22} width={44} height={44} rx={6} fill="#2E8C8A" stroke="#fff" strokeWidth={4} />],
+    ['గ్రామ ట్యాంక్', <g><rect x={-4} y={0} width={8} height={24} fill="#5E6A70" /><rect x={-20} y={-24} width={40} height={26} rx={5} fill="#FFF3B0" stroke="#1E1A14" strokeWidth={3} /></g>],
+    ['ఇంటికి నల్లా', <g><path d="M-22 -2 L0 -22 L22 -2 Z" fill="#B0563A" /><rect x={-17} y={-2} width={34} height={24} fill="#F2EEE4" /><circle cx={24} cy={16} r={6} fill={PIPE} /></g>],
+  ];
+  return (
+    <g opacity={o} transform="translate(540 170)">
+      <rect x={-500} y={-80} width={1000} height={170} rx={28} fill="#1E1A14" opacity={0.82} />
+      {items.map(([label, icon], i) => (
+        <g key={i} transform={`translate(${-375 + i * 250} -20)`}>
+          {icon}
+          <text y={70} fontFamily={TE} fontWeight={800} fontSize={30} fill="#FFFFFF" textAnchor="middle">{label}</text>
+          {i < 3 && <path d="M80 0 l40 0 m-12 -10 l12 10 l-12 10" stroke="#FFD54A" strokeWidth={5} fill="none" />}
+        </g>
+      ))}
+    </g>
+  );
+};
+export const MissionMap: React.FC<SP> = ({t, lt}) => {
+  const z = e01((lt - 0.5) / 6);
+  const v = {fx: TG_CENTER[0] + 20, fy: TG_CENTER[1] + 40, s: 1.22 + 0.12 * z};
+  const rivers = e01(lt / 1.2), intake = e01((lt - 0.9) / 0.4);
+  const net = (lt - 1.3) / 3.0; // 0..1 network build
+  const prog = (t0: number, dur = 0.12) => e01((net - t0) / dur);
+  const title = e01((lt - 5.0) / 0.6), legend = e01((lt - 1.0) / 0.5);
+  const flow = (w: number, dash: number, sp: number, c = PIPE) => ({stroke: c, strokeWidth: w / v.s, strokeDasharray: `${dash / v.s} ${dash * 0.7 / v.s}`, strokeDashoffset: -t * sp / v.s, fill: 'none', strokeLinecap: 'round' as const});
   return (
     <Full>
       <Ground u="mm-g" />
       <MapG v={v}>
         <Base s={v.s} />
         <Rivers s={v.s} p={rivers} glow={rivers} />
-        {TRUNKS.map(([src, path], i) => (
-          <g key={i}>
-            <path d={poly([src, ...path])} fill="none" stroke="#1E1A14" strokeWidth={7 / v.s} strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - trunks} opacity={0.5} />
-            <path d={poly([src, ...path])} fill="none" stroke={PIPE} strokeWidth={4 / v.s} strokeLinejoin="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - trunks} />
-          </g>
-        ))}
-        {VILLAGES.map((p, i) => {
-          const o = e01((vill - p.d * 0.7) / 0.3);
-          return o > 0 ? <g key={i} opacity={o}><path d={`M${p.fx} ${p.fy} L${p.x} ${p.y}`} stroke={PIPE} strokeWidth={2 / v.s} /><circle cx={p.x} cy={p.y} r={(5 + 2 * Math.sin(t * 4 + i)) / v.s} fill="#FFF3B0" stroke="#1E1A14" strokeWidth={1.5 / v.s} /></g> : null;
-        })}
-        {['srisailam', 'nagarjunasagar', 'yellampalli', 'kaleshwaram', 'sriramsagar', 'bhadrachalam', 'jurala'].map((n) => <circle key={n} cx={TOWNS[n][0]} cy={TOWNS[n][1]} r={9 / v.s} fill={RIVER} stroke="#fff" strokeWidth={3 / v.s} opacity={trunks} />)}
+        {/* village spokes */}
+        {NET.spokes.map((g, i) => { const p = prog(g.t0); return p > 0 ? <g key={i}><path d={g.d} stroke="#2A4A5A" strokeWidth={3.5 / v.s} fill="none" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - p} opacity={0.6} />{p >= 1 && <path d={g.d} {...flow(2.2, 6, 40)} />}</g> : null; })}
+        {/* branch lines to mandals */}
+        {NET.branches.map((g, i) => { const p = prog(g.t0); return p > 0 ? <g key={i}><path d={g.d} stroke="#1E3A4A" strokeWidth={6 / v.s} fill="none" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - p} />{p >= 1 && <path d={g.d} {...flow(3.5, 10, 60)} />}</g> : null; })}
+        {/* trunk mains */}
+        {NET.trunks.map((g, i) => { const p = prog(g.t0, 0.14); return p > 0 ? <g key={i}><path d={g.d} stroke="#14232C" strokeWidth={13 / v.s} fill="none" strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - p} /><path d={g.d} stroke="#3A6A7A" strokeWidth={8 / v.s} fill="none" strokeLinecap="round" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - p} />{p >= 1 && <path d={g.d} {...flow(5, 18, 90)} />}</g> : null; })}
+        {/* village tanks */}
+        {NET.tanks.map((k, i) => { const p = prog(k.t0, 0.06); return p > 0 ? <g key={i} transform={`translate(${k.x} ${k.y}) scale(${(0.6 + 0.4 * p) / v.s})`} opacity={p}><rect x={-2} y={0} width={4} height={12} fill="#5E6A70" /><rect x={-10} y={-11} width={20} height={13} rx={3} fill="#FFF3B0" stroke="#1E1A14" strokeWidth={2} />{p >= 1 && <circle r={14 + 4 * Math.sin(t * 4 + i)} fill="#FFF3B0" opacity={0.18} />}</g> : null; })}
+        {/* treatment plants */}
+        {NET.wtps.map((w, i) => { const p = prog(w.t0, 0.08); return p > 0 ? <g key={i} transform={`translate(${w.x} ${w.y}) scale(${p / v.s})`}><rect x={-13} y={-13} width={26} height={26} rx={4} fill="#2E8C8A" stroke="#fff" strokeWidth={3} /><circle r={6} fill="#BFF3F0" /></g> : null; })}
+        {/* river intakes */}
+        {SOURCES.map((n) => <g key={n} transform={`translate(${TOWNS[n][0]} ${TOWNS[n][1]}) scale(${intake / v.s})`}><circle r={14} fill={RIVER} stroke="#fff" strokeWidth={4} /><circle r={22 + 6 * Math.sin(t * 3)} fill="none" stroke={RIVER} strokeWidth={3} opacity={0.6} /></g>)}
         <Label x={1010} y={640} s={v.s} text="గోదావరి" size={38} o={rivers} c="#1B5FA8" />
         <Label x={760} y={1215} s={v.s} text="కృష్ణా" size={38} o={rivers} c="#1B5FA8" />
       </MapG>
+      <Legend o={legend} />
       {/* title */}
-      <g opacity={title} transform={`translate(540 ${1580 - 20 * title})`}>
+      <g opacity={title} transform={`translate(540 ${1600 - 20 * title})`}>
         <path d="M0 -150 C40 -90 60 -60 60 -30 A60 60 0 1 1 -60 -30 C-60 -60 -40 -90 0 -150 Z" fill={RIVER} stroke="#fff" strokeWidth={8} transform="translate(0 -40) scale(0.8)" />
         <text y={110} fontFamily={TE} fontWeight={900} fontSize={118} fill="#FFD54A" stroke="#1E1A14" strokeWidth={14} paintOrder="stroke" textAnchor="middle">మిషన్ భగీరథ</text>
       </g>

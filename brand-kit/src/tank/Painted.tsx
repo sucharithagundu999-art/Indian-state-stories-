@@ -37,7 +37,7 @@ export const Metro: React.FC<{y: number; t: number; train?: number; c?: string}>
   </g>
 );
 // the Kukatpally overhead tank on pillars
-export const OHT: React.FC<{x: number; y: number; s?: number; tone?: string; band?: string}> = ({x, y, s = 1, tone = '#EDE3CF', band = '#2E8C8A'}) => (
+export const OHT: React.FC<{x: number; y: number; s?: number; tone?: string; band?: string; name?: string}> = ({x, y, s = 1, tone = '#EDE3CF', band = '#2E8C8A', name = 'కూకట్‌పల్లి'}) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
     {[-150, -75, 0, 75, 150].map((px, i) => <rect key={i} x={px - 13 + (i - 2) * -10} y={-620} width={26} height={620} fill={i % 2 ? '#D6CCB6' : '#CFC4AC'} />)}
     {[-120, -320, -520].map((by) => <rect key={by} x={-190} y={by} width={380} height={16} fill="#C7BBA2" />)}
@@ -45,7 +45,7 @@ export const OHT: React.FC<{x: number; y: number; s?: number; tone?: string; ban
     <rect x={-240} y={-1000} width={480} height={330} fill={tone} />
     <rect x={-240} y={-1000} width={480} height={330} fill="url(#oht-shade)" />
     <rect x={-240} y={-860} width={480} height={30} fill={band} />
-    <text x={0} y={-740} textAnchor="middle" fontFamily={TE} fontWeight={800} fontSize={58} fill={band} opacity={0.9}>కూకట్‌పల్లి</text>
+    <text x={0} y={-740} textAnchor="middle" fontFamily={TE} fontWeight={800} fontSize={58} fill={band} opacity={0.9}>{name}</text>
     <path d="M-250 -1000 L250 -1000 L230 -1030 L-230 -1030 Z" fill="#D9CDB4" />
     {/* railing + hatch on top */}
     {Array.from({length: 13}).map((_, i) => <rect key={i} x={-230 + i * 38} y={-1068} width={5} height={40} fill="#6A6A6A" />)}

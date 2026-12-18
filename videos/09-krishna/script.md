@@ -13,7 +13,7 @@ Style: Godavari series look. Painted "anime" scenes (Chinnu, Tatayya, the leaf w
 | 13.7–18.3 | తాతయ్యా… ఈ నది ఎక్కడి నుంచి వస్తుంది? | Riverbank, Chinnu's speech bubble |
 | 18.3–26.6 | తాతయ్య చిరునవ్వుతో… వందల కిలోమీటర్ల దూరంలో మొదలైంది! | Tatayya smiles, then speaks (bubble) |
 | 26.6–31.2 | మహారాష్ట్రలోని పశ్చిమ కనుమల్లో, మహాబలేశ్వర్‌కు దగ్గరగా… | Map: India → Maharashtra highlighted, WESTERN GHATS, pin MAHABALESHWAR, zoom in |
-| 31.2–34.2 | …జోర్ గ్రామం సమీపంలో కృష్ణమ్మ పుట్టింది. | Satellite close-up, pin "near Jor village" |
+| 31.2–34.2 | …జోర్ గ్రామం సమీపంలో కృష్ణమ్మ పుట్టింది. | Satellite close-up, pin "near Jor village"; the river flows out of its source; big కృష్ణమ్మ / KRISHNA RIVER title (first time the river is named), held into the next shot |
 | 34.2–39.8 | చిన్న నీటి ప్రవాహంగా… మహానదిగా మారింది. | Painted misty Ghats: a trickle widens into a river, drop rides it |
 | 39.8–43.8 | అంత చిన్నగా మొదలై…? | Riverbank, Chinnu amazed (bubble) |
 | 43.8–55.2 | 1,400 కి.మీ… మహారాష్ట్ర, కర్ణాటక, తెలంగాణ, ఆంధ్రప్రదేశ్… బంగాళాఖాతం | 4-state map: river draws, counter, each state lights up as it is named |

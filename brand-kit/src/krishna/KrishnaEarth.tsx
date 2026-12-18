@@ -204,13 +204,13 @@ const SHOTS: ShotDef[] = [
   // "మహారాష్ట్రలోని పశ్చిమ కనుమల్లో, మహాబలేశ్వర్‌కు దగ్గరగా ఉన్న జోర్ గ్రామం సమీపంలో కృష్ణమ్మ పుట్టింది."
   {from: T.src, to: T.spring, render: ({t, lt}) => (
     <Shot region="kr_mahab" haze="#E8DCC4" orbit={orbitAt([[0, {lon: 73.8, lat: 17.9, range: 70, heading: 30, tilt: 45}], [3, {lon: 73.72, lat: 17.97, range: 28, heading: 70, tilt: 58}]], lt)}
-      lines={[kline(1, {r: 0.12, glow: 0.35})]}
+      lines={[kline(e01((lt - 0.2) / 2.6), {r: 0.16, glow: 0.5 + 0.2 * Math.sin(t * 5)})]}
       overlay={(cam, proj) => {
-        const d = onScreen(cam, proj, KL.krishna[0][0], KL.krishna[0][1]);
+        const [dl, dt] = K.at(0.012 * e01((lt - 0.2) / 2.6)), d = onScreen(cam, proj, dl, dt);
         return (
           <>
             <Pin cam={cam} proj={proj} lon={KL.krishna[0][0]} lat={KL.krishna[0][1]} te="జోర్ గ్రామం సమీపంలో" title="NEAR JOR VILLAGE" sub="Satara, Maharashtra · Krishna's source" o={e01((lt - 0.4) / 0.5)} stem={220} />
-            <Drop t={t} x={d.x} y={d.y + 10} s={0.6 + 0.2 * e01(lt / 2)} />
+            <Drop t={t} x={d.x} y={d.y} s={0.6 + 0.2 * e01(lt / 2)} />
           </>
         );
       }} />
@@ -221,7 +221,7 @@ const SHOTS: ShotDef[] = [
     return (
       <AbsoluteFill>
         <KrishnaSpring t={t} lt={lt} />
-        <Chip te="చిన్న ప్రవాహం → మహానది" en="A TRICKLE BECOMES A GREAT RIVER" o={e01((lt - 0.3) / 0.4)} />
+        <Chip te="చిన్న ప్రవాహం → మహానది" en="A TRICKLE BECOMES A GREAT RIVER" o={e01((lt - 3.5) / 0.4)} />
         <Drop t={t} x={x} y={y} s={0.7 + 0.15 * lt} />
       </AbsoluteFill>
     );
@@ -523,6 +523,8 @@ export const KrishnaEarth: React.FC = () => {
         const k = Math.sin(Math.PI * e01((t - (s.from - 0.45)) / 0.9));
         return k > 0 ? <AbsoluteFill key={`f${i}`} style={{background: 'radial-gradient(circle at 50% 50%, rgba(255,250,230,1) 0%, rgba(255,240,200,.8) 40%, rgba(255,240,200,0) 80%)', opacity: 0.7 * k}} /> : null;
       })}
+      {/* first time the river is named: big Telugu title over the flowing river */}
+      {t > T.src + 1.6 && t < T.spring + 3.4 && <Big te="కృష్ణమ్మ" en="KRISHNA RIVER" o={win(t, T.src + 1.7, T.spring + 3.4, 0.45, 0.5)} y={1120} size={190} />}
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,.32) 100%)', pointerEvents: 'none'}} />
       <Handle from={0.3} outroSeconds={0.01} />
     </AbsoluteFill>

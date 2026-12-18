@@ -84,10 +84,10 @@ const STYLE: Record<string, {fill: string; fo: number; stroke: string; sw: numbe
 };
 const ringPath = (cam: THREE.PerspectiveCamera, proj: Proj, ring: [number, number][]) =>
   ring.map(([lo, la], i) => { const q = toScreen(cam, proj.p3(lo, la)); return `${i ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`; }).join(' ') + 'Z';
-const States: React.FC<{cam: THREE.PerspectiveCamera; proj: Proj; o: number; names: string[]}> = ({cam, proj, o, names}) => (
+const States: React.FC<{cam: THREE.PerspectiveCamera; proj: Proj; o: number; names: string[]; hot?: string}> = ({cam, proj, o, names, hot}) => (
   <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: o}}>
     {names.map((n) => (STATES[n] ?? []).map((ring, k) => {
-      const st = STYLE[n], d = ringPath(cam, proj, ring);
+      const st = n === hot ? {fill: '#FFD23F', fo: 0.28, stroke: '#FFD23F', sw: 6} : STYLE[n], d = ringPath(cam, proj, ring);
       return (
         <g key={n + k}>
           <path d={d} fill={st.fill} fillOpacity={st.fo} stroke="rgba(0,0,0,.55)" strokeWidth={st.sw + 5} strokeLinejoin="round" strokeDasharray={st.dash} />
@@ -136,14 +136,14 @@ const tribLines = (lt: number, starts: number[], r = 2.4): LineSpec[] => TRIBS.m
 
 // ---------- timeline (seconds), one entry per narration line (estimated until the voice arrives) ----------
 const T = {
-  bus: 0, garden: 2.6, bank: 6.0, ask1: 13.7, smile: 18.3, src: 26.6, spring: 34.2, small: 39.8, states: 43.8,
+  bus: 0, garden: 2.6, bank: 6.0, ask1: 13.7, smile: 18.3, srcMap: 26.6, src: 31.2, spring: 34.2, small: 39.8, states: 43.8,
   askTG: 55.2, tangidi: 59.2, dists: 64.7, tbank: 74.0, srisMap: 83.4, sris: 85.4, alamMap: 88.6, alam: 92.2,
   askTrib: 98.1, tribs: 102.1, stronger: 109.6, fields: 115.7, paddy: 124.2, pct: 130.1, leaf: 135.4, ask2: 142.7,
   shoulder: 149.3, villages: 152.6, final: 159.9, out: 167,
 };
 type Ctx = {t: number; lt: number};
 type ShotDef = {from: number; to: number; flash?: boolean; render: (c: Ctx) => React.ReactNode};
-const SRIS: [number, number] = [78.8687, 16.0733], ALAM: [number, number] = [78.1325, 15.8786];
+const MAHAB: [number, number] = [73.658, 17.924], SRIS: [number, number] = [78.8687, 16.0733], ALAM: [number, number] = [78.1325, 15.8786];
 
 // the riverbank shot used between the maps: Chinnu, Tatayya, the leaf with the glowing drop on it
 const Bank: React.FC<Ctx & {bubble?: string; who?: 'chinnu' | 'tatayya'; at?: number; temples?: number; zoom?: number; elder?: 'tell' | 'shoulder' | 'listen'; dusk?: number; chip?: [string, string]; dropO?: number}> = ({t, lt, bubble, who = 'chinnu', at = 0.3, temples = 0, zoom = 0, elder, dusk = 0, chip, dropO = 1}) => {
@@ -183,19 +183,34 @@ const SHOTS: ShotDef[] = [
   // "తాతయ్యా… ఈ నది ఎక్కడి నుంచి వస్తుంది? ఎక్కడికి వెళ్తుంది?"
   {from: T.ask1, to: T.smile, render: ({t, lt}) => <Bank t={t} lt={lt + 7.7} zoom={0.4 - 0.4 * e01(lt / 1)} bubble="ఈ నది ఎక్కడి నుంచి వస్తుంది? ఎక్కడికి వెళ్తుంది?" />},
   // "తాతయ్య చిరునవ్వుతో అన్నాడు… బాబూ… ఈ నది కథ … కొన్ని వందల కిలోమీటర్ల దూరంలో మొదలైంది!"
-  {from: T.smile, to: T.src, render: ({t, lt}) => <Bank t={t} lt={lt + 12.3} who="tatayya" at={2.5} elder={lt < 2.5 ? 'listen' : undefined} bubble="వందల కిలోమీటర్ల దూరంలో మొదలైంది!" />},
+  {from: T.smile, to: T.srcMap, render: ({t, lt}) => <Bank t={t} lt={lt + 12.3} who="tatayya" at={2.5} elder={lt < 2.5 ? 'listen' : undefined} bubble="వందల కిలోమీటర్ల దూరంలో మొదలైంది!" />},
+  // "మహారాష్ట్రలోని పశ్చిమ కనుమల్లో, మహాబలేశ్వర్‌కు దగ్గరగా…" — where Mahabaleshwar is, on the map
+  {from: T.srcMap, to: T.src, flash: true, render: ({t, lt}) => (
+    <Shot region="basin" haze="#DCE3E2" orbit={orbitAt([[0, {lon: 78.0, lat: 18.4, range: 3000, heading: 0, tilt: 8}], [1.6, {lon: 76.0, lat: 18.4, range: 2100, heading: 0, tilt: 10}], [4.6, {lon: 74.0, lat: 17.9, range: 700, heading: 20, tilt: 30}]], lt)}
+      lines={[kline(1, {r: 3.2, glow: 0.35, o: 0.8})]}
+      overlay={(cam, proj) => {
+        const d = onScreen(cam, proj, MAHAB[0], MAHAB[1]);
+        return (
+          <>
+            <States cam={cam} proj={proj} o={1} names={['Karnataka', 'Telangana', 'Andhra Pradesh', 'Maharashtra']} hot="Maharashtra" />
+            <Tag cam={cam} proj={proj} lon={76.4} lat={19.4} text="MAHARASHTRA" te="మహారాష్ట్ర" o={win(lt, 0.2, 3.2, 0.4, 0.4)} size={34} color={ACC} />
+            <TopTag te="పశ్చిమ కనుమలు" title="WESTERN GHATS" o={e01((lt - 1.2) / 0.5)} />
+            <Pin cam={cam} proj={proj} lon={MAHAB[0]} lat={MAHAB[1]} te="మహాబలేశ్వర్" title="MAHABALESHWAR" sub="Satara, Maharashtra" o={e01((lt - 2.0) / 0.5)} stem={200} />
+            <Drop t={t} x={d.x} y={d.y} s={0.45 + 0.25 * e01((lt - 2) / 2)} o={e01((lt - 2.2) / 0.5)} />
+          </>
+        );
+      }} />
+  )},
   // "మహారాష్ట్రలోని పశ్చిమ కనుమల్లో, మహాబలేశ్వర్‌కు దగ్గరగా ఉన్న జోర్ గ్రామం సమీపంలో కృష్ణమ్మ పుట్టింది."
-  {from: T.src, to: T.spring, flash: true, render: ({t, lt}) => (
-    <Shot region="kr_mahab" haze="#E8DCC4" orbit={orbitAt([[0, {lon: 73.9, lat: 17.85, range: 90, heading: 40, tilt: 40}], [7.6, {lon: 73.72, lat: 17.98, range: 26, heading: 80, tilt: 58}]], lt)}
+  {from: T.src, to: T.spring, render: ({t, lt}) => (
+    <Shot region="kr_mahab" haze="#E8DCC4" orbit={orbitAt([[0, {lon: 73.8, lat: 17.9, range: 70, heading: 30, tilt: 45}], [3, {lon: 73.72, lat: 17.97, range: 28, heading: 70, tilt: 58}]], lt)}
       lines={[kline(1, {r: 0.12, glow: 0.35})]}
       overlay={(cam, proj) => {
         const d = onScreen(cam, proj, KL.krishna[0][0], KL.krishna[0][1]);
         return (
           <>
-            <TopTag te="పశ్చిమ కనుమలు · మహారాష్ట్ర" title="WESTERN GHATS" o={win(lt, 0.3, 3.6, 0.5, 0.4)} />
-            <Tag cam={cam} proj={proj} lon={73.66} lat={17.925} text="MAHABALESHWAR" te="మహాబలేశ్వర్" o={e01((lt - 1.4) / 0.5)} size={30} />
-            <Pin cam={cam} proj={proj} lon={KL.krishna[0][0]} lat={KL.krishna[0][1]} te="జోర్ గ్రామం సమీపంలో" title="NEAR JOR VILLAGE" sub="Satara, Maharashtra · Krishna's source" o={e01((lt - 3.8) / 0.5)} stem={220} />
-            <Drop t={t} x={d.x} y={d.y + 10} s={0.5 + 0.3 * e01((lt - 3.8) / 2)} />
+            <Pin cam={cam} proj={proj} lon={KL.krishna[0][0]} lat={KL.krishna[0][1]} te="జోర్ గ్రామం సమీపంలో" title="NEAR JOR VILLAGE" sub="Satara, Maharashtra · Krishna's source" o={e01((lt - 0.4) / 0.5)} stem={220} />
+            <Drop t={t} x={d.x} y={d.y + 10} s={0.6 + 0.2 * e01(lt / 2)} />
           </>
         );
       }} />

@@ -18,8 +18,8 @@ const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
 const ACC = brand.accent, RIVER = '#2E9BFF', TRIB = '#7CCBFF';
 
 // ---------- helpers ----------
-const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
-const orbitAt = (keys: [number, Orbit][], t: number): Orbit => {
+export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+export const orbitAt = (keys: [number, Orbit][], t: number): Orbit => {
   if (t <= keys[0][0]) return keys[0][1];
   for (let i = 1; i < keys.length; i++) {
     const [t1, b] = keys[i], [t0, a] = keys[i - 1];
@@ -49,11 +49,11 @@ const along = (lonA: number, lonB: number) => {
 };
 
 // ---------- overlay pieces (reference look: dark boxes, bold type, yellow accents) ----------
-const shadow = '0 4px 18px rgba(0,0,0,.55)';
-const Box: React.FC<{children: React.ReactNode; style?: React.CSSProperties}> = ({children, style}) => (
+export const shadow = '0 4px 18px rgba(0,0,0,.55)';
+export const Box: React.FC<{children: React.ReactNode; style?: React.CSSProperties}> = ({children, style}) => (
   <div style={{background: 'rgba(10,12,14,.84)', borderRadius: 14, padding: '14px 26px', boxShadow: '0 10px 30px rgba(0,0,0,.35)', ...style}}>{children}</div>
 );
-const Pin: React.FC<{cam: THREE.PerspectiveCamera; proj: Proj; lon: number; lat: number; title: string; te?: string; sub?: string; o: number; side?: 1 | -1; stem?: number}> = ({cam, proj, lon, lat, title, te, sub, o, side = 1, stem = 150}) => {
+export const Pin: React.FC<{cam: THREE.PerspectiveCamera; proj: Proj; lon: number; lat: number; title: string; te?: string; sub?: string; o: number; side?: 1 | -1; stem?: number}> = ({cam, proj, lon, lat, title, te, sub, o, side = 1, stem = 150}) => {
   const s = toScreen(cam, proj.p3(lon, lat));
   if (!s.ok || o <= 0) return null;
   return (
@@ -68,7 +68,7 @@ const Pin: React.FC<{cam: THREE.PerspectiveCamera; proj: Proj; lon: number; lat:
     </div>
   );
 };
-const Tag: React.FC<{cam: THREE.PerspectiveCamera; proj: Proj; lon: number; lat: number; text: string; te?: string; o: number; color?: string; size?: number}> = ({cam, proj, lon, lat, text, te, o, color = '#fff', size = 40}) => {
+export const Tag: React.FC<{cam: THREE.PerspectiveCamera; proj: Proj; lon: number; lat: number; text: string; te?: string; o: number; color?: string; size?: number}> = ({cam, proj, lon, lat, text, te, o, color = '#fff', size = 40}) => {
   const s = toScreen(cam, proj.p3(lon, lat));
   if (!s.ok || o <= 0) return null;
   return (
@@ -79,7 +79,7 @@ const Tag: React.FC<{cam: THREE.PerspectiveCamera; proj: Proj; lon: number; lat:
   );
 };
 // top counter box: "1,465 km"
-const Counter: React.FC<{value: number; unit: string; sub: string; o: number; y?: number}> = ({value, unit, sub, o, y = 210}) => (
+export const Counter: React.FC<{value: number; unit: string; sub: string; o: number; y?: number}> = ({value, unit, sub, o, y = 210}) => (
   <div style={{position: 'absolute', top: y, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: o, transform: `translateY(${(1 - o) * -30}px)`}}>
     <Box style={{textAlign: 'center', padding: '16px 40px'}}>
       <div style={{fontFamily: brand.font, fontWeight: 900, fontSize: 120, color: '#fff', letterSpacing: 10, lineHeight: 1, fontVariantNumeric: 'tabular-nums'}}>
@@ -89,7 +89,7 @@ const Counter: React.FC<{value: number; unit: string; sub: string; o: number; y?
     </Box>
   </div>
 );
-const TopTag: React.FC<{title: string; te?: string; sub?: string; o: number; y?: number}> = ({title, te, sub, o, y = 210}) => (
+export const TopTag: React.FC<{title: string; te?: string; sub?: string; o: number; y?: number}> = ({title, te, sub, o, y = 210}) => (
   <div style={{position: 'absolute', top: y, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: o, transform: `translateY(${(1 - o) * -30}px)`}}>
     <Box style={{textAlign: 'center', borderBottom: `6px solid ${ACC}`}}>
       {te && <div style={{fontFamily: TE, fontWeight: 800, fontSize: 52, color: ACC, lineHeight: 1.2}}>{te}</div>}
@@ -99,12 +99,12 @@ const TopTag: React.FC<{title: string; te?: string; sub?: string; o: number; y?:
   </div>
 );
 // state shapes drawn over the terrain (projected each frame)
-const STATE_STYLE: Record<string, {fill: string; fo: number; stroke: string; sw: number; dash?: string}> = {
+export const STATE_STYLE: Record<string, {fill: string; fo: number; stroke: string; sw: number; dash?: string}> = {
   Telangana: {fill: '#FFD23F', fo: 0.28, stroke: '#FFD23F', sw: 6},
   'Andhra Pradesh': {fill: '#FF8A3D', fo: 0.22, stroke: '#FFFFFF', sw: 5},
   Maharashtra: {fill: '#FFFFFF', fo: 0.06, stroke: 'rgba(255,255,255,.85)', sw: 3, dash: '14 10'},
 };
-const StateMap: React.FC<{cam: THREE.PerspectiveCamera; proj: Proj; o: number; names?: string[]}> = ({cam, proj, o, names = ['Maharashtra', 'Andhra Pradesh', 'Telangana']}) => (
+export const StateMap: React.FC<{cam: THREE.PerspectiveCamera; proj: Proj; o: number; names?: string[]}> = ({cam, proj, o, names = ['Maharashtra', 'Andhra Pradesh', 'Telangana']}) => (
   <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: o}}>
     {names.map((n) => {
       const st = STATE_STYLE[n];
@@ -120,7 +120,7 @@ const StateMap: React.FC<{cam: THREE.PerspectiveCamera; proj: Proj; o: number; n
     })}
   </svg>
 );
-const win = (t: number, a: number, b: number, fi = 0.4, fo = 0.4) => e01((t - a) / fi) * (1 - e01((t - (b - fo)) / fo));
+export const win = (t: number, a: number, b: number, fi = 0.4, fo = 0.4) => e01((t - a) / fi) * (1 - e01((t - (b - fo)) / fo));
 
 // ---------- shots ----------
 type Ctx = {t: number; lt: number};
@@ -139,7 +139,7 @@ const HOLY: {id: string; region: string; lon: number; lat: number; te: string; e
 
 // ---------- the glowing drop ----------
 type DP = {x: number; y: number; s?: number; o?: number};
-const Drop: React.FC<DP & {t: number}> = ({x, y, s = 1, o = 1, t}) => {
+export const Drop: React.FC<DP & {t: number}> = ({x, y, s = 1, o = 1, t}) => {
   if (o <= 0) return null;
   const tw = 0.85 + 0.15 * Math.sin(t * 6);
   return (
@@ -160,7 +160,7 @@ const Drop: React.FC<DP & {t: number}> = ({x, y, s = 1, o = 1, t}) => {
     </svg>
   );
 };
-const onScreen = (cam: THREE.PerspectiveCamera, proj: Proj, lon: number, lat: number) => toScreen(cam, proj.p3(lon, lat));
+export const onScreen = (cam: THREE.PerspectiveCamera, proj: Proj, lon: number, lat: number) => toScreen(cam, proj.p3(lon, lat));
 // a point a fraction u along the whole Godavari (by length)
 const GOD = LINES.godavari, GCUM = [0];
 for (let i = 1; i < GOD.length; i++) GCUM.push(GCUM[i - 1] + Math.hypot((GOD[i][0] - GOD[i - 1][0]) * 0.95, GOD[i][1] - GOD[i - 1][1]));
@@ -174,7 +174,7 @@ const mainAt = (u: number): [number, number] => {
   const f = Math.max(0, Math.min(1, u)) * (MAIN.length - 1), i = Math.min(MAIN.length - 2, Math.floor(f)), k = f - i;
   return [lerp(MAIN[i][0], MAIN[i + 1][0], k), lerp(MAIN[i][1], MAIN[i + 1][1], k)];
 };
-const Ask: React.FC<{te: string; en: string; o: number; y?: number}> = ({te, en, o, y = 330}) => (
+export const Ask: React.FC<{te: string; en: string; o: number; y?: number}> = ({te, en, o, y = 330}) => (
   <div style={{position: 'absolute', top: y, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: o, transform: `scale(${0.9 + 0.1 * o})`}}>
     <Box style={{textAlign: 'center', borderBottom: `6px solid ${ACC}`, padding: '18px 34px'}}>
       <div style={{fontFamily: TE, fontWeight: 800, fontSize: 54, color: '#fff', lineHeight: 1.3}}>{te}</div>

@@ -14,6 +14,7 @@ import {Godavari, GODAVARI_FRAMES, GODAVARI_FPS} from './godavari/Godavari';
 import {GodavariEarth, GE_FRAMES, GE_FPS} from './godavari3d/GodavariEarth';
 import {Tank, TANK_FRAMES, TANK_FPS} from './tank/Tank';
 import {Bhagiratha, BH_FRAMES, BH_FPS} from './bhagiratha/Bhagiratha';
+import {KrishnaEarth, KR_FRAMES, KR_FPS} from './krishna/KrishnaEarth';
 export const Root: React.FC = () => (
   <>
     <Composition id="BrandDemo" component={Demo} durationInFrames={210} fps={30} width={1080} height={1920} />
@@ -30,5 +31,6 @@ export const Root: React.FC = () => (
     <Composition id="GiTags" component={GiTags} durationInFrames={GI_FRAMES} fps={GI_FPS} width={1080} height={1920} />
     <Composition id="Avatar" component={Avatar} durationInFrames={1} fps={30} width={1080} height={1080} defaultProps={{variant: 'tag' as const}} />
     <Composition id="Monument3D" component={Monument3D} durationInFrames={240} fps={30} width={1080} height={1920} />
+    <Composition id="KrishnaEarth" component={KrishnaEarth} durationInFrames={KR_FRAMES} fps={KR_FPS} width={1080} height={1920} />
   </>
 );

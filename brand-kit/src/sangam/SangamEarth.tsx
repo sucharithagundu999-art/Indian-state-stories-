@@ -7,10 +7,12 @@ import {TE, e01, useTeluguFont} from '../godavari/paint';
 import {Shot, Proj} from '../godavari3d/Earth';
 import {lerp, orbitAt, shadow, Box, Pin, Tag, Counter, TopTag, win, Drop, onScreen} from '../godavari3d/GodavariEarth';
 import {KL} from '../krishna/data';
-import {ACC, K, U_IN, IN_PART, States, Big, Chip, RiverLabel, kline, MAHAB, SRIS, ALAM} from '../krishna/KrishnaEarth';
+import {ACC, K, U_IN, IN_PART, States, Big, Chip, RiverLabel, NameBox, kline, MAHAB, SRIS, ALAM} from '../krishna/KrishnaEarth';
 import {KrishnaSpring, springPoint, Srisailam, gorgePoint} from '../krishna/Story';
 import {GreenAerial, riverAerialPoint} from '../krishna/Village';
-import {SunkTemple, Legend, Underwater, Dam, TwoBanks, twoBankPt} from './Scenes';
+import {SunkTemple, Underwater, Dam, TwoBanks, twoBankPt} from './Scenes';
+import {DamPicture, TwoMeet, MEET2, SevenMeet, sevenLabel, Pratishta, Backwater, backwaterPt, backGround} from './More';
+const meet2 = (zoom: number, x: number, y: number): [number, number] => { const k = Math.max(0, Math.min(1, zoom / 0.6)), e = k * k * (3 - 2 * k), zx = 540 + (MEET2.M[0] - 540) * e, zy = 960 + (MEET2.M[1] - 960) * e; return [540 + (x - zx) * (1 + zoom), 960 + (y - zy) * (1 + zoom)]; };
 
 // Video 10: Sangameswaram, the temple the Krishna hides. One narrator (user's script, videos/10-sangameswaram/script.md).
 // Synced to the user's voice (public/sangam/narration.m4a, 163.4 s).
@@ -29,7 +31,7 @@ const SANGAM: [number, number] = [CONF[0] + 0.02, CONF[1] + 0.005];
 const T = {
   hook: 0, hookU: 8.45, hookUp: 12.85, title: 15.6, srcMap: 20.15, spring: 26.05, states: 28.55, second: 34.8, enter: 39.85, jurala: 44.3, fields: 47.05,
   tunga: 48.8, sangam: 54.95, ivatala: 58.3, avatala: 61.5, sapta: 64.85, legend: 72.1, neem: 78.0, belief: 83.4, how: 89.4, nalla: 92.85, dam: 97.8, fill: 102.25,
-  under: 110.25, summer: 117.95, pilgrims: 126.0, sea: 133.3, wide: 145.55, end: 151.45, out: 164,
+  under: 110.25, summer: 117.95, pilgrims: 126.0, sea: 133.3, nsag: 137.1, prak: 138.7, hams: 141.45, wide: 145.55, end: 151.45, out: 164,
 };
 type Ctx = {t: number; lt: number};
 type ShotDef = {from: number; to: number; flash?: boolean; render: (c: Ctx) => React.ReactNode};
@@ -234,20 +236,12 @@ const SHOTS: ShotDef[] = [
         }} />
     );
   }},
-  // "మొదట జూరాల ప్రాజెక్ట్ దగ్గర ఆగి…"
+  // "మొదట జూరాల ప్రాజెక్ట్ దగ్గర ఆగి…" — the Jurala dam, water pouring through its gates
   {from: T.jurala, to: T.fields, flash: true, render: ({t, lt}) => (
-    <Shot region="kr_tgs" haze="#DCE3E2" orbit={orbitAt([[0, {lon: 77.5, lat: 16.3, range: 320, heading: 30, tilt: 42}], [2.4, {lon: 77.68, lat: 16.33, range: 200, heading: 40, tilt: 48}]], lt)}
-      lines={[kline(1, {r: 1.3, glow: 0.45})]}
-      overlay={(cam, proj) => {
-        const d = onScreen(cam, proj, JUR.p[0], JUR.p[1]);
-        return (
-          <>
-            <States cam={cam} proj={proj} o={0.8} names={['Telangana']} />
-            <Pin cam={cam} proj={proj} lon={JUR.p[0]} lat={JUR.p[1]} te="జూరాల ప్రాజెక్ట్" title="JURALA PROJECT" sub="Jogulamba Gadwal district" o={e01((lt - 0.2) / 0.4)} stem={210} />
-            <Drop t={t} x={d.x} y={d.y} s={0.7} />
-          </>
-        );
-      }} />
+    <AbsoluteFill>
+      <DamPicture t={t} lt={lt} kind="jurala" />
+      <NameBox title="🌊 జూరాల ప్రాజెక్ట్" sub="PRIYADARSHINI JURALA · Jogulamba Gadwal, Telangana" o={e01((lt - 0.1) / 0.4)} />
+    </AbsoluteFill>
   )},
   // "…పొలాలకు నీళ్లు ఇస్తుంది."
   {from: T.fields, to: T.tunga, flash: true, render: ({t, lt}) => {
@@ -260,46 +254,20 @@ const SHOTS: ShotDef[] = [
       </AbsoluteFill>
     );
   }},
-  // "ఇంకాస్త ముందుకు వెళ్తే… తుంగభద్ర నది వచ్చి కృష్ణమ్మలో కలుస్తుంది."
-  {from: T.tunga, to: T.sangam, flash: true, render: ({t, lt}) => {
-    const u = lerp(JUR.u, U_CONF, e01((lt - 0.2) / 2.4));
+  // "ఇంకాస్త ముందుకు వెళ్తే… తుంగభద్ర నది వచ్చి కృష్ణమ్మలో కలుస్తుంది." + "ఆ రెండు నదులు కలిసే చోటే సంగమేశ్వరం."
+  {from: T.tunga, to: T.ivatala, flash: true, render: ({t, lt}) => {
+    const tb = e01((lt - 2.0) / 2.3), zoom = 0.45 * e01((lt - 6.2) / 1.8), sl = lt - (T.sangam - T.tunga);
+    const P = (x: number, y: number) => meet2(zoom, x, y);
+    const [kx, ky] = P(...MEET2.krishna), [tx, ty] = P(...MEET2.tunga), [mx, my] = P(...MEET2.M);
     return (
-      <Shot region="kr_tgs" haze="#DCE3E2" orbit={orbitAt([[0, {lon: 77.6, lat: 15.9, range: 700, heading: 0, tilt: 26}], [5, {lon: 77.9, lat: 15.9, range: 560, heading: 0, tilt: 30}]], lt)}
-        lines={[kline(1, {r: 2, glow: 0.4}), {name: 'tungabhadra', pts: KL.tungabhadra, p: e01((lt - 1.8) / 2.6), color: TRIB, r: 1.8, glow: 0.45 + 0.2 * Math.sin(t * 5)}]}
-        overlay={(cam, proj) => {
-          const [dl, dt] = K.at(u), d = onScreen(cam, proj, dl, dt), c = onScreen(cam, proj, CONF[0], CONF[1]);
-          return (
-            <>
-              <States cam={cam} proj={proj} o={0.85} names={['Telangana', 'Andhra Pradesh', 'Karnataka']} />
-              <RiverLabel cam={cam} proj={proj} lon={78.0} lat={16.45} te="కృష్ణా" en="KRISHNA" o={e01((lt - 0.3) / 0.4)} hot />
-              <RiverLabel cam={cam} proj={proj} lon={76.9} lat={15.35} te="తుంగభద్ర" en="TUNGABHADRA" o={e01((lt - 2.0) / 0.4)} />
-              {lt > 4.4 && <div style={{position: 'absolute', left: c.x - 40, top: c.y - 40, width: 80, height: 80, borderRadius: 40, border: `6px solid ${ACC}`, opacity: e01((lt - 4.4) / 0.3), transform: `scale(${1 + 0.2 * Math.sin(t * 6)})`}} />}
-              <Drop t={t} x={d.x} y={d.y} s={0.65} />
-            </>
-          );
-        }} />
-    );
-  }},
-  // "ఆ రెండు నదులు కలిసే చోటే సంగమేశ్వరం." — the two rivers flow in and meet at one point
-  {from: T.sangam, to: T.ivatala, flash: true, render: ({t, lt}) => {
-    const p = e01((lt - 0.1) / 1.6), met = e01((lt - 1.7) / 0.3);
-    return (
-      <Shot region="kr_tgs" haze="#DCE3E2" orbit={orbitAt([[0, {lon: 78.05, lat: 15.95, range: 260, heading: 0, tilt: 40}], [3, {lon: 78.15, lat: 15.95, range: 200, heading: 0, tilt: 44}]], lt)}
-        lines={[kline(1, {r: 0.9, glow: 0.2, o: 0.45}), {name: 'tb-all', pts: KL.tungabhadra, p: 1, color: TRIB, r: 0.8, glow: 0.2, o: 0.45},
-          {name: 'kr-up', pts: KR_UP, p, color: '#2E9BFF', r: 1.6, glow: 0.6}, {name: 'tb-up', pts: TB_UP, p, color: TRIB, r: 1.5, glow: 0.6},
-          {name: 'kr-down', pts: KR_DOWN, p: e01((lt - 1.8) / 1.0), color: '#E8FBFF', r: 2.0, glow: 0.7}]}
-        overlay={(cam, proj) => {
-          const c = onScreen(cam, proj, CONF[0], CONF[1]);
-          return (
-            <>
-              <RiverLabel cam={cam} proj={proj} lon={KR_UP[Math.floor(KR_UP.length / 2)][0]} lat={KR_UP[Math.floor(KR_UP.length / 2)][1] + 0.04} te="కృష్ణా" en="KRISHNA" o={e01((lt - 0.2) / 0.4)} hot />
-              <RiverLabel cam={cam} proj={proj} lon={TB_UP[10][0]} lat={TB_UP[10][1] - 0.04} te="తుంగభద్ర" en="TUNGABHADRA" o={e01((lt - 0.2) / 0.4)} />
-              {met > 0 && [0, 1, 2].map((k) => { const ph = ((lt - 1.7) * 0.8 + k / 3) % 1; return <div key={k} style={{position: 'absolute', left: c.x, top: c.y, width: 40 + 220 * ph, height: 40 + 220 * ph, transform: 'translate(-50%,-50%)', borderRadius: '50%', border: `6px solid ${ACC}`, opacity: met * (1 - ph)}} />; })}
-              <div style={{position: 'absolute', left: c.x, top: c.y, width: 44, height: 44, transform: `translate(-50%,-50%) scale(${met})`, borderRadius: 22, background: ACC, border: '5px solid #1a1a1a'}} />
-              <TopTag te="రెండు నదుల సంగమం" title="TWO RIVERS MEET HERE" o={e01((lt - 1.6) / 0.4)} />
-            </>
-          );
-        }} />
+      <AbsoluteFill>
+        <TwoMeet t={t} lt={lt} tunga={tb} zoom={zoom} temple={e01((sl - 2.4) / 0.6)} />
+        <ScreenTag x={kx} y={ky} te="కృష్ణా నది" en="KRISHNA" o={e01((lt - 0.2) / 0.4) * (1 - 0.6 * e01((sl - 0.5) / 0.5))} />
+        <ScreenTag x={tx} y={ty} te="తుంగభద్ర నది" en="TUNGABHADRA" o={e01((lt - 2.1) / 0.4) * (1 - 0.6 * e01((sl - 0.5) / 0.5))} />
+        <TopTag te="తుంగభద్ర → కృష్ణమ్మ" title="THE TUNGABHADRA JOINS" o={win(lt, 2.0, T.sangam - T.tunga + 0.2, 0.4, 0.3)} />
+        <TopTag te="రెండు నదుల సంగమం" title="WHERE TWO RIVERS MEET" o={e01((sl - 0.1) / 0.4)} />
+        <ScreenPin x={mx} y={my} te="సంగమేశ్వరం" title="SANGAMESWARAM" sub="రెండు నదులు కలిసే చోటు" o={e01((sl - 1.9) / 0.4)} stem={260} />
+      </AbsoluteFill>
     );
   }},
   // "ఇవతల ఒడ్డున మన తెలంగాణలోని అలంపూర్…" + "…అవతల ఒడ్డున ఆంధ్రప్రదేశ్‌లోని సంగమేశ్వరం గుడి."
@@ -317,28 +285,26 @@ const SHOTS: ShotDef[] = [
       </AbsoluteFill>
     );
   }},
-  // "ఇక్కడ ఏడు నదులు కలుస్తాయని అంటారు… సప్త నదీ సంగమం"
-  {from: T.sapta, to: T.legend, flash: true, render: ({t, lt}) => (
-    <Shot region="kr_tgs" haze="#DCE3E2" orbit={{lon: 78.2, lat: 15.9, range: 150 + 30 * e01(lt / 6), heading: 20, tilt: 48}}
-      lines={[kline(1, {r: 1.1, glow: 0.3, o: 0.6})]}
-      overlay={(cam, proj) => {
-        const c = onScreen(cam, proj, CONF[0], CONF[1]);
-        return (
-          <AbsoluteFill style={{background: 'rgba(10,20,24,.45)'}}>
-            <Seven x={540} y={Math.max(900, Math.min(1250, c.y))} lt={lt} t={t} />
-            <Big te="సప్త నదీ సంగమం" en="7 RIVERS, ONE MEETING POINT" o={e01((lt - 3.4) / 0.5)} y={1380} size={96} />
-            <div style={{position: 'absolute', top: 1620, left: 0, right: 0, textAlign: 'center', fontFamily: brand.font, fontWeight: 700, fontSize: 24, color: 'rgba(255,255,255,.85)', textShadow: shadow, opacity: e01((lt - 3.8) / 0.5)}}>AS PER TRADITION</div>
-          </AbsoluteFill>
-        );
-      }} />
-  )},
+  // "ఇక్కడ ఏడు నదులు కలుస్తాయని అంటారు… సప్త నదీ సంగమం" — seven painted rivers flowing into one point
+  {from: T.sapta, to: T.legend, flash: true, render: ({t, lt}) => {
+    const grows = SEVEN.map((_, i) => e01((lt - 0.3 - i * 0.4) / 1.1));
+    return (
+      <AbsoluteFill>
+        <SevenMeet t={t} lt={lt} grows={grows} />
+        {SEVEN.map(([te, en], i) => { const [x, y] = sevenLabel(i); return <ScreenTag key={en} x={x} y={y} te={te} en={en} o={e01((grows[i] - 0.3) / 0.3)} />; })}
+        <Big te="సప్త నదీ సంగమం" en="7 RIVERS, ONE MEETING POINT" o={e01((lt - 3.4) / 0.5)} y={1420} size={96} />
+        <div style={{position: 'absolute', top: 1650, left: 0, right: 0, textAlign: 'center', fontFamily: brand.font, fontWeight: 700, fontSize: 24, color: '#fff', textShadow: shadow, opacity: e01((lt - 3.8) / 0.5)}}>AS PER TRADITION</div>
+      </AbsoluteFill>
+    );
+  }},
   // "పాండవులు వనవాసంలో ఉన్నప్పుడు, ధర్మరాజు ఇక్కడ శివలింగం ప్రతిష్టించారని కథ." + "…వేప చెట్టు కర్రతో…"
   {from: T.legend, to: T.belief, flash: true, render: ({t, lt}) => {
     const nl = lt - (T.neem - T.legend);
     return (
       <AbsoluteFill>
-        <Legend t={t} lt={lt} zoom={0.9 * e01(nl / 2.2)} />
-        <Chip te="పాండవుల వనవాస కథ" en="A LEGEND FROM THE MAHABHARATA" o={win(lt, 0.2, T.neem - T.legend, 0.4, 0.3)} />
+        <Pratishta t={t} lt={lt - 0.9} zoom={0.8 * e01(nl / 2.2)} />
+        <Chip te="పాండవుల వనవాసం" en="THE PANDAVAS IN EXILE" o={win(lt, 0.2, 2.5, 0.4, 0.3)} />
+        <Chip te="ధర్మరాజు శివలింగ ప్రతిష్ఠ" en="DHARMARAJU INSTALLS THE SHIVA LINGA" o={win(lt, 2.5, T.neem - T.legend, 0.4, 0.3)} />
         <Chip te="వేప కర్రతో చేసిన లింగం" en="A LINGA OF NEEM WOOD, IT IS SAID" o={e01((nl - 0.6) / 0.4)} />
       </AbsoluteFill>
     );
@@ -385,23 +351,17 @@ const SHOTS: ShotDef[] = [
   )},
   // "డ్యామ్ నిండగానే నీళ్లు వెనక్కి పెరిగాయి…" + "ఊళ్లు, పొలాలు, ఈ సంగమేశ్వరం గుడి కూడా నీళ్లలో మునిగిపోయాయి."
   {from: T.fill, to: T.under, flash: true, render: ({t, lt}) => {
-    const fill = e01((lt - 0.8) / 4.2), drowned = e01((lt - 5.2) / 0.5);
+    const [dx, dy] = backwaterPt(lt, 2555, 980), [vx, vy] = backwaterPt(lt, 2100, backGround(2100) - 110), [fx, fy] = backwaterPt(lt, 1300, backGround(1300) - 30), [gx, gy] = backwaterPt(lt, 600, backGround(600) - 200);
     return (
-      <Shot region="kr_tgs" haze="#DCE3E2" orbit={orbitAt([[0, {lon: 78.75, lat: 16.0, range: 420, heading: 0, tilt: 34}], [3, {lon: 78.55, lat: 15.98, range: 400, heading: 0, tilt: 36}], [8, {lon: 78.3, lat: 15.95, range: 280, heading: 0, tilt: 42}]], lt)}
-        lines={[kline(1, {r: 1.4, glow: 0.35}), {name: 'tungabhadra', pts: KL.tungabhadra, p: 1, color: TRIB, r: 1.1, glow: 0.35}]}
-        overlay={(cam, proj) => {
-          const w = 30 * 340 / Math.max(280, 420 - 140 * e01((lt - 3) / 5));
-          return (
-            <>
-              <States cam={cam} proj={proj} o={0.75} names={['Telangana']} />
-              <Reservoir cam={cam} proj={proj} fill={fill} w={w} />
-              <Pin cam={cam} proj={proj} lon={DAM.p[0]} lat={DAM.p[1]} te="శ్రీశైలం డ్యామ్" title="SRISAILAM DAM" o={win(lt, 0.2, 5.2, 0.4, 0.4)} stem={170} />
-              <TopTag te="నీళ్లు వెనక్కి పెరిగాయి" title="THE WATER BACKED UP" o={win(lt, 0.8, 4.6, 0.4, 0.3)} />
-              <Pin cam={cam} proj={proj} lon={SANGAM[0]} lat={SANGAM[1]} te={drowned > 0.5 ? 'సంగమేశ్వరం · నీళ్లలో' : 'సంగమేశ్వరం'} title={drowned > 0.5 ? 'SANGAMESWARAM · UNDER WATER' : 'SANGAMESWARAM'} o={e01((lt - 2.6) / 0.4)} stem={220} />
-              <TopTag te="ఊళ్లు, పొలాలు, గుడి మునిగాయి" title="VILLAGES, FIELDS, THE TEMPLE: UNDER" o={drowned} />
-            </>
-          );
-        }} />
+      <AbsoluteFill>
+        <Backwater t={t} lt={lt} />
+        <ScreenPin x={dx} y={dy} te="శ్రీశైలం డ్యామ్ నిండింది" title="SRISAILAM DAM · FULL" o={win(lt, 0.2, 3.0, 0.4, 0.4)} stem={140} />
+        <TopTag te="నీళ్లు వెనక్కి పెరిగాయి ←" title="THE WATER BACKS UP" o={win(lt, 0.4, 3.4, 0.4, 0.3)} />
+        <ScreenPin x={vx} y={vy} te="ఊళ్లు" title="VILLAGES" o={win(lt, 3.3, 4.8, 0.3, 0.3)} stem={180} />
+        <ScreenPin x={fx} y={fy} te="పొలాలు" title="FIELDS" o={win(lt, 4.1, 5.4, 0.3, 0.3)} stem={220} />
+        <ScreenPin x={gx} y={gy} te="సంగమేశ్వరం గుడి" title="SANGAMESWARAM TEMPLE" o={e01((lt - 5.1) / 0.3)} stem={160} />
+        <TopTag te="అన్నీ నీళ్లలో మునిగిపోయాయి" title="ALL UNDER WATER" o={e01((lt - 6.5) / 0.4)} />
+      </AbsoluteFill>
     );
   }},
   // "అప్పటి నుంచి … దాదాపు ఎనిమిది నెలలు ఈ గుడి నీళ్ల కిందే ఉంటుంది." + "గోపురం కూడా కనిపించదు."
@@ -441,27 +401,55 @@ const SHOTS: ShotDef[] = [
       <Chip te="పడవల్లో, నడుచుకుంటూ భక్తులు" en="PILGRIMS COME BY BOAT AND ON FOOT" o={e01((lt - 2.6) / 0.4)} />
     </AbsoluteFill>
   )},
-  // "గుడిని దాచుకున్న కృష్ణమ్మ మాత్రం ఆగదు." + నాగార్జునసాగర్ · విజయవాడ, ప్రకాశం బ్యారేజ్ · హంసలదీవి, బంగాళాఖాతం
-  {from: T.sea, to: T.wide, flash: true, render: ({t, lt}) => {
-    const kN = 4.0, kV = 6.2, kH = 9.2;
-    const keys: [number, number][] = [[0, DAM.u], [kN, NSG.u], [kV, VJA.u], [kH, U_END]];
-    let u = DAM.u;
-    for (let i = 1; i < keys.length; i++) if (lt >= keys[i - 1][0]) u = lerp(keys[i - 1][1], keys[i][1], e01((lt - keys[i - 1][0]) / (keys[i][0] - keys[i - 1][0])));
-    const [dl, dt] = K.at(u);
+  // "గుడిని దాచుకున్న కృష్ణమ్మ మాత్రం ఆగదు." + "శ్రీశైలం తర్వాత నాగార్జునసాగర్…"
+  {from: T.sea, to: T.nsag, flash: true, render: ({t, lt}) => {
+    const u = lerp(DAM.u, NSG.u, e01((lt - 0.4) / 2.8)), [dl, dt] = K.at(u);
     return (
-      <Shot region="kr_tgs" haze="#DCE3E2" orbit={orbitAt([[0, {lon: 79.1, lat: 16.3, range: 620, heading: 0, tilt: 28}], [kV, {lon: 80.0, lat: 16.3, range: 640, heading: 0, tilt: 28}], [kH + 2, {lon: 80.5, lat: 16.2, range: 560, heading: 0, tilt: 30}]], lt)}
-        lines={[kline(1, {r: 1.8, glow: 0.3, o: 0.75})]}
+      <Shot region="kr_tgs" haze="#DCE3E2" orbit={orbitAt([[0, {lon: 78.9, lat: 16.2, range: 520, heading: 0, tilt: 30}], [3.8, {lon: 79.2, lat: 16.4, range: 420, heading: 0, tilt: 34}]], lt)}
+        lines={[kline(1, {r: 1.6, glow: 0.35, o: 0.8})]}
         overlay={(cam, proj) => {
           const d = onScreen(cam, proj, dl, dt);
           return (
             <>
               <States cam={cam} proj={proj} o={0.8} names={['Telangana', 'Andhra Pradesh']} />
-              <TopTag te="కృష్ణమ్మ ఆగదు" title="THE RIVER KEEPS GOING" o={win(lt, 0.2, kN, 0.4, 0.3)} />
-              <Pin cam={cam} proj={proj} lon={NSG.p[0]} lat={NSG.p[1]} te="నాగార్జునసాగర్" title="NAGARJUNA SAGAR" o={win(lt, kN - 0.3, kV - 0.2, 0.4, 0.4)} stem={170} />
-              <Pin cam={cam} proj={proj} lon={VJA.p[0]} lat={VJA.p[1]} te="విజయవాడ" title="VIJAYAWADA" sub="Prakasam Barrage" o={win(lt, kV - 0.3, kH - 0.2, 0.4, 0.4)} stem={170} />
-              <Pin cam={cam} proj={proj} lon={SEA[0]} lat={SEA[1]} te="హంసలదీవి" title="HAMSALADEEVI" sub="Where the Krishna meets the sea" o={e01((lt - kH + 0.3) / 0.4)} stem={200} />
-              <Tag cam={cam} proj={proj} lon={81.2} lat={15.0} text="BAY OF BENGAL" te="బంగాళాఖాతం" o={e01((lt - kH) / 0.5)} size={30} color="#CFF4FF" />
-              <Drop t={t} x={d.x} y={d.y} s={0.7 + 0.3 * e01((lt - kH) / 0.6)} />
+              <TopTag te="కృష్ణమ్మ ఆగదు" title="THE RIVER KEEPS GOING" o={e01((lt - 0.2) / 0.4)} />
+              <Pin cam={cam} proj={proj} lon={DAM.p[0]} lat={DAM.p[1]} te="శ్రీశైలం" title="SRISAILAM" o={e01((lt - 0.3) / 0.4)} stem={120} />
+              <Pin cam={cam} proj={proj} lon={NSG.p[0]} lat={NSG.p[1]} te="నాగార్జునసాగర్" title="NAGARJUNA SAGAR" o={e01((lt - 3.0) / 0.4)} stem={180} />
+              <Drop t={t} x={d.x} y={d.y} s={0.7} />
+            </>
+          );
+        }} />
+    );
+  }},
+  // "…నాగార్జునసాగర్" — the dam itself
+  {from: T.nsag, to: T.prak, flash: true, render: ({t, lt}) => (
+    <AbsoluteFill>
+      <DamPicture t={t} lt={lt} kind="nagarjuna" />
+      <NameBox title="🌊 నాగార్జునసాగర్ డ్యామ్" sub="NAGARJUNA SAGAR DAM · on the Krishna" o={e01((lt - 0.1) / 0.3)} />
+    </AbsoluteFill>
+  )},
+  // "తర్వాత విజయవాడ దగ్గర ప్రకాశం బ్యారేజ్…"
+  {from: T.prak, to: T.hams, flash: true, render: ({t, lt}) => (
+    <AbsoluteFill>
+      <DamPicture t={t} lt={lt} kind="prakasam" />
+      <NameBox title="🌉 ప్రకాశం బ్యారేజ్" sub="PRAKASAM BARRAGE · VIJAYAWADA" o={e01((lt - 0.4) / 0.3)} />
+    </AbsoluteFill>
+  )},
+  // "చివరికి హంసలదీవి దగ్గర బంగాళాఖాతంలో కలుస్తుంది."
+  {from: T.hams, to: T.wide, flash: true, render: ({t, lt}) => {
+    const u = lerp(VJA.u, U_END, e01((lt - 0.2) / 2.4)), [dl, dt] = K.at(u);
+    return (
+      <Shot region="kr_tgs" haze="#DCE3E2" orbit={orbitAt([[0, {lon: 80.6, lat: 16.3, range: 420, heading: 0, tilt: 30}], [4, {lon: 80.8, lat: 16.1, range: 360, heading: 0, tilt: 34}]], lt)}
+        lines={[kline(1, {r: 1.4, glow: 0.35, o: 0.85})]}
+        overlay={(cam, proj) => {
+          const d = onScreen(cam, proj, dl, dt);
+          return (
+            <>
+              <States cam={cam} proj={proj} o={0.8} names={['Andhra Pradesh']} />
+              <Pin cam={cam} proj={proj} lon={VJA.p[0]} lat={VJA.p[1]} te="విజయవాడ" title="VIJAYAWADA" o={win(lt, 0, 1.6, 0.2, 0.4)} stem={140} />
+              <Pin cam={cam} proj={proj} lon={SEA[0]} lat={SEA[1]} te="హంసలదీవి" title="HAMSALADEEVI" sub="Where the Krishna meets the sea" o={e01((lt - 0.8) / 0.4)} stem={200} />
+              <Tag cam={cam} proj={proj} lon={81.3} lat={15.75} text="BAY OF BENGAL" te="బంగాళాఖాతం" o={e01((lt - 1.6) / 0.5)} size={30} color="#CFF4FF" />
+              <Drop t={t} x={d.x} y={d.y} s={0.7 + 0.3 * e01((lt - 2.4) / 0.6)} />
             </>
           );
         }} />

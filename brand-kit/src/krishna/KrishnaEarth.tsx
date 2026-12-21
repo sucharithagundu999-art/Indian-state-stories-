@@ -17,10 +17,10 @@ import {Paddy, paddyPan} from '../godavari/Scenes';
 export const KR_FPS = 30;
 export const KR_FRAMES = 167 * KR_FPS;
 const clamp = {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'} as const;
-const ACC = brand.accent, RIVER = '#2E9BFF', TRIB = '#7CCBFF';
+export const ACC = brand.accent, RIVER = '#2E9BFF', TRIB = '#7CCBFF';
 
 // ---------- line helpers ----------
-const tools = (pts: [number, number][]) => {
+export const tools = (pts: [number, number][]) => {
   const cum = [0];
   for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot((pts[i][0] - pts[i - 1][0]) * 0.96, pts[i][1] - pts[i - 1][1]));
   const L = cum[cum.length - 1];
@@ -44,7 +44,7 @@ const tools = (pts: [number, number][]) => {
   };
   return {at, uNear, part};
 };
-const K = tools(KL.krishna);
+export const K = tools(KL.krishna);
 const inside = (lon: number, lat: number) => {
   let c = false;
   for (const ring of STATES.Telangana) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -53,12 +53,12 @@ const inside = (lon: number, lat: number) => {
   }
   return c;
 };
-const U_IN = K.uNear(KP.entry[0], KP.entry[1]);
-const U_OUT = (() => { let u = U_IN; for (let k = 0; k <= 600; k++) { const v = U_IN + ((1 - U_IN) * k) / 600, [lo, la] = K.at(v); if (inside(lo, la) || (lo < 80.3 && inside(lo, la + 0.04)) || inside(lo + 0.04, la)) u = v; } return u; })();
-const TG_STRETCH = K.part(U_IN, U_OUT);
-const IN_PART = K.part(Math.max(0, U_IN - 0.05), U_IN);
+export const U_IN = K.uNear(KP.entry[0], KP.entry[1]);
+export const U_OUT = (() => { let u = U_IN; for (let k = 0; k <= 600; k++) { const v = U_IN + ((1 - U_IN) * k) / 600, [lo, la] = K.at(v); if (inside(lo, la) || (lo < 80.3 && inside(lo, la + 0.04)) || inside(lo + 0.04, la)) u = v; } return u; })();
+export const TG_STRETCH = K.part(U_IN, U_OUT);
+export const IN_PART = K.part(Math.max(0, U_IN - 0.05), U_IN);
 const tgP = (u: number) => Math.max(0, Math.min(1, (u - U_IN) / (U_OUT - U_IN)));
-const TRIBS: {id: string; te: string; en: string; lab: [number, number]}[] = [
+export const TRIBS: {id: string; te: string; en: string; lab: [number, number]}[] = [
   {id: 'tungabhadra', te: 'తుంగభద్ర', en: 'TUNGABHADRA', lab: [76.6, 15.25]},
   {id: 'bhima', te: 'భీమా', en: 'BHIMA', lab: [75.6, 17.7]},
   {id: 'musi', te: 'మూసీ', en: 'MUSI', lab: [78.2, 17.62]},
@@ -82,9 +82,9 @@ const STYLE: Record<string, {fill: string; fo: number; stroke: string; sw: numbe
   Maharashtra: {fill: '#FFFFFF', fo: 0.05, stroke: 'rgba(255,255,255,.85)', sw: 3, dash: '14 10'},
   Karnataka: {fill: '#FFFFFF', fo: 0.05, stroke: 'rgba(255,255,255,.85)', sw: 3, dash: '14 10'},
 };
-const ringPath = (cam: THREE.PerspectiveCamera, proj: Proj, ring: [number, number][]) =>
+export const ringPath = (cam: THREE.PerspectiveCamera, proj: Proj, ring: [number, number][]) =>
   ring.map(([lo, la], i) => { const q = toScreen(cam, proj.p3(lo, la)); return `${i ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`; }).join(' ') + 'Z';
-const States: React.FC<{cam: THREE.PerspectiveCamera; proj: Proj; o: number; names: string[]; hot?: string}> = ({cam, proj, o, names, hot}) => (
+export const States: React.FC<{cam: THREE.PerspectiveCamera; proj: Proj; o: number; names: string[]; hot?: string}> = ({cam, proj, o, names, hot}) => (
   <svg viewBox="0 0 1080 1920" style={{position: 'absolute', inset: 0, width: '100%', height: '100%', opacity: o}}>
     {names.map((n) => (STATES[n] ?? []).map((ring, k) => {
       const st = n === hot ? {fill: '#FFD23F', fo: 0.28, stroke: '#FFD23F', sw: 6} : STYLE[n], d = ringPath(cam, proj, ring);
@@ -97,13 +97,13 @@ const States: React.FC<{cam: THREE.PerspectiveCamera; proj: Proj; o: number; nam
     }))}
   </svg>
 );
-const Big: React.FC<{te: string; en: string; o: number; y?: number; size?: number}> = ({te, en, o, y = 260, size = 120}) => (
+export const Big: React.FC<{te: string; en: string; o: number; y?: number; size?: number}> = ({te, en, o, y = 260, size = 120}) => (
   <div style={{position: 'absolute', top: y, left: 0, right: 0, textAlign: 'center', opacity: o, transform: `scale(${1.12 - 0.12 * o})`}}>
     <div style={{fontFamily: TE, fontWeight: 900, fontSize: size, color: ACC, lineHeight: 1.25, textShadow: '0 8px 40px rgba(0,0,0,.65)'}}>{te}</div>
     <div style={{fontFamily: brand.font, fontWeight: 900, fontSize: size * 0.42, color: '#fff', letterSpacing: 10, textShadow: '0 6px 30px rgba(0,0,0,.7)'}}>{en}</div>
   </div>
 );
-const Chip: React.FC<{te: string; en: string; o: number; y?: number}> = ({te, en, o, y = 230}) => (
+export const Chip: React.FC<{te: string; en: string; o: number; y?: number}> = ({te, en, o, y = 230}) => (
   <div style={{position: 'absolute', top: y, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: o, transform: `translateY(${(1 - o) * -24}px)`}}>
     <Box style={{textAlign: 'center', borderLeft: `8px solid ${ACC}`, padding: '12px 30px'}}>
       <div style={{fontFamily: TE, fontWeight: 800, fontSize: 46, color: ACC, lineHeight: 1.25}}>{te}</div>
@@ -111,7 +111,7 @@ const Chip: React.FC<{te: string; en: string; o: number; y?: number}> = ({te, en
     </Box>
   </div>
 );
-const RiverLabel: React.FC<{cam: THREE.PerspectiveCamera; proj: Proj; lon: number; lat: number; te: string; en: string; o: number; hot?: boolean}> = ({cam, proj, lon, lat, te, en, o, hot}) => {
+export const RiverLabel: React.FC<{cam: THREE.PerspectiveCamera; proj: Proj; lon: number; lat: number; te: string; en: string; o: number; hot?: boolean}> = ({cam, proj, lon, lat, te, en, o, hot}) => {
   const q = onScreen(cam, proj, lon, lat);
   if (!q.ok || o <= 0) return null;
   return (
@@ -123,7 +123,7 @@ const RiverLabel: React.FC<{cam: THREE.PerspectiveCamera; proj: Proj; lon: numbe
     </div>
   );
 };
-const NameBox: React.FC<{title: string; sub: string; o: number; y?: number}> = ({title, sub, o, y = 250}) => (
+export const NameBox: React.FC<{title: string; sub: string; o: number; y?: number}> = ({title, sub, o, y = 250}) => (
   <div style={{position: 'absolute', top: y, left: 0, right: 0, display: 'flex', justifyContent: 'center', opacity: o}}>
     <Box style={{textAlign: 'center', border: `3px solid ${ACC}`, padding: '12px 26px'}}>
       <div style={{fontFamily: TE, fontWeight: 800, fontSize: 42, color: '#fff', lineHeight: 1.25}}>{title}</div>
@@ -131,8 +131,8 @@ const NameBox: React.FC<{title: string; sub: string; o: number; y?: number}> = (
     </Box>
   </div>
 );
-const kline = (p: number, extra: Partial<LineSpec> = {}): LineSpec => ({name: 'krishna', pts: KL.krishna, p, color: RIVER, r: 3.4, glow: 0.45, ...extra});
-const tribLines = (lt: number, starts: number[], r = 2.4): LineSpec[] => TRIBS.map((tr, i) => ({name: tr.id, pts: KL[tr.id], p: e01((lt - starts[i]) / 1.2), color: TRIB, r, glow: 0.4}));
+export const kline = (p: number, extra: Partial<LineSpec> = {}): LineSpec => ({name: 'krishna', pts: KL.krishna, p, color: RIVER, r: 3.4, glow: 0.45, ...extra});
+export const tribLines = (lt: number, starts: number[], r = 2.4): LineSpec[] => TRIBS.map((tr, i) => ({name: tr.id, pts: KL[tr.id], p: e01((lt - starts[i]) / 1.2), color: TRIB, r, glow: 0.4}));
 
 // ---------- timeline (seconds), one entry per narration line (estimated until the voice arrives) ----------
 const T = {
@@ -143,7 +143,7 @@ const T = {
 };
 type Ctx = {t: number; lt: number};
 type ShotDef = {from: number; to: number; flash?: boolean; render: (c: Ctx) => React.ReactNode};
-const MAHAB: [number, number] = [73.658, 17.924], SRIS: [number, number] = [78.8687, 16.0733], ALAM: [number, number] = [78.1325, 15.8786];
+export const MAHAB: [number, number] = [73.658, 17.924], SRIS: [number, number] = [78.8687, 16.0733], ALAM: [number, number] = [78.1325, 15.8786];
 
 // the riverbank shot used between the maps: Chinnu, Tatayya, the leaf with the glowing drop on it
 const Bank: React.FC<Ctx & {bubble?: string; who?: 'chinnu' | 'tatayya'; at?: number; temples?: number; zoom?: number; elder?: 'tell' | 'shoulder' | 'listen'; dusk?: number; chip?: [string, string]; dropO?: number}> = ({t, lt, bubble, who = 'chinnu', at = 0.3, temples = 0, zoom = 0, elder, dusk = 0, chip, dropO = 1}) => {

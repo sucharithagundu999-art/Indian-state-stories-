@@ -1,5 +1,6 @@
 import React from 'react';
 import {Full, W, H, e01, rnd, ridge, Cloud, Palm, RoundTree, Birds, Mist, Temple} from '../godavari/paint';
+import {Shikhara} from '../krishna/Story';
 
 // Painted scenes for video 10: Sangameswaram, the temple the Krishna hides under the Srisailam reservoir. 1080x1920.
 type SP = {t: number; lt: number};
@@ -238,6 +239,51 @@ export const Dam: React.FC<SP & {fill?: number}> = ({t, lt, fill = 1}) => {
         {Array.from({length: 10}).map((_, i) => <RoundTree key={i} x={i < 5 ? rnd(i, 2) * 180 : 900 + rnd(i, 2) * 200} y={1200 + rnd(i, 5) * 700} s={0.8 + rnd(i, 7) * 0.4} c="#24502A" hl="#356A36" t={t} />)}
       </g>
       <Birds t={t} y={560} n={4} c="#6A3A2A" />
+    </Full>
+  );
+};
+
+// 5. the two banks: near bank (Telangana, Alampur temples) and far bank (Andhra Pradesh, Sangameswaram temple), the river between.
+// focus 0 = camera on the near bank, 1 = camera on the far bank
+const TB_Z = 1.3;
+const tbCy = (focus: number) => lerp(1420, 640, e01(focus));
+export const twoBankPt = (focus: number, x: number, y: number): [number, number] => [540 + (x - 540) * TB_Z, 960 + (y - tbCy(focus)) * TB_Z];
+export const TwoBanks: React.FC<SP & {focus: number}> = ({t, lt, focus}) => {
+  const cy = tbCy(focus);
+  return (
+    <Full>
+      <defs>
+        <linearGradient id="tb-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F29A50" /><stop offset="1" stopColor="#FFE3A8" /></linearGradient>
+        <linearGradient id="tb-w" gradientUnits="userSpaceOnUse" x1="0" y1="820" x2="0" y2="1190"><stop offset="0" stopColor="#5EA89C" /><stop offset="1" stopColor="#2E7A70" /></linearGradient>
+      </defs>
+      <rect width={W} height={H} fill="#C9AE7A" />
+      <g transform={`translate(540 960) scale(${TB_Z}) translate(-540 ${-cy})`}>
+        <rect x={-200} y={-400} width={1480} height={850} fill="url(#tb-sky)" />
+        <circle cx={820} cy={250} r={80} fill="#FFF4D0" />
+        <Cloud x={260} y={200} s={0.55} shade="#F2B07A" />
+        <Birds t={t} y={300} n={4} c="#6A3A2A" />
+        <path d={ridge(420, 70, 4, 8)} fill="#8A9A6A" />
+        {/* far bank: Andhra Pradesh, Sangameswaram temple */}
+        <path d="M-200 450 C200 430 700 460 1280 440 L1280 840 L-200 840 Z" fill="#B89A66" />
+        {Array.from({length: 7}).map((_, i) => <RoundTree key={i} x={i * 170 - 60} y={520} s={0.6} c="#4E7A36" hl="#6E9A46" t={t} />)}
+        <rect x={340} y={760} width={480} height={30} fill="#A89068" />
+        {Array.from({length: 3}).map((_, i) => <rect key={i} x={300 - i * 20} y={790 + i * 16} width={560 + i * 40} height={16} fill={i % 2 ? '#C9A97A' : '#D8BC8E'} />)}
+        <Temple x={580} y={760} s={0.72} c="#E8DCC0" trim="#B07A3E" lights={0.4} t={t} />
+        <path d={`M538 520 l0 -70 l${40 + 6 * Math.sin(t * 6)} 12 l${-40 - 6 * Math.sin(t * 6)} 12`} stroke="#5A3A1A" strokeWidth={4} fill="#E8892E" />
+        {[200, 980].map((px) => <Palm key={px} x={px} y={780} s={0.6} c="#3F5A2E" t={t} />)}
+        {/* the river between the banks */}
+        <rect x={-200} y={836} width={1480} height={360} fill="url(#tb-w)" />
+        {Array.from({length: 14}).map((_, i) => <path key={i} d={`M${1280 - ((t * 70 + i * 160) % 1500)} ${860 + (i % 6) * 54} l-90 0`} stroke="#FFFFFF" strokeWidth={4} opacity={0.35} />)}
+        <path d="M-200 840 Q540 826 1280 840" stroke="#E8FBFF" strokeWidth={4} fill="none" opacity={0.6} />
+        {/* near bank: Telangana, Alampur */}
+        <path d="M-200 1190 C200 1180 700 1200 1280 1186 L1280 2100 L-200 2100 Z" fill="#C9AE7A" />
+        {Array.from({length: 3}).map((_, i) => <rect key={i} x={-200} y={1190 + i * 26} width={1480} height={26} fill={i % 2 ? '#C9A97A' : '#D8BC8E'} />)}
+        {Array.from({length: 7}).map((_, i) => <RoundTree key={i} x={i * 180 - 40} y={1330} s={0.7} c="#4E7A36" hl="#6E9A46" t={t} />)}
+        {Array.from({length: 5}).map((_, i) => <Shikhara key={i} x={70 + i * 235} y={1560 + (i % 2) * 30} s={1.0 + (i % 2) * 0.08} c={i % 2 ? '#E2C694' : '#D8B884'} />)}
+        <Temple x={540} y={1840} s={0.95} c="#F4E6C8" trim="#C7853E" lights={0.5} t={t} />
+        {[30, 1050].map((px) => <Palm key={px} x={px} y={1800} s={0.9} c="#3F6A2E" t={t} />)}
+        {Array.from({length: 6}).map((_, i) => <Walker key={i} x={160 + i * 150 + 20 * Math.sin(lt * 0.4 + i)} y={1300 + (i % 2) * 14} s={0.6} c={['#E84A5F', '#F2C14E', '#2E9B6A', '#E8892E', '#C94A8A', '#FFFFFF'][i]} t={t} seed={i} />)}
+      </g>
     </Full>
   );
 };

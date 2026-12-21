@@ -222,7 +222,7 @@ export const gorgePoint = (lt: number, u: number): [number, number] => {
 };
 
 // ---------- 5. Alampur: Jogulamba temple and the Navabrahma temples near the Krishna–Tungabhadra meeting ----------
-const Shikhara: React.FC<{x: number; y: number; s?: number; c?: string}> = ({x, y, s = 1, c = '#E2C694'}) => (
+export const Shikhara: React.FC<{x: number; y: number; s?: number; c?: string}> = ({x, y, s = 1, c = '#E2C694'}) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
     <rect x={-70} y={-60} width={140} height={60} fill={c} />
     <rect x={-80} y={-70} width={160} height={14} fill="#B89660" />

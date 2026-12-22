@@ -49,10 +49,10 @@ Look: flat "water metro map" (no satellite), a water-drop guide "Chukka", kineti
   - Deccan Chronicle (per-source MGD)
   - Wikipedia: Sujala Sravanthi (186 km), Osman Sagar, Himayat Sagar, Sripada Yellampalli
 
-## Narration to record (v4, 22 Dec 2026: with dates)
+## Narration to record (v5, 22 Dec 2026: new hook, with dates)
 
-1. మీ ఇంట్లో నల్లా నీళ్లు… 186 కిలోమీటర్లు ప్రయాణం చేసి వచ్చాయా?
-2. హైదరాబాద్ కు నీళ్లు ఎక్కడ నుండి వస్తాయి?
+1. హైదరాబాద్ కి నీళ్లు ఒక్క చోటు నుంచి రావు… సిటీ చుట్టూ నాలుగు వైపుల నుంచి వస్తాయి!
+2. అసలు ఎక్కడెక్కడి నుంచి వస్తాయో తెలుసా?
 3. వంద ఏళ్ల క్రితం, హైదరాబాద్ కి నీళ్లు అంటే రెండు చెరువులు. ఉస్మాన్ సాగర్, 1920 లో… హిమాయత్ సాగర్, 1927 లో.
 4. 1908 మూసీ వరద తర్వాత కట్టిన ఈ జంట జలాశయాలు, అప్పట్లో సిటీకి lifeline.
 5. కానీ ఇప్పుడు సిటీ పెరిగింది.

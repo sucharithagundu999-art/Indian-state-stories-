@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
 import {brand} from '../brand';
 import {Handle} from '../Handle';
-import {TE, W, H, e01, rnd, useTeluguFont} from '../godavari/paint';
+import {TE, W, H, e01, rnd, ridge, useTeluguFont} from '../godavari/paint';
 import {STATES, LINES} from '../godavari3d/data';
 import {KL} from '../krishna/data';
 import {HP, PIPES} from './data';
@@ -143,7 +143,7 @@ const FlatMap: React.FC<{t: number; cam: {cx: number; cy: number; z: number}; ri
 };
 
 const T = {
-  hook: 0, title: 8.4, lakes: 11.6, century: 19.1, postcard: 35.0, city: 39.5, rivers: 45.3, krishna: 48.9, lift: 55.5, godavari: 62.7, quarter: 77.0,
+  hook: 0, title: 8.4, lakes: 11.6, century: 19.1, postcard: 35.0, city: 39.5, rivers: 45.3, krishna: 48.9, kpipe: 53.2, lift: 55.5, godavari: 62.7, gpipe: 68.2, gmap2: 72.6, quarter: 77.0,
   others: 82.1, share: 98.9, problem: 106.0, dry: 109.8, gauge: 116.0, manjeera: 127.6, cal: 133.2, extra: 140.4, days: 147.0, close: 151.6, prompt: 161.2, out: 172.2,
 };
 type Ctx = {t: number; lt: number};
@@ -243,30 +243,80 @@ const VSEGS: VSeg[] = [
   {at: 11.15, yr: '1920', words: [{w: 'ఉస్మాన్ సాగర్', hi: true}, {w: '(గండిపేట)'}], en: 'OSMAN SAGAR · 1920'},
   {at: 13.65, yr: '1927', words: [{w: 'హిమాయత్ సాగర్', hi: true}], en: 'HIMAYAT SAGAR · 1927'},
 ];
+// city on both banks: houses and trees that the 1908 flood sweeps away
+const FLOOD_OBJ: {x: number; kind: 'house' | 'tree'; s: number}[] = [
+  {x: 40, kind: 'tree', s: 1}, {x: 120, kind: 'house', s: 1}, {x: 230, kind: 'tree', s: 0.9}, {x: 290, kind: 'house', s: 0.85},
+  {x: 800, kind: 'house', s: 0.9}, {x: 880, kind: 'tree', s: 1.1}, {x: 960, kind: 'house', s: 1}, {x: 1050, kind: 'tree', s: 0.9},
+];
+const House: React.FC<{s: number}> = ({s}) => (
+  <g transform={`scale(${s})`}><rect x={-45} y={-80} width={90} height={80} fill="#D8C4A0" stroke={PAL.ink} strokeWidth={4} /><path d="M-56 -80 L0 -124 L56 -80Z" fill="#9A5A3A" stroke={PAL.ink} strokeWidth={4} /><rect x={-14} y={-44} width={28} height={44} fill="#6A4A2A" /><rect x={-36} y={-66} width={18} height={16} fill="#5A6A7A" /></g>
+);
+const Tree: React.FC<{s: number}> = ({s}) => (
+  <g transform={`scale(${s})`}><rect x={-8} y={-90} width={16} height={90} fill="#6A4A2A" /><circle cx={0} cy={-110} r={46} fill="#5E7A3A" stroke={PAL.ink} strokeWidth={3} /><circle cx={-28} cy={-92} r={28} fill="#6E8A44" /><circle cx={26} cy={-96} r={30} fill="#6E8A44" /></g>
+);
 const VintageFlood: React.FC<Ctx> = ({t, lt}) => {
-  // cross-section: the 1908 Musi flood, then a stone dam rises; the year flips 1908 → 1920 → 1927
-  const flood = e01(lt / 2.5) * (1 - e01((lt - 6) / 2)), bund = e01((lt - 8.2) / 2.3);
+  // 1908: the Musi overflows, a wave surges through the city and sweeps away houses and trees; then it recedes and a stone dam rises
+  const recede = e01((lt - 6) / 2);
+  const chan = lerp(1330, 1090, e01(lt / 0.8)), over = lerp(1060, 930, e01((lt - 0.6) / 1.4)) ;
+  const wf = -200 + 700 * (lt - 0.6); // the surge front moving across the city
+  const lvlCity = lerp(over, 1100, recede), lvlChan = lerp(chan, 1300, recede);
+  const bund = e01((lt - 8.2) / 2.3), rebuild = e01((lt - 10.4) / 1);
   const si = VSEGS.reduce((a, g, i) => (lt >= g.at ? i : a), 0), seg = VSEGS[si], segT = lt - seg.at;
   const yrAt = VSEGS.slice(0, si + 1).reduce((a, g, i) => (i === 0 || g.yr !== VSEGS[i - 1].yr ? g.at : a), 0);
-  const lvl = lerp(1330, 1000, flood);
+  const storm = 1 - recede, flash = lt > 0.25 && lt < 0.4 ? 1 : lt > 1.9 && lt < 2.0 ? 0.7 : 0;
+  const front = Math.min(1180, Math.max(-20, wf));
   return (
-    <AbsoluteFill style={{filter: 'sepia(0.55) contrast(1.05)'}}>
+    <AbsoluteFill style={{filter: 'sepia(0.5) contrast(1.06)'}}>
       <Paper c="#EBD9B4" c2="#C9A878" />
+      <AbsoluteFill style={{background: `rgba(40,50,60,${0.35 * storm})`}} />
       <svg width={W} height={H} style={{position: 'absolute'}}>
-        {flood > 0.05 && Array.from({length: 60}).map((_, i) => { const yy = ((t * 900 + rnd(i, 3) * 1600) % 1300) + 200; return <path key={i} d={`M${rnd(i, 5) * 1080} ${yy} l-12 40`} stroke="#5A6A7A" strokeWidth={3} opacity={0.5 * flood} />; })}
+        <g transform={`translate(540 1060) scale(${lerp(1.7, 1, e01((lt - 7) / 1.6))}) translate(-540 ${-1060 + lerp(-60, 0, e01((lt - 7) / 1.6))})`}>
+        {/* far skyline of the old city */}
+        {Array.from({length: 12}).map((_, i) => <rect key={i} x={i * 95 - 20} y={1000 - 40 - rnd(i, 4) * 60} width={80} height={100 + rnd(i, 4) * 60} fill="#B49A74" opacity={0.6} />)}
+        {/* rain */}
+        {storm > 0.05 && Array.from({length: 90}).map((_, i) => { const yy = ((t * 1100 + rnd(i, 3) * 1600) % 1400) + 150; return <path key={i} d={`M${rnd(i, 5) * 1100} ${yy} l-16 50`} stroke="#4A5A6A" strokeWidth={3} opacity={0.55 * storm} />; })}
+        {/* banks and channel */}
         <path d="M-20 1060 L300 1060 L400 1360 L680 1360 L780 1060 L1100 1060 L1100 1920 L-20 1920Z" fill="#8A6A44" />
-        {[60, 170, 900, 1010].map((hx, i) => <g key={i} transform={`translate(${hx} ${1060 + (lvl < 1060 ? Math.sin(t * 2 + i) * 6 * flood : 0)}) rotate(${lvl < 1060 ? Math.sin(t + i) * 6 * flood : 0})`}><rect x={-40} y={-70} width={80} height={70} fill="#D8C4A0" stroke={PAL.ink} strokeWidth={4} /><path d="M-50 -70 L0 -110 L50 -70Z" fill="#9A5A3A" stroke={PAL.ink} strokeWidth={4} /></g>)}
-        <path d={`M${400 - 420 * e01((1330 - lvl) / 270)} ${lvl} L${680 + 420 * e01((1330 - lvl) / 270)} ${lvl} L680 1360 L400 1360Z`} fill="#5E8EA8" opacity={0.9} />
-        {lvl < 1060 && <rect x={-20} y={lvl} width={1120} height={1062 - lvl} fill="#5E8EA8" opacity={0.85} />}
-        {flood > 0.1 && Array.from({length: 8}).map((_, i) => <path key={i} d={`M${((t * 120 + i * 160) % 1300) - 100} ${lvl + 20 + (i % 3) * 30} l70 0`} stroke="#fff" strokeWidth={4} opacity={0.5 * flood} />)}
+        {/* houses and trees: standing, then lifted and carried by the current once the surge reaches them */}
+        {FLOOD_OBJ.map((o, i) => {
+          const hit = 0.6 + (o.x + 200) / 700, dt = lt - hit, sp = 170 + rnd(i, 3) * 90, dir = 1;
+          if (dt <= 0 || recede > 0.99) {
+            const show = dt <= 0 ? 1 : 0;
+            return <g key={i} transform={`translate(${o.x} 1060)`} opacity={show || rebuild}>{o.kind === 'house' ? <House s={o.s * 1.1} /> : <Tree s={o.s * 1.1} />}</g>;
+          }
+          const lift = e01(dt / 0.5), x = o.x + sp * dt * dir + 40 * Math.sin(dt * 2 + i), y = lerp(1060, lvlCity + 30, lift) + Math.sin(t * 3 + i) * 10;
+          const rot = Math.max(-80, Math.min(80, (i % 2 ? 1 : -1) * 35 * dt));
+          if (x > 1300) return null;
+          return <g key={i} transform={`translate(${x} ${y}) rotate(${rot})`} opacity={1 - recede}>{o.kind === 'house' ? <House s={o.s * 1.1} /> : <Tree s={o.s * 1.1} />}</g>;
+        })}
+        {/* the river channel filling up */}
+        <path d={`M${400 - 100 * e01((1330 - lvlChan) / 270)} ${lvlChan} L${680 + 100 * e01((1330 - lvlChan) / 270)} ${lvlChan} L680 1360 L400 1360Z`} fill="#4E7E98" opacity={0.95} />
+        {/* the flood over the city, up to the surge front */}
+        {lt > 0.6 && storm > 0.01 && (
+          <g opacity={recede > 0 ? 1 - recede * 0.6 : 1}>
+            <path d={`M-20 ${lvlCity} ${Array.from({length: 14}).map((_, j) => { const x = -20 + (front + 20) * (j + 1) / 14; return `L${x} ${lvlCity + Math.sin(t * 4 + j) * 10}`; }).join(' ')} L${front} ${lvlCity} Q${front + 60} ${lvlCity - 40} ${front + 30} ${lvlCity + 60} L${front + 10} 1062 L-20 1062Z`} fill="#4E7E98" opacity={0.92} />
+            {/* the curling surge front with foam */}
+            {wf > -20 && wf < 1200 && <g transform={`translate(${front} ${lvlCity})`}>
+              <path d="M-40 -10 Q30 -90 70 -20 Q40 -40 20 0 Z" fill="#E8F4F8" opacity={0.9} />
+              {Array.from({length: 7}).map((_, j) => <circle key={j} cx={20 + rnd(j, 3) * 60} cy={-30 + rnd(j, 5) * 90 + Math.sin(t * 9 + j) * 6} r={8 + rnd(j, 7) * 10} fill="#fff" opacity={0.8} />)}
+            </g>}
+            {/* current streaks and floating planks */}
+            {Array.from({length: 12}).map((_, j) => { const x = ((t * 260 + j * 120) % 1400) - 150; return x < front ? <path key={j} d={`M${x} ${lvlCity + 30 + (j % 4) * 26} l90 0`} stroke="#fff" strokeWidth={4} opacity={0.55} strokeLinecap="round" /> : null; })}
+            {Array.from({length: 6}).map((_, j) => { const x = ((t * 210 + j * 230) % 1400) - 150; return x < front ? <rect key={`p${j}`} x={x} y={lvlCity + 6 + (j % 3) * 18 + Math.sin(t * 3 + j) * 6} width={70} height={12} rx={4} fill="#7A5A3A" transform={`rotate(${(j % 2 ? 10 : -14) + Math.sin(t * 2 + j) * 8} ${x + 35} ${lvlCity + 12})`} /> : null; })}
+          </g>
+        )}
+        {/* lightning */}
+        {flash > 0 && <rect width={W} height={H} fill="#fff" opacity={0.35 * flash} />}
+        {flash > 0 && <path d="M760 160 L700 380 L760 380 L690 620" stroke="#fff" strokeWidth={10} fill="none" strokeLinejoin="round" />}
         <g transform={`translate(540 1360) scale(1 ${bund})`}>
           <path d="M-330 0 L-290 -330 L290 -330 L330 0Z" fill="#B8A27A" stroke={PAL.ink} strokeWidth={6} />
           {Array.from({length: 6}).map((_, r) => Array.from({length: 8}).map((_, c) => <rect key={`${r}-${c}`} x={-280 + c * 70 + (r % 2) * 35 - 35} y={-320 + r * 54} width={66} height={50} fill="none" stroke="#8A7650" strokeWidth={3} />))}
         </g>
         {bund > 0.9 && <path d="M220 1030 L860 1030 L840 1060 L240 1060Z" fill="#5E8EA8" opacity={e01((lt - 10.5) / 1)} />}
+        </g>
       </svg>
       <div style={{position: 'absolute', top: 250, left: 0, right: 0, textAlign: 'center', perspective: 800}}>
-        <div style={{display: 'inline-block', fontFamily: brand.font, fontWeight: 900, fontSize: 190, color: PAL.ink, transform: `rotateX(${(1 - e01((lt - yrAt) / 0.3)) * 90}deg)`}}>{seg.yr}</div>
+        <div style={{display: 'inline-block', fontFamily: brand.font, fontWeight: 900, fontSize: 190, color: PAL.ink, transform: `rotateX(${(1 - e01((lt - yrAt) / 0.3)) * 90}deg)`, textShadow: '0 0 12px rgba(235,217,180,.9)'}}>{seg.yr}</div>
       </div>
       <Kinetic lt={segT} at={0.05} y={500} size={60} words={seg.words} />
       <Sub en={seg.en} lt={segT} at={0.2} y={610} />
@@ -424,6 +474,62 @@ const LiftSection: React.FC<Ctx> = ({t, lt}) => {
   );
 };
 
+// a giant pipeline in perspective, with a see-through section showing the water rushing inside
+const PP0: [number, number] = [170, 700], PP1: [number, number] = [1260, 1560], PR0 = 16, PR1 = 330;
+const pAx = (u: number): [number, number, number] => [lerp(PP0[0], PP1[0], u), lerp(PP0[1], PP1[1], u), lerp(PR0, PR1, u)];
+const PANG = Math.atan2(PP1[1] - PP0[1], PP1[0] - PP0[0]), PN: [number, number] = [-Math.sin(PANG), Math.cos(PANG)];
+const pAt = (u: number, w: number): [number, number] => { const [x, y, r] = pAx(u); return [x + PN[0] * r * w, y + PN[1] * r * w]; };
+const band = (u0: number, u1: number, w0: number, w1: number) => { const n = 16, a: string[] = [], b: string[] = []; for (let i = 0; i <= n; i++) { const u = lerp(u0, u1, i / n); a.push(pAt(u, w0).map((v) => v.toFixed(1)).join(',')); b.unshift(pAt(u, w1).map((v) => v.toFixed(1)).join(',')); } return 'M' + a.join(' L') + ' L' + b.join(' L') + 'Z'; };
+const BigPipe: React.FC<Ctx & {from: [string, string]; to: [string, string]; color: string; km?: number; words: Wd[]; sub: string}> = ({t, lt, from, to, color, km, words, sub}) => {
+  const UA = 0.38, UB = 0.86, deg = (PANG * 180) / Math.PI, fillP = e01((lt - 0.2) / 1.0);
+  const rings = Array.from({length: 11}, (_, k) => (Math.pow(1.32, k) - 1) / (Math.pow(1.32, 10) - 1));
+  return (
+    <AbsoluteFill>
+      <svg width={W} height={H} style={{position: 'absolute'}}>
+        <defs>
+          <linearGradient id="bp-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F2A65A" /><stop offset="0.45" stopColor="#FFD58A" /><stop offset="1" stopColor="#FFEFC6" /></linearGradient>
+          <linearGradient id="bp-w" gradientUnits="userSpaceOnUse" x1={pAt(0.6, -1)[0]} y1={pAt(0.6, -1)[1]} x2={pAt(0.6, 1)[0]} y2={pAt(0.6, 1)[1]}><stop offset="0" stopColor="#BFEFFF" /><stop offset="0.35" stopColor={PAL.waterL} /><stop offset="1" stopColor="#1559A8" /></linearGradient>
+        </defs>
+        <rect width={W} height={H} fill="url(#bp-sky)" />
+        <circle cx={860} cy={420} r={90} fill="#FFF6D8" />
+        <path d={ridge(760, 60, 7, 9)} fill="#A8B070" />
+        <rect x={-20} y={760} width={1120} height={1200} fill="#9DB86A" />
+        {Array.from({length: 9}).map((_, r) => <path key={r} d={`M-20 ${800 + r * r * 16} L1100 ${790 + r * r * 17}`} stroke="#B4C870" strokeWidth={4 + r} />)}
+        {/* the source at the far end */}
+        <ellipse cx={120} cy={712} rx={150} ry={26} fill={PAL.water} />
+        <rect x={150} y={668} width={60} height={44} fill="#C9B48A" stroke={PAL.ink} strokeWidth={3} />
+        {/* supports */}
+        {rings.slice(1, 10).map((u, i) => { const [x, y, r] = pAx(u); return <path key={i} d={`M${x - r * 0.25} ${y + r * 0.9} L${x - r * 0.35} ${y + r * 0.9 + r * 1.3} L${x + r * 0.35} ${y + r * 0.9 + r * 1.3} L${x + r * 0.25} ${y + r * 0.9}Z`} fill="#B8A88A" stroke={PAL.ink} strokeWidth={Math.max(1, r / 40)} />; })}
+        {/* steel body */}
+        <path d={band(0, 1, -1, 1)} fill="#7E94A6" stroke={PAL.ink} strokeWidth={4} />
+        <path d={band(0, 1, -0.75, -0.35)} fill="#C6D6E2" opacity={0.8} />
+        <path d={band(0, 1, 0.45, 1)} fill="#4E6476" opacity={0.6} />
+        {/* the see-through section: water rushing inside */}
+        <path d={band(UA, UB, -0.86, 0.86)} fill="#123A5E" />
+        <path d={band(UA, lerp(UA, UB, fillP), -0.86, 0.86)} fill="url(#bp-w)" />
+        {Array.from({length: 26}).map((_, k) => { const v = (t * 0.55 + k / 26) % 1, u = lerp(UA, UB, v), w = -0.7 + 1.4 * rnd(k, 3); if (u > lerp(UA, UB, fillP)) return null; const [x, y] = pAt(u, w), r = pAx(u)[2]; const L = r * 0.5; return <path key={k} d={`M${x} ${y} l${Math.cos(PANG) * L} ${Math.sin(PANG) * L}`} stroke="#fff" strokeWidth={Math.max(2, r / 26)} strokeLinecap="round" opacity={0.75} />; })}
+        {Array.from({length: 14}).map((_, k) => { const v = (t * 0.4 + rnd(k, 5)) % 1, u = lerp(UA, UB, v), w = -0.6 + 1.2 * rnd(k, 9) + Math.sin(t * 5 + k) * 0.05; if (u > lerp(UA, UB, fillP)) return null; const [x, y] = pAt(u, w), r = pAx(u)[2]; return <circle key={k} cx={x} cy={y} r={r * (0.04 + 0.04 * rnd(k, 2))} fill="none" stroke="#fff" strokeWidth={Math.max(1.5, r / 60)} opacity={0.8} />; })}
+        {/* the glass and reflections */}
+        <path d={band(UA, UB, -0.86, -0.55)} fill="#fff" opacity={0.18} />
+        <path d={band(UA + 0.04, UB - 0.02, -0.62, -0.56)} fill="#fff" opacity={0.5} />
+        {/* rings and flanges */}
+        {rings.map((u, i) => { const [x, y, r] = pAx(u); const rim = Math.abs(u - UA) < 0.03 || Math.abs(u - UB) < 0.03; return <ellipse key={i} cx={x} cy={y} rx={r * 0.26} ry={r * (rim ? 1.04 : 1.01)} transform={`rotate(${deg} ${x} ${y})`} fill="none" stroke={rim ? '#3E5466' : '#5E7486'} strokeWidth={Math.max(2, r / (rim ? 9 : 18))} />; })}
+        {[UA, UB].map((u, i) => { const [x, y, r] = pAx(u); return <ellipse key={`f${i}`} cx={x} cy={y} rx={r * 0.3} ry={r * 1.08} transform={`rotate(${deg} ${x} ${y})`} fill="none" stroke="#2E4050" strokeWidth={r / 7} />; })}
+        {/* Chukka rides along inside */}
+        {(() => { const v = e01((lt - 0.6) / 3.2), u = lerp(UA + 0.03, UB - 0.05, v), [x, y] = pAt(u, 0.05), r = pAx(u)[2]; return v > 0 && v < 1 ? <Chukka x={x} y={y} s={r / 150} t={t} mood="wow" rot={deg - 30} /> : null; })()}
+        {/* flow arrows on the steel */}
+        {[0.16, 0.25].map((u, i) => { const [x, y, r] = pAx(u); const ph = (t * 1.5 + i * 0.5) % 1; return <path key={i} d={`M${x - r * 0.4} ${y - r * 0.4} l${r * 0.4} ${r * 0.25} l${-r * 0.05} ${r * 0.45}`} stroke={color} strokeWidth={r / 6} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={0.5 + 0.5 * ph} />; })}
+      </svg>
+      <Sticker x={250} y={600} te={from[0]} en={from[1]} bg={color} rot={-4} o={(lt - 0.1) / 0.4} size={40} />
+      <Sticker x={820} y={1800} te={`→ ${to[0]}`} en={to[1]} bg={PAL.ink} fg={PAL.hi} rot={-3} o={(lt - 1.2) / 0.4} size={46} />
+      {km !== undefined && <div style={{position: 'absolute', left: 60, top: 1500, transform: `scale(${backOut((lt - 0.5) / 0.4)})`, transformOrigin: 'left top'}}><Odometer v={km} color={PAL.hi} /><span style={{fontFamily: brand.font, fontWeight: 900, fontSize: 56, color: PAL.ink, marginLeft: 12, verticalAlign: 'middle'}}>km</span></div>}
+      <div style={{position: 'absolute', left: 0, right: 0, top: 130, height: 330, background: 'linear-gradient(rgba(242,166,90,.0), rgba(255,240,210,.0))'}} />
+      <Kinetic lt={lt} at={0.2} y={170} size={60} words={words} step={0.3} />
+      <Sub en={sub} lt={lt} at={0.6} y={380} />
+    </AbsoluteFill>
+  );
+};
+
 const Odometer: React.FC<{v: number; color: string}> = ({v, color}) => {
   const s = Math.floor(v).toString().padStart(3, '0'), frac = v - Math.floor(v);
   return (
@@ -483,6 +589,26 @@ const ALL_PIPES = ['krishna', 'godavari', 'manjeera', 'osman', 'himayat'];
 const HYD = xy('hyd');
 const Ov: React.FC<{children: React.ReactNode}> = ({children}) => <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0}}>{children}</svg>;
 
+const GodavariMap: React.FC<Ctx> = ({t, lt}) => {
+    const p = e01((lt - 2.2) / 5.8), [cx, cy] = polyAt(PIPE_XY.godavari, p), sw = 11.7;
+    return (
+      <AbsoluteFill>
+        <Paper />
+        <FlatMap t={t} cam={{cx: lerp(560, 470, e01(lt / 4)), cy: lerp(820, 900, e01(lt / 4)), z: 1.25}} rivers={[{id: 'godavari', p: 1}]} pipes={[{id: 'godavari', p}]} drops={lt > 8 ? [{id: 'godavari', n: 5}] : []}
+          stations={[{at: xy('yellampally'), te: 'ఎల్లంపల్లి', en: 'YELLAMPALLY', o: (lt - 1.9) / 0.3, c: C.godavari}, {at: HYD, te: 'హైదరాబాద్', en: 'HYDERABAD', o: 1, big: true, side: -1}]}>
+          {(map) => { const [x, y] = map(cx, cy); return p > 0 && p < 1 ? <Ov><Chukka x={x + 50} y={y - 50} s={0.6} t={t} mood="wow" rot={-20} /></Ov> : null; }}
+        </FlatMap>
+        <div style={{position: 'absolute', top: 1360, left: 0, right: 0, textAlign: 'center'}}>
+          <Odometer v={lt > 8 ? 186 : 186 * p} color={PAL.hi} />
+          <span style={{fontFamily: brand.font, fontWeight: 900, fontSize: 60, color: PAL.ink, marginLeft: 16, verticalAlign: 'middle'}}>km</span>
+          <div><div style={{fontFamily: TE, fontWeight: 900, fontSize: 40, color: PAL.ink, marginTop: 12, background: lt > sw ? PAL.hi : 'transparent', display: 'inline-block', padding: '0 14px'}}>{lt < sw ? 'దాదాపు 186 కి.మీ. ప్రయాణం' : 'రోజుకు దాదాపు 160 MGD'}</div></div>
+          <div style={{fontFamily: brand.font, fontWeight: 800, fontSize: 24, color: PAL.ink, letterSpacing: 2, marginTop: 4}}>{lt < sw ? 'ABOUT 186 KM JOURNEY' : 'ABOUT 160 MGD A DAY'}</div>
+        </div>
+        <Sticker x={540} y={300} te="రెండోది: గోదావరి నది" en="SECOND: THE GODAVARI · FROM THE NORTH" bg={C.godavari} o={(lt - 0.8) / 0.4} rot={3} />
+      </AbsoluteFill>
+    );
+};
+
 const SHOTS: ShotDef[] = [
   {from: T.hook, render: (c) => <RiverTap {...c} dur={T.title - T.hook} words={[{w: 'నల్లా నీళ్లు'}, {w: 'దాదాపు'}, {w: '186 కి.మీ.', hi: true}, {w: 'దూరం నుంచి'}, {w: 'వస్తున్నాయని'}, {w: 'మీకు తెలుసా?'}]} sub="DID YOU KNOW YOUR TAP WATER TRAVELS ~186 KM?" />},
   // title: Chukka lands on the flat map at Hyderabad
@@ -540,27 +666,12 @@ const SHOTS: ShotDef[] = [
       </AbsoluteFill>
     );
   }},
+  {from: T.kpipe, tr: 'iris', at: [600, 1100], render: (c) => <BigPipe {...c} from={['అక్కంపల్లి', 'AKKAMPALLY']} to={['హైదరాబాద్', 'HYDERABAD']} color={C.krishna} words={[{w: 'పైప్‌లైన్', hi: true}, {w: 'ద్వారా'}, {w: 'హైదరాబాద్ కు'}]} sub="KRISHNA WATER THROUGH THE PIPELINE" />},
   {from: T.lift, tr: 'slide', render: (c) => <LiftSection {...c} />},
   // Godavari from the north: the line grows while the odometer rolls to 186
-  {from: T.godavari, tr: 'wave', render: ({t, lt}) => {
-    const p = e01((lt - 2.2) / 5.8), [cx, cy] = polyAt(PIPE_XY.godavari, p), sw = 11.7;
-    return (
-      <AbsoluteFill>
-        <Paper />
-        <FlatMap t={t} cam={{cx: lerp(560, 470, e01(lt / 4)), cy: lerp(820, 900, e01(lt / 4)), z: 1.25}} rivers={[{id: 'godavari', p: 1}]} pipes={[{id: 'godavari', p}]} drops={lt > 8 ? [{id: 'godavari', n: 5}] : []}
-          stations={[{at: xy('yellampally'), te: 'ఎల్లంపల్లి', en: 'YELLAMPALLY', o: (lt - 1.9) / 0.3, c: C.godavari}, {at: HYD, te: 'హైదరాబాద్', en: 'HYDERABAD', o: 1, big: true, side: -1}]}>
-          {(map) => { const [x, y] = map(cx, cy); return p > 0 && p < 1 ? <Ov><Chukka x={x + 50} y={y - 50} s={0.6} t={t} mood="wow" rot={-20} /></Ov> : null; }}
-        </FlatMap>
-        <div style={{position: 'absolute', top: 1360, left: 0, right: 0, textAlign: 'center'}}>
-          <Odometer v={lt > 8 ? 186 : 186 * p} color={PAL.hi} />
-          <span style={{fontFamily: brand.font, fontWeight: 900, fontSize: 60, color: PAL.ink, marginLeft: 16, verticalAlign: 'middle'}}>km</span>
-          <div><div style={{fontFamily: TE, fontWeight: 900, fontSize: 40, color: PAL.ink, marginTop: 12, background: lt > sw ? PAL.hi : 'transparent', display: 'inline-block', padding: '0 14px'}}>{lt < sw ? 'దాదాపు 186 కి.మీ. ప్రయాణం' : 'రోజుకు దాదాపు 160 MGD'}</div></div>
-          <div style={{fontFamily: brand.font, fontWeight: 800, fontSize: 24, color: PAL.ink, letterSpacing: 2, marginTop: 4}}>{lt < sw ? 'ABOUT 186 KM JOURNEY' : 'ABOUT 160 MGD A DAY'}</div>
-        </div>
-        <Sticker x={540} y={300} te="రెండోది: గోదావరి నది" en="SECOND: THE GODAVARI · FROM THE NORTH" bg={C.godavari} o={(lt - 0.8) / 0.4} rot={3} />
-      </AbsoluteFill>
-    );
-  }},
+  {from: T.godavari, tr: 'wave', render: (c) => <GodavariMap {...c} />},
+  {from: T.gpipe, tr: 'iris', at: [600, 1100], render: (c) => <BigPipe {...c} from={['ఎల్లంపల్లి', 'YELLAMPALLY']} to={['హైదరాబాద్', 'HYDERABAD']} color={C.godavari} km={186 * e01((c.lt - 0.4) / 3.4)} words={[{w: '186 కి.మీ.', hi: true}, {w: 'ప్రయాణం'}]} sub="GODAVARI WATER: A ~186 KM PIPELINE JOURNEY" />},
+  {from: T.gmap2, tr: 'slide', render: (c) => <GodavariMap t={c.t} lt={c.lt + (T.gmap2 - T.godavari)} />},
   // three-quarters: a big glass fills in four parts
   {from: T.quarter, tr: 'iris', at: [540, 1000], render: ({t, lt}) => {
     const f = e01((lt - 0.4) / 2.6), wl = (y: number) => 340 - ((1500 - y) * 50) / 900;

@@ -6,13 +6,14 @@ import {TE, W, H, e01, rnd, useTeluguFont} from '../godavari/paint';
 import {STATES, LINES} from '../godavari3d/data';
 import {KL} from '../krishna/data';
 import {HP, PIPES} from './data';
-import {Gandipet} from './Scenes';
+import {Gandipet, DryReservoir} from './Scenes';
+import {Audio, staticFile} from 'remotion';
 
 // Video 11, v2: flat "water metro map" look with a water-drop guide (Chukka), kinetic type and gauges.
-// SILENT DRAFT: timings estimated from the outline (videos/11-hyderabad-water/script.md).
+// Synced to the narration (public/hydwater/narration.m4a, 171.3 s).
 // Figures approximate (HMWSSB as reported, Dec 2026). Pipeline routes and the pump section are schematic.
 export const HW_FPS = 30;
-export const HW_FRAMES = 86 * HW_FPS;
+export const HW_FRAMES = Math.round(172.2 * HW_FPS);
 
 const PAL = {paper: '#F3E6CF', paper2: '#EAD5B0', terra: '#C4562E', terraD: '#8E3A1C', mustard: '#E8A93A', ink: '#2B1D14', hi: '#FFD23F', water: '#2E8BE6', waterL: '#8FD3FF'};
 const C = {krishna: '#1E7BE0', godavari: '#13A87A', manjeera: '#E8892A', lakes: '#D9487A'};
@@ -142,14 +143,73 @@ const FlatMap: React.FC<{t: number; cam: {cx: number; cy: number; z: number}; ri
 };
 
 const T = {
-  hook: 0, title: 2.6, century: 4.2, postcard: 9.0, city: 15.0, rivers: 18.5, krishna: 21.0, godavari: 27.5, quarter: 34.5,
-  others: 37.5, share: 44.0, twist: 50.0, stop: 60.0, close: 68.0, prompt: 76.0, out: 86,
+  hook: 0, title: 8.4, lakes: 11.6, century: 19.1, postcard: 35.0, city: 39.5, rivers: 45.3, krishna: 48.9, lift: 55.5, godavari: 62.7, quarter: 77.0,
+  others: 82.1, share: 98.9, problem: 106.0, dry: 109.8, gauge: 116.0, manjeera: 127.6, cal: 133.2, extra: 140.4, days: 147.0, close: 151.6, prompt: 161.2, out: 172.2,
 };
 type Ctx = {t: number; lt: number};
 type Tr = 'cut' | 'iris' | 'slide' | 'wave' | 'flip';
 type ShotDef = {from: number; tr?: Tr; at?: [number, number]; render: (c: Ctx) => React.ReactNode};
 
 // ---------- scenes ----------
+// the hook: a river winds down the screen into a pipe and out of a kitchen tap; "186 KM" flows along the water
+const RIVER_SEG: [number, number][][] = [[[-80, 260], [260, 180], [760, 300], [820, 520]], [[820, 520], [880, 740], [360, 760], [300, 960]], [[300, 960], [240, 1160], [520, 1180], [640, 1220]]];
+const RIVER_D = 'M' + RIVER_SEG.map((g, i) => (i ? '' : `${g[0][0]} ${g[0][1]} `) + `C ${g[1].join(' ')}, ${g[2].join(' ')}, ${g[3].join(' ')}`).join(' ');
+const RIVER_PTS: [number, number][] = RIVER_SEG.flatMap((g, gi) => Array.from({length: 40}, (_, k) => { const u = (k + (gi ? 1 : 0)) / 40, v = 1 - u; return [0, 1].map((d) => v * v * v * g[0][d] + 3 * v * v * u * g[1][d] + 3 * v * u * u * g[2][d] + u * u * u * g[3][d]) as [number, number]; }));
+const PIPE_D = 'M640 1220 C 760 1250, 860 1260, 860 1380 L860 1440';
+const RiverTap: React.FC<Ctx & {words: Wd[]; sub: string; dur: number}> = ({t, lt, words, sub, dur}) => {
+  const head = e01((lt - 0.3) / Math.min(5.6, dur * 0.66)), pour = e01((lt - 0.3 - Math.min(5.6, dur * 0.66) + 0.2) / 1.2), fill = e01((lt - 0.3 - Math.min(5.6, dur * 0.66) - 0.6) / 2.0);
+  const km = Math.round(186 * head);
+  return (
+    <AbsoluteFill>
+      <Paper c="#F6E3BC" c2="#E2B878" />
+      <svg width={W} height={H} style={{position: 'absolute'}}>
+        <defs>
+          <path id="rt-river" d={RIVER_D} />
+          <path id="rt-river1" d={`M${RIVER_SEG[0][0].join(' ')} C ${RIVER_SEG[0][1].join(' ')}, ${RIVER_SEG[0][2].join(' ')}, ${RIVER_SEG[0][3].join(' ')}`} />
+        </defs>
+        {/* banks: fields and trees on both sides */}
+        {Array.from({length: 14}).map((_, i) => <circle key={i} cx={rnd(i, 3) * W} cy={200 + rnd(i, 5) * 900} r={26 + rnd(i, 7) * 20} fill="#6E9A4A" opacity={0.85} />)}
+        {/* the river (drawn in as the water travels) */}
+        <use href="#rt-river" fill="none" stroke="#5FA86A" strokeWidth={150} strokeLinecap="round" opacity={0.35} />
+        <path d={RIVER_D} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - head} fill="none" stroke={PAL.water} strokeWidth={110} strokeLinecap="round" />
+        <path d={RIVER_D} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - head} fill="none" stroke={PAL.waterL} strokeWidth={60} strokeLinecap="round" opacity={0.6} />
+        {/* flowing ripples */}
+        <path d={RIVER_D} fill="none" stroke="#fff" strokeWidth={6} strokeDasharray="30 90" strokeDashoffset={-t * 240} opacity={0.6 * e01(head * 3)} strokeLinecap="round" />
+        {/* "186 KM" written on the river, flowing with it */}
+        <text fontFamily={brand.font} fontWeight={900} fontSize={54} fill="#fff" opacity={e01((lt - 0.3) / 0.4)} style={{letterSpacing: 4}}>
+          <textPath href="#rt-river1" startOffset={`${((t * 14) % 60) - 40}%`} dominantBaseline="middle">186 KM ➜   186 KM ➜   186 కి.మీ. ➜   186 KM ➜</textPath>
+        </text>
+        {/* the pipe and the house wall with the tap */}
+        <rect x={700} y={1280} width={420} height={700} fill="#F1DFBE" stroke={PAL.ink} strokeWidth={6} />
+        {Array.from({length: 4}).map((_, r) => <path key={r} d={`M700 ${1380 + r * 140} L1120 ${1380 + r * 140}`} stroke="#E2C9A0" strokeWidth={4} />)}
+        <path d={PIPE_D} fill="none" stroke={PAL.ink} strokeWidth={46} strokeLinecap="round" />
+        <path d={PIPE_D} fill="none" stroke="#C8D2DA" strokeWidth={32} strokeLinecap="round" />
+        <path d={PIPE_D} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - pour} fill="none" stroke={PAL.water} strokeWidth={18} strokeLinecap="round" />
+        {/* tap */}
+        <rect x={830} y={1430} width={60} height={50} rx={10} fill="#D9D9D9" stroke={PAL.ink} strokeWidth={5} />
+        <path d="M860 1470 L860 1500 Q860 1520 840 1520 L800 1520 L800 1545" fill="none" stroke={PAL.ink} strokeWidth={34} strokeLinecap="round" />
+        <path d="M860 1470 L860 1500 Q860 1520 840 1520 L800 1520 L800 1545" fill="none" stroke="#D9D9D9" strokeWidth={22} strokeLinecap="round" />
+        {/* the stream into the glass */}
+        {pour >= 1 && <rect x={790} y={1555} width={20} height={1790 - 1555 - 140 * fill} fill={PAL.waterL} />}
+        <path d="M720 1640 L880 1640 L865 1800 L735 1800 Z" fill="#fff" opacity={0.45} stroke="#fff" strokeWidth={6} />
+        {fill > 0 && <path d={`M${lerp(735, 722, fill)} ${lerp(1798, 1660, fill)} L${lerp(865, 878, fill)} ${lerp(1798, 1660, fill)} L865 1798 L735 1798Z`} fill={PAL.water} opacity={0.8} />}
+        {/* Chukka rides the water head */}
+        {head > 0.02 && head < 1 && (() => { const [qx, qy] = polyAt(RIVER_PTS, head); return <Chukka x={qx} y={qy - 90} s={0.6} t={t} mood="wow" />; })()}
+        {fill > 0.6 && <Chukka x={800} y={lerp(1760, 1610, e01((fill - 0.6) / 0.4))} s={0.5} t={t} />}
+      </svg>
+      {/* km counter that follows the water */}
+      <div style={{position: 'absolute', left: 70, top: 1340, opacity: e01(lt / 0.3)}}>
+        <div style={{background: PAL.ink, color: PAL.hi, borderRadius: 18, padding: '10px 26px', fontFamily: brand.font, fontWeight: 900, fontSize: 84, fontVariantNumeric: 'tabular-nums', boxShadow: '0 8px 0 rgba(43,29,20,.25)'}}>{km}<span style={{fontSize: 40, color: '#fff'}}> km</span></div>
+        <div style={{fontFamily: TE, fontWeight: 900, fontSize: 36, color: PAL.ink, marginTop: 10}}>నది నుంచి మీ నల్లా వరకు</div>
+        <div style={{fontFamily: brand.font, fontWeight: 800, fontSize: 20, color: PAL.terraD, letterSpacing: 2}}>FROM THE RIVER TO YOUR TAP</div>
+      </div>
+      <div style={{position: 'absolute', left: 0, right: 0, top: 40, height: 300, background: 'linear-gradient(rgba(246,227,188,.97) 75%, rgba(246,227,188,0))'}} />
+      <Kinetic lt={lt} at={1.8} y={70} size={60} step={0.75} words={words} />
+      <Sub en={sub} lt={lt} at={0.6} y={1840} />
+    </AbsoluteFill>
+  );
+};
+
 const DropFall: React.FC<Ctx> = ({t, lt}) => {
   // one drop falls in slow motion and splashes; Chukka wakes up
   const fall = e01(lt / 1.0), y = lerp(150, 1180, fall * fall), splash = e01((lt - 1.0) / 0.5);
@@ -175,10 +235,19 @@ const DropFall: React.FC<Ctx> = ({t, lt}) => {
   );
 };
 
+type VSeg = {at: number; yr: string; words: Wd[]; en: string};
+const VSEGS: VSeg[] = [
+  {at: 0, yr: '1908', words: [{w: 'మూసీ'}, {w: 'వరదలు', hi: true}], en: 'THE GREAT MUSI FLOOD'},
+  {at: 4.5, yr: '1908', words: [{w: 'ఇలాంటి'}, {w: 'విపత్తులు'}, {w: 'రాకుండా', hi: true}], en: 'SO IT NEVER HAPPENS AGAIN'},
+  {at: 8.2, yr: '1908', words: [{w: 'రెండు'}, {w: 'జలాశయాలు', hi: true}, {w: 'నిర్మించారు'}], en: 'TWO RESERVOIRS WERE BUILT'},
+  {at: 11.15, yr: '1920', words: [{w: 'ఉస్మాన్ సాగర్', hi: true}, {w: '(గండిపేట)'}], en: 'OSMAN SAGAR · 1920'},
+  {at: 13.65, yr: '1927', words: [{w: 'హిమాయత్ సాగర్', hi: true}], en: 'HIMAYAT SAGAR · 1927'},
+];
 const VintageFlood: React.FC<Ctx> = ({t, lt}) => {
   // cross-section: the 1908 Musi flood, then a stone dam rises; the year flips 1908 → 1920 → 1927
-  const flood = e01(lt / 1.2) * (1 - e01((lt - 2.0) / 1.0)), bund = e01((lt - 2.0) / 1.2), seg = lt < 1.9 ? 0 : lt < 3.4 ? 1 : 2;
-  const yr = [1908, 1920, 1927][seg], segT = lt - [0, 1.9, 3.4][seg];
+  const flood = e01(lt / 2.5) * (1 - e01((lt - 6) / 2)), bund = e01((lt - 8.2) / 2.3);
+  const si = VSEGS.reduce((a, g, i) => (lt >= g.at ? i : a), 0), seg = VSEGS[si], segT = lt - seg.at;
+  const yrAt = VSEGS.slice(0, si + 1).reduce((a, g, i) => (i === 0 || g.yr !== VSEGS[i - 1].yr ? g.at : a), 0);
   const lvl = lerp(1330, 1000, flood);
   return (
     <AbsoluteFill style={{filter: 'sepia(0.55) contrast(1.05)'}}>
@@ -186,24 +255,93 @@ const VintageFlood: React.FC<Ctx> = ({t, lt}) => {
       <svg width={W} height={H} style={{position: 'absolute'}}>
         {flood > 0.05 && Array.from({length: 60}).map((_, i) => { const yy = ((t * 900 + rnd(i, 3) * 1600) % 1300) + 200; return <path key={i} d={`M${rnd(i, 5) * 1080} ${yy} l-12 40`} stroke="#5A6A7A" strokeWidth={3} opacity={0.5 * flood} />; })}
         <path d="M-20 1060 L300 1060 L400 1360 L680 1360 L780 1060 L1100 1060 L1100 1920 L-20 1920Z" fill="#8A6A44" />
-        {[60, 170, 900, 1010].map((hx, i) => <g key={i} transform={`translate(${hx} 1060)`}><rect x={-40} y={-70} width={80} height={70} fill="#D8C4A0" stroke={PAL.ink} strokeWidth={4} /><path d="M-50 -70 L0 -110 L50 -70Z" fill="#9A5A3A" stroke={PAL.ink} strokeWidth={4} /></g>)}
-        <path d={`M${lt < 2 ? 400 - 420 * e01((1330 - lvl) / 270) : 400} ${lvl} L${lt < 2 ? 680 + 420 * e01((1330 - lvl) / 270) : 680} ${lvl} L680 1360 L400 1360Z`} fill="#5E8EA8" opacity={0.9} />
+        {[60, 170, 900, 1010].map((hx, i) => <g key={i} transform={`translate(${hx} ${1060 + (lvl < 1060 ? Math.sin(t * 2 + i) * 6 * flood : 0)}) rotate(${lvl < 1060 ? Math.sin(t + i) * 6 * flood : 0})`}><rect x={-40} y={-70} width={80} height={70} fill="#D8C4A0" stroke={PAL.ink} strokeWidth={4} /><path d="M-50 -70 L0 -110 L50 -70Z" fill="#9A5A3A" stroke={PAL.ink} strokeWidth={4} /></g>)}
+        <path d={`M${400 - 420 * e01((1330 - lvl) / 270)} ${lvl} L${680 + 420 * e01((1330 - lvl) / 270)} ${lvl} L680 1360 L400 1360Z`} fill="#5E8EA8" opacity={0.9} />
         {lvl < 1060 && <rect x={-20} y={lvl} width={1120} height={1062 - lvl} fill="#5E8EA8" opacity={0.85} />}
+        {flood > 0.1 && Array.from({length: 8}).map((_, i) => <path key={i} d={`M${((t * 120 + i * 160) % 1300) - 100} ${lvl + 20 + (i % 3) * 30} l70 0`} stroke="#fff" strokeWidth={4} opacity={0.5 * flood} />)}
         <g transform={`translate(540 1360) scale(1 ${bund})`}>
           <path d="M-330 0 L-290 -330 L290 -330 L330 0Z" fill="#B8A27A" stroke={PAL.ink} strokeWidth={6} />
           {Array.from({length: 6}).map((_, r) => Array.from({length: 8}).map((_, c) => <rect key={`${r}-${c}`} x={-280 + c * 70 + (r % 2) * 35 - 35} y={-320 + r * 54} width={66} height={50} fill="none" stroke="#8A7650" strokeWidth={3} />))}
         </g>
+        {bund > 0.9 && <path d="M220 1030 L860 1030 L840 1060 L240 1060Z" fill="#5E8EA8" opacity={e01((lt - 10.5) / 1)} />}
       </svg>
       <div style={{position: 'absolute', top: 250, left: 0, right: 0, textAlign: 'center', perspective: 800}}>
-        <div style={{display: 'inline-block', fontFamily: brand.font, fontWeight: 900, fontSize: 190, color: PAL.ink, transform: `rotateX(${(1 - e01(segT / 0.3)) * 90}deg)`}}>{yr}</div>
+        <div style={{display: 'inline-block', fontFamily: brand.font, fontWeight: 900, fontSize: 190, color: PAL.ink, transform: `rotateX(${(1 - e01((lt - yrAt) / 0.3)) * 90}deg)`}}>{seg.yr}</div>
       </div>
-      <Kinetic lt={segT} at={0.05} y={500} size={60} words={[[{w: 'మూసీ'}, {w: 'వరద', hi: true}], [{w: 'ఉస్మాన్ సాగర్', hi: true}, {w: '(గండిపేట)'}], [{w: 'హిమాయత్ సాగర్', hi: true}]][seg]} />
-      <Sub en={['THE GREAT MUSI FLOOD', 'OSMAN SAGAR · 1920', 'HIMAYAT SAGAR · 1927'][seg]} lt={segT} at={0.2} y={600} />
+      <Kinetic lt={segT} at={0.05} y={500} size={60} words={seg.words} />
+      <Sub en={seg.en} lt={segT} at={0.2} y={610} />
     </AbsoluteFill>
   );
 };
 
-const Postcard: React.FC<Ctx> = ({t, lt}) => (
+// "కానీ ఇప్పుడు ఒక కొత్త సమస్య": a warning card
+const ProblemCard: React.FC<Ctx> = ({t, lt}) => (
+  <AbsoluteFill>
+    <Paper c="#5A2A1A" c2="#2A140C" />
+    <svg width={W} height={H} style={{position: 'absolute'}}>
+      <g transform={`translate(540 980) scale(${backOut((lt - 0.3) / 0.4)}) rotate(${Math.sin(t * 6) * 2})`}>
+        <path d="M0 -230 L250 200 L-250 200 Z" fill={PAL.hi} stroke="#fff" strokeWidth={14} strokeLinejoin="round" />
+        <rect x={-18} y={-110} width={36} height={200} rx={18} fill={PAL.ink} />
+        <circle cx={0} cy={145} r={22} fill={PAL.ink} />
+      </g>
+      <Chukka x={850} y={1480} s={1.1} t={t} mood="worried" />
+    </svg>
+    <Kinetic lt={lt} at={0.1} y={300} size={72} color="#FFF6E4" words={[{w: 'కానీ'}, {w: 'ఇప్పుడు'}, {w: 'ఒక'}, {w: 'కొత్త'}, {w: 'సమస్య', hi: true}]} step={0.3} />
+    <Sub en="BUT NOW, A NEW PROBLEM" lt={lt} at={0.8} y={480} color="#FFF6E4" />
+  </AbsoluteFill>
+);
+
+// "వచ్చే 200 రోజులు చాలా కీలకం": a countdown strip from Dec 2026 to the June 2027 rains
+const Days200: React.FC<Ctx> = ({t, lt}) => {
+  const n = Math.round(200 * e01((lt - 0.3) / 1.6)), p = e01((lt - 0.6) / 2.6);
+  return (
+    <AbsoluteFill>
+      <Paper c="#F3E6CF" c2="#E0C08C" />
+      <BigPop lt={lt} at={0.2} y={420}>
+        <span style={{fontFamily: brand.font, fontWeight: 900, fontSize: 260, color: PAL.terra, textShadow: `8px 8px 0 ${PAL.ink}`}}>{n}</span>
+        <div style={{fontFamily: TE, fontWeight: 900, fontSize: 72, color: PAL.ink, marginTop: -20}}>రోజులు</div>
+      </BigPop>
+      <div style={{position: 'absolute', left: 90, right: 90, top: 1140}}>
+        <div style={{height: 30, background: '#fff', borderRadius: 15, border: `5px solid ${PAL.ink}`, overflow: 'hidden'}}><div style={{height: '100%', width: `${p * 100}%`, background: `linear-gradient(90deg, ${PAL.terra}, ${PAL.water})`}} /></div>
+        <div style={{display: 'flex', justifyContent: 'space-between', marginTop: 12, fontFamily: brand.font, fontWeight: 900, fontSize: 32, color: PAL.ink}}><span>DEC 2026</span><span>JUN 2027 🌧️</span></div>
+      </div>
+      <svg width={W} height={H} style={{position: 'absolute'}}>
+        <g opacity={e01((lt - 2.6) / 0.5)}>
+          {Array.from({length: 14}).map((_, i) => { const yy = 1330 + ((t * 300 + i * 47) % 260); return <path key={i} d={`M${780 + (i % 7) * 30} ${yy} l-8 26`} stroke={PAL.water} strokeWidth={5} strokeLinecap="round" />; })}
+        </g>
+      </svg>
+      <Kinetic lt={lt} at={0.6} y={1460} size={62} words={[{w: 'వచ్చే'}, {w: '200'}, {w: 'రోజులు'}, {w: 'చాలా'}, {w: 'కీలకం', hi: true}]} step={0.2} />
+      <Sub en="THE NEXT 200 DAYS ARE CRUCIAL · WATER BOARD" lt={lt} at={1.2} y={1660} />
+    </AbsoluteFill>
+  );
+};
+
+// hospital-monitor heartbeat line ("lifeline"): spikes drawn left to right with a glowing head, repeating
+const ECG_PTS: [number, number][] = (() => { const o: [number, number][] = []; for (let b = 0; b < 4; b++) { const x0 = b * 280; o.push([x0, 0], [x0 + 90, 0], [x0 + 110, -24], [x0 + 130, 0], [x0 + 150, 0], [x0 + 165, 30], [x0 + 185, -150], [x0 + 205, 70], [x0 + 222, 0], [x0 + 250, 0], [x0 + 268, -30], [x0 + 280, 0]); } return o; })();
+const HeartLine: React.FC<{lt: number; t: number; y: number; o: number}> = ({lt, t, y, o}) => {
+  const sweep = (lt * 0.55) % 1.15, head = Math.min(1, sweep);
+  const [hx, hy] = polyAt(ECG_PTS, head);
+  const d = ECG_PTS.map(([x, yy], i) => `${i ? 'L' : 'M'}${x} ${yy}`).join(' ');
+  const beat = Math.max(0, Math.sin(t * Math.PI * 2 * 1.2)) ** 8;
+  return (
+    <div style={{position: 'absolute', left: 0, right: 0, top: y - 150, height: 300, opacity: o}}>
+      <div style={{position: 'absolute', inset: '0 40px', background: 'rgba(14,26,20,.88)', borderRadius: 28, border: '6px solid #fff', overflow: 'hidden'}}>
+        <svg width={1000} height={300} style={{position: 'absolute', left: 0, top: 0}}>
+          {Array.from({length: 26}).map((_, i) => <path key={`v${i}`} d={`M${i * 40} 0 L${i * 40} 300`} stroke="#2E5A44" strokeWidth={1} />)}
+          {Array.from({length: 8}).map((_, i) => <path key={`h${i}`} d={`M0 ${i * 40} L1000 ${i * 40}`} stroke="#2E5A44" strokeWidth={1} />)}
+          <g transform="translate(-60 170) scale(0.96 1)">
+            <path d={d} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1 - head} fill="none" stroke="#4CFF9A" strokeWidth={7} strokeLinejoin="round" style={{filter: 'drop-shadow(0 0 8px #4CFF9A)'}} />
+            {head < 1 && <circle cx={hx} cy={hy} r={10} fill="#DFFFEA" style={{filter: 'drop-shadow(0 0 12px #4CFF9A)'}} />}
+          </g>
+          <text x={900} y={60} textAnchor="end" fontFamily={brand.font} fontWeight={900} fontSize={34} fill="#4CFF9A">♥ <tspan fontSize={34 + 8 * beat}>72</tspan></text>
+        </svg>
+      </div>
+      <div style={{position: 'absolute', left: 60, top: -70, fontFamily: TE, fontWeight: 900, fontSize: 48, color: PAL.ink, background: PAL.hi, padding: '0 16px', borderRadius: 10}}>సిటీకి lifeline<span style={{fontFamily: brand.font, fontSize: 20, letterSpacing: 2, marginLeft: 14}}>THE CITY'S LIFELINE</span></div>
+    </div>
+  );
+};
+
+const Postcard: React.FC<Ctx & {lifeAt?: number}> = ({t, lt, lifeAt = 2.2}) => (
   <AbsoluteFill>
     <Paper c="#E8D2A8" c2="#B88A52" />
     <div style={{position: 'absolute', left: 90, top: 360, width: 900, height: 1120, background: '#FFF8EA', padding: 26, boxSizing: 'border-box', transform: `rotate(${-3 + 2 * e01(lt / 1)}deg) scale(${1 + 0.04 * lt / 6})`, boxShadow: '0 30px 60px rgba(43,29,20,.35)'}}>
@@ -214,7 +352,7 @@ const Postcard: React.FC<Ctx> = ({t, lt}) => (
       <div style={{position: 'absolute', right: 40, top: 40, width: 160, height: 160, borderRadius: 80, border: `7px double ${PAL.terra}`, color: PAL.terra, fontFamily: brand.font, fontWeight: 900, fontSize: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(255,248,234,.75)', transform: `rotate(-14deg) scale(${backOut((lt - 0.8) / 0.3)})`}}>1920</div>
     </div>
     <Sticker x={540} y={240} te="1908 వరద తర్వాత కట్టారు" en="BUILT AFTER THE 1908 FLOOD" bg={PAL.ink} rot={2} o={(lt - 0.2) / 0.4} fg={PAL.hi} />
-    <Sticker x={540} y={1600} te="అప్పట్లో సిటీకి lifeline" en="THE CITY'S LIFELINE, BACK THEN" bg={PAL.terra} rot={-3} o={(lt - 2.2) / 0.4} />
+    <HeartLine lt={lt - lifeAt} t={t} y={1620} o={e01((lt - lifeAt) / 0.3)} />
   </AbsoluteFill>
 );
 
@@ -346,7 +484,7 @@ const HYD = xy('hyd');
 const Ov: React.FC<{children: React.ReactNode}> = ({children}) => <svg width={W} height={H} style={{position: 'absolute', left: 0, top: 0}}>{children}</svg>;
 
 const SHOTS: ShotDef[] = [
-  {from: T.hook, render: (c) => <DropFall {...c} />},
+  {from: T.hook, render: (c) => <RiverTap {...c} dur={T.title - T.hook} words={[{w: 'నల్లా నీళ్లు'}, {w: 'దాదాపు'}, {w: '186 కి.మీ.', hi: true}, {w: 'దూరం నుంచి'}, {w: 'వస్తున్నాయని'}, {w: 'మీకు తెలుసా?'}]} sub="DID YOU KNOW YOUR TAP WATER TRAVELS ~186 KM?" />},
   // title: Chukka lands on the flat map at Hyderabad
   {from: T.title, tr: 'iris', at: [540, 1200], render: ({t, lt}) => {
     const k = e01(lt / 1.4);
@@ -356,62 +494,76 @@ const SHOTS: ShotDef[] = [
         <FlatMap t={t} cam={{cx: lerp(HYD[0], 540, k), cy: lerp(HYD[1], 1000, k), z: lerp(2.6, 0.95, k)}} stations={[{at: HYD, te: 'హైదరాబాద్', en: 'HYDERABAD', o: (lt - 0.2) / 0.3, big: true}]}>
           {(map) => { const [x, y] = map(...HYD); return <Ov><Chukka x={x} y={y - 110} s={0.8} t={t} /></Ov>; }}
         </FlatMap>
-        <Kinetic lt={lt} at={0.1} y={220} size={72} step={0.1} words={[{w: 'హైదరాబాద్'}, {w: 'కు'}, {w: 'నీళ్లు'}, {w: 'ఎక్కడ', hi: true}, {w: 'నుండి'}, {w: 'వస్తాయి?'}]} />
+        <Kinetic lt={lt} at={0.1} y={220} size={72} words={[{w: 'అసలు'}, {w: 'హైదరాబాద్'}, {w: 'కి'}, {w: 'నీళ్లు'}, {w: 'ఎక్కడ', hi: true}, {w: 'నుంచి'}, {w: 'వస్తున్నాయి?'}]} step={0.3} />
         <Sub en="WHERE DOES HYDERABAD'S WATER COME FROM?" lt={lt} at={0.6} y={1640} />
       </AbsoluteFill>
     );
   }},
+  {from: T.lakes, tr: 'wave', render: ({t, lt}) => {
+    const k = e01(lt / 3), cx = lerp(HYD[0], 334, k), cy = lerp(HYD[1], 1103, k), z = lerp(2.5, 9.5, k);
+    const oO = (lt - 4.9) / 0.4, oH = (lt - 6.4) / 0.4;
+    return (
+      <AbsoluteFill style={{filter: 'sepia(0.25)'}}>
+        <Paper />
+        <FlatMap t={t} cam={{cx, cy, z}} rivers={[{id: 'musi', p: 1}]} stations={[{at: HYD, te: 'హైదరాబాద్', en: 'HYDERABAD', o: 1, big: true, dy: -10}, {at: xy('osman'), te: 'ఉస్మాన్ సాగర్', en: 'OSMAN SAGAR (GANDIPET)', o: oO, c: C.lakes, side: -1, dy: -110}, {at: xy('himayat'), te: 'హిమాయత్ సాగర్', en: 'HIMAYAT SAGAR', o: oH, c: C.lakes, side: -1, dy: 110}]}>
+          {(map) => <Ov>{[['osman', oO, 11, 6], ['himayat', oH, 8, 7]].map(([id, o, rx, ry]) => { const [x, y] = map(...xy(id as string)); const g = backOut(o as number); return <g key={id as string}><ellipse cx={x} cy={y} rx={(rx as number) * z * g} ry={(ry as number) * z * g} fill={PAL.water} opacity={0.85} stroke="#fff" strokeWidth={5} />{(o as number) > 0 && <ellipse cx={x} cy={y} rx={(rx as number) * z * (1.2 + 0.25 * ((t * 1.2) % 1))} ry={(ry as number) * z * (1.2 + 0.25 * ((t * 1.2) % 1))} fill="none" stroke={C.lakes} strokeWidth={5} opacity={1 - ((t * 1.2) % 1)} />}</g>; })}</Ov>}
+        </FlatMap>
+        <Kinetic lt={lt} at={0.1} y={220} size={68} words={[{w: 'వందేళ్ల'}, {w: 'క్రితం'}, {w: 'రెండు'}, {w: 'జలాశయాలు', hi: true}]} step={0.45} />
+        <Sub en="A CENTURY AGO: JUST TWO RESERVOIRS" lt={lt} at={1} y={420} />
+      </AbsoluteFill>
+    );
+  }},
   {from: T.century, tr: 'flip', render: (c) => <VintageFlood {...c} />},
-  {from: T.postcard, tr: 'slide', render: (c) => <Postcard {...c} />},
+  {from: T.postcard, tr: 'slide', render: (c) => <Postcard {...c} lifeAt={2.6} />},
   {from: T.city, tr: 'wave', render: (c) => <ThenNow {...c} />},
   // two great rivers
   {from: T.rivers, tr: 'iris', at: [540, 1000], render: ({t, lt}) => (
     <AbsoluteFill>
       <Paper />
-      <FlatMap t={t} cam={{cx: 540, cy: 1000, z: 0.92 + 0.05 * lt / 2.5}} rivers={[{id: 'godavari', p: e01((lt - 0.2) / 1.2)}, {id: 'krishna', p: e01((lt - 0.5) / 1.2)}]}
+      <FlatMap t={t} cam={{cx: 540, cy: 1000, z: 0.92 + 0.05 * lt / 2.5}} rivers={[{id: 'godavari', p: e01((lt - 1.4) / 1.2)}, {id: 'krishna', p: e01((lt - 1.6) / 1.2)}]}
         stations={[{at: HYD, te: 'హైదరాబాద్', en: 'HYDERABAD', o: 1, big: true}]}>
-        {(map) => { const g = map(...P(80.3, 18.85)), k = map(...P(78.4, 16.05)); return <><Sticker x={g[0]} y={g[1] - 90} te="గోదావరి" en="GODAVARI" bg={C.godavari} o={(lt - 0.9) / 0.4} rot={4} /><Sticker x={k[0]} y={k[1] + 40} te="కృష్ణా" en="KRISHNA" bg={C.krishna} o={(lt - 1.2) / 0.4} /></>; }}
+        {(map) => { const g = map(...P(80.3, 18.85)), k = map(...P(78.4, 16.05)); return <><Sticker x={g[0]} y={g[1] - 90} te="గోదావరి" en="GODAVARI" bg={C.godavari} o={(lt - 2.2) / 0.4} rot={4} /><Sticker x={k[0]} y={k[1] + 40} te="కృష్ణా" en="KRISHNA" bg={C.krishna} o={(lt - 2.5) / 0.4} /></>; }}
       </FlatMap>
-      <Kinetic lt={lt} at={0.1} y={220} size={74} words={[{w: 'రెండు'}, {w: 'పెద్ద', hi: true}, {w: 'నదులు'}]} />
-      <Sub en="TWO GREAT RIVERS" lt={lt} at={0.4} y={330} />
+      <Kinetic lt={lt} at={1.5} y={220} size={74} words={[{w: 'రెండు'}, {w: 'పెద్ద', hi: true}, {w: 'నదులు'}]} />
+      <Sub en="TWO GREAT RIVERS" lt={lt} at={1.8} y={330} />
     </AbsoluteFill>
   )},
   // Krishna from the south-east, on the map
   {from: T.krishna, tr: 'cut', render: ({t, lt}) => {
-    const k = e01(lt / 2);
+    const k = e01(lt / 2.4);
     return (
       <AbsoluteFill>
         <Paper />
-        <FlatMap t={t} cam={{cx: lerp(540, 470, k), cy: lerp(1000, 1180, k), z: lerp(0.95, 1.3, k)}} rivers={[{id: 'krishna', p: 1}]} pipes={[{id: 'krishna', p: e01((lt - 0.3) / 1.4)}]} drops={lt > 1.6 ? [{id: 'krishna', n: 4}] : []}
-          stations={[{at: xy('nsagar'), te: 'నాగార్జునసాగర్', en: 'NAGARJUNA SAGAR', o: (lt - 0.2) / 0.3, c: C.krishna}, {at: xy('akkampally'), te: 'అక్కంపల్లి', en: 'AKKAMPALLY (APPROX.)', o: (lt - 0.8) / 0.3, c: C.krishna, side: -1}, {at: HYD, te: 'హైదరాబాద్', en: 'HYDERABAD', o: 1, big: true, side: -1}]} />
-        <Sticker x={540} y={300} te="ఆగ్నేయం నుంచి కృష్ణా" en="KRISHNA · FROM THE SOUTH-EAST" bg={C.krishna} o={(lt - 0.1) / 0.4} />
+        <FlatMap t={t} cam={{cx: lerp(540, 470, k), cy: lerp(1000, 1180, k), z: lerp(0.95, 1.3, k)}} rivers={[{id: 'krishna', p: 1}]} pipes={[{id: 'krishna', p: e01((lt - 2.4) / 3.6)}]} drops={lt > 5.8 ? [{id: 'krishna', n: 4}] : []}
+          stations={[{at: xy('nsagar'), te: 'నాగార్జునసాగర్', en: 'NAGARJUNA SAGAR', o: (lt - 2.3) / 0.3, c: C.krishna}, {at: xy('akkampally'), te: 'అక్కంపల్లి', en: 'AKKAMPALLY (APPROX.)', o: (lt - 3.6) / 0.3, c: C.krishna, side: -1}, {at: HYD, te: 'హైదరాబాద్', en: 'HYDERABAD', o: 1, big: true, side: -1}]} />
+        <Sticker x={540} y={300} te="మొదటిది: కృష్ణా నది" en="FIRST: THE KRISHNA · FROM THE SOUTH-EAST" bg={C.krishna} o={(lt - 0.6) / 0.4} />
       </AbsoluteFill>
     );
   }},
-  {from: T.krishna + 2.2, tr: 'slide', render: (c) => <LiftSection {...c} />},
+  {from: T.lift, tr: 'slide', render: (c) => <LiftSection {...c} />},
   // Godavari from the north: the line grows while the odometer rolls to 186
   {from: T.godavari, tr: 'wave', render: ({t, lt}) => {
-    const p = e01((lt - 0.6) / 3.2), [cx, cy] = polyAt(PIPE_XY.godavari, p);
+    const p = e01((lt - 2.2) / 5.8), [cx, cy] = polyAt(PIPE_XY.godavari, p), sw = 11.7;
     return (
       <AbsoluteFill>
         <Paper />
-        <FlatMap t={t} cam={{cx: lerp(560, 470, e01(lt / 4)), cy: lerp(820, 900, e01(lt / 4)), z: 1.25}} rivers={[{id: 'godavari', p: 1}]} pipes={[{id: 'godavari', p}]} drops={lt > 4 ? [{id: 'godavari', n: 5}] : []}
-          stations={[{at: xy('yellampally'), te: 'ఎల్లంపల్లి', en: 'YELLAMPALLY', o: (lt - 0.2) / 0.3, c: C.godavari}, {at: HYD, te: 'హైదరాబాద్', en: 'HYDERABAD', o: 1, big: true, side: -1}]}>
+        <FlatMap t={t} cam={{cx: lerp(560, 470, e01(lt / 4)), cy: lerp(820, 900, e01(lt / 4)), z: 1.25}} rivers={[{id: 'godavari', p: 1}]} pipes={[{id: 'godavari', p}]} drops={lt > 8 ? [{id: 'godavari', n: 5}] : []}
+          stations={[{at: xy('yellampally'), te: 'ఎల్లంపల్లి', en: 'YELLAMPALLY', o: (lt - 1.9) / 0.3, c: C.godavari}, {at: HYD, te: 'హైదరాబాద్', en: 'HYDERABAD', o: 1, big: true, side: -1}]}>
           {(map) => { const [x, y] = map(cx, cy); return p > 0 && p < 1 ? <Ov><Chukka x={x + 50} y={y - 50} s={0.6} t={t} mood="wow" rot={-20} /></Ov> : null; }}
         </FlatMap>
         <div style={{position: 'absolute', top: 1360, left: 0, right: 0, textAlign: 'center'}}>
-          <Odometer v={lt > 4 ? 186 : 186 * p} color={PAL.hi} />
+          <Odometer v={lt > 8 ? 186 : 186 * p} color={PAL.hi} />
           <span style={{fontFamily: brand.font, fontWeight: 900, fontSize: 60, color: PAL.ink, marginLeft: 16, verticalAlign: 'middle'}}>km</span>
-          <div><div style={{fontFamily: TE, fontWeight: 900, fontSize: 40, color: PAL.ink, marginTop: 12, background: lt > 4.6 ? PAL.hi : 'transparent', display: 'inline-block', padding: '0 14px'}}>{lt < 4.6 ? 'దాదాపు 186 కి.మీ. దూరం నుంచి' : 'రోజుకు దాదాపు 160 MGD'}</div></div>
-          <div style={{fontFamily: brand.font, fontWeight: 800, fontSize: 24, color: PAL.ink, letterSpacing: 2, marginTop: 4}}>{lt < 4.6 ? 'ABOUT 186 KM AWAY' : 'ABOUT 160 MGD A DAY'}</div>
+          <div><div style={{fontFamily: TE, fontWeight: 900, fontSize: 40, color: PAL.ink, marginTop: 12, background: lt > sw ? PAL.hi : 'transparent', display: 'inline-block', padding: '0 14px'}}>{lt < sw ? 'దాదాపు 186 కి.మీ. ప్రయాణం' : 'రోజుకు దాదాపు 160 MGD'}</div></div>
+          <div style={{fontFamily: brand.font, fontWeight: 800, fontSize: 24, color: PAL.ink, letterSpacing: 2, marginTop: 4}}>{lt < sw ? 'ABOUT 186 KM JOURNEY' : 'ABOUT 160 MGD A DAY'}</div>
         </div>
-        <Sticker x={540} y={300} te="ఉత్తరం నుంచి గోదావరి" en="GODAVARI · FROM THE NORTH" bg={C.godavari} o={(lt - 0.1) / 0.4} rot={3} />
+        <Sticker x={540} y={300} te="రెండోది: గోదావరి నది" en="SECOND: THE GODAVARI · FROM THE NORTH" bg={C.godavari} o={(lt - 0.8) / 0.4} rot={3} />
       </AbsoluteFill>
     );
   }},
   // three-quarters: a big glass fills in four parts
   {from: T.quarter, tr: 'iris', at: [540, 1000], render: ({t, lt}) => {
-    const f = e01((lt - 0.2) / 1.6), wl = (y: number) => 340 - ((1500 - y) * 50) / 900;
+    const f = e01((lt - 0.4) / 2.6), wl = (y: number) => 340 - ((1500 - y) * 50) / 900;
     return (
       <AbsoluteFill>
         <Paper c={PAL.mustard} c2="#C9822A" />
@@ -421,26 +573,27 @@ const SHOTS: ShotDef[] = [
           {[1, 2, 3].map((q) => <path key={q} d={`M${wl(1500 - q * 225)} ${1500 - q * 225} L${1080 - wl(1500 - q * 225)} ${1500 - q * 225}`} stroke="#fff" strokeWidth={4} strokeDasharray="14 10" />)}
           <Chukka x={540} y={lerp(1400, 780, f)} s={0.9} t={t} />
         </Ov>
-        <BigPop lt={lt} at={1.6} y={300}><span style={{fontFamily: brand.font, fontWeight: 900, fontSize: 220, color: '#fff', textShadow: `8px 8px 0 ${PAL.terraD}`}}>¾</span></BigPop>
-        <Kinetic lt={lt} at={0.2} y={1560} size={58} step={0.12} words={[{w: 'కృష్ణ'}, {w: '+'}, {w: 'గోదావరి'}, {w: '='}, {w: 'మూడొంతులు', hi: true}]} />
-        <Sub en="KRISHNA + GODAVARI ≈ THREE-QUARTERS" lt={lt} at={0.8} y={1740} />
+        <BigPop lt={lt} at={2.9} y={300}><span style={{fontFamily: brand.font, fontWeight: 900, fontSize: 220, color: '#fff', textShadow: `8px 8px 0 ${PAL.terraD}`}}>¾</span></BigPop>
+        <Kinetic lt={lt} at={0.2} y={1560} size={58} words={[{w: 'ఎక్కువ భాగం', hi: true}, {w: 'ఈ'}, {w: 'రెండు'}, {w: 'మహానదుల'}, {w: 'నుంచే'}]} step={0.35} />
+        <Sub en="MOST OF IT (≈ ¾) FROM THESE TWO RIVERS" lt={lt} at={1.2} y={1740} />
       </AbsoluteFill>
     );
   }},
   // the full water metro: Manjeera–Singur (north-west) + the twin lakes (west)
   {from: T.others, tr: 'slide', render: ({t, lt}) => {
-    const k = e01((lt - 3) / 3);
+    const k = e01((lt - 12) / 2.5);
     return (
       <AbsoluteFill>
         <Paper />
         <FlatMap t={t} cam={{cx: lerp(300, 420, k), cy: lerp(1060, 960, k), z: lerp(2.2, 1.15, k)}} rivers={[{id: 'manjira', p: 1}, {id: 'musi', p: 1}]}
-          pipes={[{id: 'krishna', p: 1}, {id: 'godavari', p: 1}, {id: 'manjeera', p: e01((lt - 0.3) / 1.4)}, {id: 'osman', p: e01((lt - 2.0) / 0.8), w: 12}, {id: 'himayat', p: e01((lt - 2.3) / 0.8), w: 12}]}
-          drops={lt > 1.5 ? ALL_PIPES.map((id) => ({id, n: 3, speed: 0.3})) : []}
-          stations={[{at: xy('singur'), te: 'సింగూర్', en: 'SINGUR', o: (lt - 0.3) / 0.3, c: C.manjeera, side: -1}, {at: xy('manjeera'), te: 'మంజీర', en: 'MANJEERA', o: (lt - 0.9) / 0.3, c: C.manjeera}, {at: xy('osman'), te: 'ఉస్మాన్ సాగర్', en: 'OSMAN SAGAR', o: (lt - 2.0) / 0.3 * (1 - k), c: C.lakes, side: -1, dy: -40}, {at: xy('himayat'), te: 'హిమాయత్ సాగర్', en: 'HIMAYAT SAGAR', o: (lt - 2.3) / 0.3 * (1 - k), c: C.lakes, side: -1, dy: 50}, {at: HYD, te: 'హైదరాబాద్', en: 'HYDERABAD', o: 1, big: true}]} />
-        <div style={{position: 'absolute', bottom: 170, left: 70, right: 70, background: '#fff', border: `5px solid ${PAL.ink}`, borderRadius: 20, padding: '16px 22px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 16px', opacity: e01((lt - 3) / 0.4)}}>
+          pipes={[{id: 'krishna', p: 1}, {id: 'godavari', p: 1}, {id: 'manjeera', p: e01((lt - 4.4) / 1.6)}, {id: 'osman', p: e01((lt - 6.3) / 0.8), w: 12}, {id: 'himayat', p: e01((lt - 7.2) / 0.8), w: 12}]}
+          drops={lt > 8 ? ALL_PIPES.map((id) => ({id, n: 3, speed: 0.3})) : []}
+          stations={[{at: xy('singur'), te: 'సింగూర్', en: 'SINGUR', o: (lt - 4.4) / 0.3, c: C.manjeera, side: -1}, {at: xy('manjeera'), te: 'మంజీర', en: 'MANJEERA', o: (lt - 5.5) / 0.3, c: C.manjeera}, {at: xy('osman'), te: 'ఉస్మాన్ సాగర్', en: 'OSMAN SAGAR', o: (lt - 6.2) / 0.3 * (1 - k), c: C.lakes, side: -1, dy: -40}, {at: xy('himayat'), te: 'హిమాయత్ సాగర్', en: 'HIMAYAT SAGAR', o: (lt - 7.1) / 0.3 * (1 - k), c: C.lakes, side: -1, dy: 50}, {at: HYD, te: 'హైదరాబాద్', en: 'HYDERABAD', o: 1, big: true}]} />
+        <div style={{position: 'absolute', bottom: 170, left: 70, right: 70, background: '#fff', border: `5px solid ${PAL.ink}`, borderRadius: 20, padding: '16px 22px', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px 16px', opacity: e01((lt - 12.5) / 0.4)}}>
           {[['కృష్ణా', C.krishna], ['గోదావరి', C.godavari], ['సింగూర్–మంజీర', C.manjeera], ['జంట చెరువులు', C.lakes]].map(([n, c]) => <div key={n} style={{display: 'flex', alignItems: 'center', gap: 12, fontFamily: TE, fontWeight: 900, fontSize: 32, color: PAL.ink}}><div style={{width: 56, height: 16, borderRadius: 8, background: c}} />{n}</div>)}
         </div>
-        <Sticker x={540} y={290} te="వాయువ్యం నుంచి + పాత చెరువులు" en="NORTH-WEST + THE OLD LAKES" bg={C.manjeera} o={(lt - 0.1) / 0.4} rot={-2} size={38} />
+        <Sticker x={540} y={290} te="ఇంకా కొన్ని నీటి వనరులు" en="MORE WATER SOURCES" bg={PAL.ink} fg={PAL.hi} o={(lt - 0.3) / 0.4 * (1 - e01((lt - 8) / 0.3))} rot={-2} size={40} />
+        <Sticker x={540} y={290} te="వాయువ్యం నుంచి + పాత జంట జలాశయాలు" en="NORTH-WEST + THE OLD TWIN LAKES" bg={C.manjeera} o={(lt - 8.2) / 0.4} rot={-2} size={36} />
       </AbsoluteFill>
     );
   }},
@@ -449,63 +602,90 @@ const SHOTS: ShotDef[] = [
     <AbsoluteFill>
       <Paper c="#F6E8D0" c2="#E6C894" />
       {SHARE.map((s, i) => <Tank key={s.en} x={150 + i * 260} v={s.v} max={270} fill={e01((lt - 0.4 - i * 0.35) / 1.1)} c={s.c} te={s.te} en={s.en} />)}
-      <Kinetic lt={lt} at={0.1} y={220} size={66} words={[{w: 'ఏ'}, {w: 'నది'}, {w: 'నుంచి'}, {w: 'ఎంత?', hi: true}]} />
-      <Sub en="NORMAL DAILY SUPPLY · MGD (APPROX.)" lt={lt} at={0.4} y={320} />
+      <Kinetic lt={lt} at={0.1} y={200} size={62} words={[{w: 'అన్నీ'}, {w: 'కలిపి'}, {w: 'రోజుకు'}, {w: 'దాదాపు'}, {w: '560 MGD', hi: true}]} step={0.7} />
+      <Sub en="ALL TOGETHER ≈ 560 MGD A DAY · NORMAL SUPPLY (APPROX.)" lt={lt} at={1} y={310} />
       <div style={{position: 'absolute', bottom: 150, left: 0, right: 0, textAlign: 'center', fontFamily: brand.font, fontWeight: 800, fontSize: 24, color: PAL.ink, opacity: e01((lt - 2.5) / 0.4)}}>Total ≈ 560–580 MGD · HMWSSB figures as reported</div>
     </AbsoluteFill>
   )},
-  // the twist: the gauge drops from 100 to 40
-  {from: T.twist, tr: 'cut', render: ({t, lt}) => {
-    const v = lt < 2.5 ? 100 * e01(lt / 1.2) : lerp(100, 40, e01((lt - 3) / 2.6)) + Math.sin(t * 30) * 1.2 * e01((lt - 3) / 0.5) * (1 - e01((lt - 5.6) / 0.3));
-    const shake = lt > 3 && lt < 5.8 ? Math.sin(t * 50) * 4 : 0;
+  {from: T.problem, tr: 'cut', render: (c) => <ProblemCard {...c} />},
+  // "తగినంత వర్షాలు పడకపోవడంతో సింగూరు, మంజీరా జలాశయాల్లో నీటి నిల్వలు తగ్గిపోయాయి"
+  {from: T.dry, tr: 'wave', render: ({t, lt}) => (
+    <AbsoluteFill>
+      <DryReservoir t={t} lt={lt} level={1 - 0.8 * e01((lt - 1.5) / 4)} />
+      <Kinetic lt={lt} at={0.2} y={230} size={62} color={PAL.ink} words={[{w: 'వర్షాలు'}, {w: 'తక్కువ', hi: true}, {w: '→'}, {w: 'నీటి'}, {w: 'నిల్వలు'}, {w: 'తగ్గిపోయాయి', hi: true}]} step={0.45} />
+      <Sub en="LESS RAIN · LEVELS AT SINGUR AND MANJEERA HAVE FALLEN" lt={lt} at={1} y={420} />
+      <Sticker x={330} y={1100} te="సింగూరు" en="SINGUR" bg={C.manjeera} o={(lt - 2.2) / 0.4} rot={-5} />
+      <Sticker x={720} y={1060} te="మంజీరా" en="MANJEERA" bg={C.manjeera} o={(lt - 2.9) / 0.4} rot={4} />
+    </AbsoluteFill>
+  )},
+  // "డిసెంబర్ 2026 లో ... సాధారణంగా వచ్చే 100 MGD (124.0) నీళ్లు కేవలం 40 MGD (125.8) కి పడిపోయాయి"
+  {from: T.gauge, tr: 'cut', render: ({t, lt}) => {
+    const d0 = 8.7, v = lt < d0 ? 100 + 2 * Math.sin(t * 3) : lerp(100, 40, e01((lt - d0) / 1.6)) + Math.sin(t * 30) * 1.2 * (1 - e01((lt - d0 - 1.6) / 0.3)) * e01((lt - d0) / 0.2);
+    const shake = lt > d0 && lt < d0 + 1.8 ? Math.sin(t * 50) * 4 : 0;
     return (
       <AbsoluteFill style={{transform: `translateX(${shake}px)`}}>
         <Paper c="#5A2A1A" c2="#2A140C" />
         {Array.from({length: 30}).map((_, i) => <div key={i} style={{position: 'absolute', left: rnd(i, 3) * W, top: 1460 + rnd(i, 5) * 440, width: 60 + rnd(i, 7) * 80, height: 4, background: '#7A4A2A', transform: `rotate(${rnd(i, 9) * 180}deg)`}} />)}
         <Gauge v={v} />
         <div style={{position: 'absolute', top: 1170, left: 0, right: 0, textAlign: 'center', fontFamily: brand.font, fontWeight: 900, fontSize: 130, color: v < 60 ? '#FF6A4A' : '#FFF6E4'}}>{Math.round(v)}<span style={{fontSize: 48}}> MGD</span></div>
-        <div style={{position: 'absolute', top: 1340, left: 0, right: 0, textAlign: 'center', fontFamily: TE, fontWeight: 900, fontSize: 42, color: PAL.hi}}>{lt < 3.2 ? 'సాధారణంగా: రోజుకు ~100' : 'ఇప్పుడు: ~40 మాత్రమే'}</div>
+        <div style={{position: 'absolute', top: 1340, left: 0, right: 0, textAlign: 'center', fontFamily: TE, fontWeight: 900, fontSize: 42, color: PAL.hi}}>{lt < d0 + 0.8 ? 'సాధారణంగా: రోజుకు ~100' : 'ఇప్పుడు: కేవలం ~40'}</div>
         <div style={{position: 'absolute', top: 1410, left: 0, right: 0, textAlign: 'center', fontFamily: brand.font, fontWeight: 800, fontSize: 26, color: '#FFF6E4', letterSpacing: 3}}>SINGUR + MANJEERA SUPPLY</div>
-        <Ov><Chukka x={860} y={1640} s={1} t={t} mood={lt > 3 ? 'worried' : 'happy'} /></Ov>
-        <Kinetic lt={lt} at={0.1} y={250} size={68} color="#FFF6E4" words={[{w: 'కానీ'}, {w: 'ఇప్పుడు'}, {w: 'ఒక'}, {w: 'టెన్షన్', hi: true}]} />
-        <Sub en="LESS RAIN · LEVELS HAVE FALLEN" lt={lt} at={1.2} y={370} color="#FFF6E4" />
-        <div style={{position: 'absolute', bottom: 140, left: 70, right: 330, fontFamily: brand.font, fontWeight: 700, fontSize: 22, color: 'rgba(255,246,228,.85)', opacity: e01((lt - 3.5) / 0.5)}}>Per HMWSSB MD, 16 Dec 2026 · figures change daily</div>
+        <Ov><Chukka x={860} y={1640} s={1} t={t} mood={lt > d0 ? 'worried' : 'happy'} /></Ov>
+        <Sticker x={540} y={300} te="డిసెంబర్ 2026" en="DECEMBER 2026" bg={PAL.hi} fg={PAL.ink} o={(lt - 0.1) / 0.4} rot={-3} size={56} />
+        <Sub en="FROM THESE TWO SOURCES" lt={lt} at={1.5} y={420} color="#FFF6E4" />
+        <div style={{position: 'absolute', bottom: 140, left: 70, right: 330, fontFamily: brand.font, fontWeight: 700, fontSize: 22, color: 'rgba(255,246,228,.85)', opacity: e01((lt - d0) / 0.5)}}>Per HMWSSB MD, 16 Dec 2026 · figures change daily</div>
       </AbsoluteFill>
     );
   }},
-  // flip calendar Dec 2026 → Jan 2027?, then extra Godavari water
-  {from: T.stop, tr: 'flip', render: ({t, lt}) => {
-    const flip = e01((lt - 1.0) / 0.6), mapOn = e01((lt - 4.0) / 0.5);
+  // "డిసెంబర్ 19 నాటికి మంజీరా నుంచి ... సరఫరా నిలిపివేశారు" (127.8–132.8)
+  {from: T.manjeera, tr: 'iris', at: [300, 1000], render: ({t, lt}) => (
+    <AbsoluteFill>
+      <Paper />
+      <FlatMap t={t} cam={{cx: lerp(300, 280, e01(lt / 5)), cy: 1060, z: 2.2}} rivers={[{id: 'manjira', p: 1}]} pipes={[{id: 'krishna', p: 1}, {id: 'godavari', p: 1}, {id: 'manjeera', p: 1, grey: lt > 1.8, o: lt > 1.8 ? 0.75 : 1}, {id: 'osman', p: 1, w: 12}, {id: 'himayat', p: 1, w: 12}]}
+        drops={lt < 1.8 ? [{id: 'manjeera', n: 4, speed: 0.3}] : []}
+        stations={[{at: xy('singur'), te: 'సింగూర్', en: 'SINGUR', o: 1, c: C.manjeera, side: -1}, {at: xy('manjeera'), te: 'మంజీర', en: 'MANJEERA', o: 1, c: lt > 1.8 ? '#9A8F84' : C.manjeera, dy: 60}, {at: HYD, te: 'హైదరాబాద్', en: 'HYDERABAD', o: 1, big: true}]}>
+        {(map) => { const [x, y] = map(...xy('manjeera')); return <div style={{position: 'absolute', left: x, top: y, transform: `translate(-50%,-50%) scale(${backOut((lt - 1.8) / 0.3)})`, fontFamily: brand.font, fontWeight: 900, fontSize: 150, color: '#E04A2E', textShadow: '0 4px 0 #fff'}}>✕</div>; }}
+      </FlatMap>
+      <Sticker x={540} y={300} te="మంజీరా సరఫరా నిలిపివేశారు" en="MANJEERA SUPPLY STOPPED · DEC 2026" bg="#E04A2E" o={(lt - 2.0) / 0.4} rot={-2} size={44} />
+      <div style={{position: 'absolute', bottom: 150, left: 0, right: 0, textAlign: 'center', fontFamily: brand.font, fontWeight: 700, fontSize: 22, color: PAL.ink, opacity: e01((lt - 2.5) / 0.5)}}>As reported in the press, Dec 2026</div>
+    </AbsoluteFill>
+  )},
+  // "సింగూరు నుంచి కూడా జనవరి మొదటి వారంలో సరఫరా ఆగిపోయే అవకాశం ఉందని వాటర్ బోర్డ్ అధికారులు హెచ్చరించారు"
+  {from: T.cal, tr: 'flip', render: ({lt}) => {
+    const flip = e01((lt - 1.2) / 0.6);
     return (
       <AbsoluteFill>
         <Paper c="#F3E6CF" c2="#E0C08C" />
-        {mapOn < 1 && (
-          <div style={{position: 'absolute', left: 240, top: 560, width: 600, height: 640, opacity: 1 - mapOn, perspective: 1400}}>
-            <div style={{position: 'absolute', inset: 0, background: '#fff', borderRadius: 26, border: `6px solid ${PAL.ink}`, overflow: 'hidden'}}>
-              <div style={{height: 150, background: PAL.terra, color: '#fff', fontFamily: brand.font, fontWeight: 900, fontSize: 70, textAlign: 'center', lineHeight: '150px'}}>JAN 2027</div>
-              <div style={{textAlign: 'center', fontFamily: brand.font, fontWeight: 900, fontSize: 260, color: PAL.ink, lineHeight: '420px'}}>?</div>
-            </div>
-            {flip < 0.95 && <div style={{position: 'absolute', inset: 0, background: '#fff', borderRadius: 26, border: `6px solid ${PAL.ink}`, overflow: 'hidden', transformOrigin: '50% 0', transform: `rotateX(${flip * 100}deg)`}}>
-              <div style={{height: 150, background: PAL.ink, color: '#fff', fontFamily: brand.font, fontWeight: 900, fontSize: 70, textAlign: 'center', lineHeight: '150px'}}>DEC 2026</div>
-              <div style={{textAlign: 'center', fontFamily: brand.font, fontWeight: 900, fontSize: 260, color: PAL.ink, lineHeight: '420px'}}>16</div>
-            </div>}
-            <div style={{position: 'absolute', left: 300, top: 500, transform: `translate(-50%,-50%) rotate(-10deg) scale(${backOut((lt - 1.8) / 0.3)})`, border: '8px solid #E04A2E', color: '#E04A2E', fontFamily: TE, fontWeight: 900, fontSize: 46, padding: '6px 20px', borderRadius: 12, background: 'rgba(255,255,255,.9)', whiteSpace: 'nowrap', textAlign: 'center'}}>ఆగిపోయే అవకాశం<div style={{fontFamily: brand.font, fontSize: 22, letterSpacing: 2}}>SUPPLY MAY STOP</div></div>
+        <div style={{position: 'absolute', left: 240, top: 600, width: 600, height: 640, perspective: 1400}}>
+          <div style={{position: 'absolute', inset: 0, background: '#fff', borderRadius: 26, border: `6px solid ${PAL.ink}`, overflow: 'hidden'}}>
+            <div style={{height: 150, background: PAL.terra, color: '#fff', fontFamily: brand.font, fontWeight: 900, fontSize: 70, textAlign: 'center', lineHeight: '150px'}}>JAN 2027</div>
+            <div style={{textAlign: 'center', fontFamily: brand.font, fontWeight: 900, fontSize: 110, color: PAL.ink, lineHeight: '150px', marginTop: 40}}>WEEK 1</div>
+            <div style={{textAlign: 'center', fontFamily: TE, fontWeight: 900, fontSize: 56, color: PAL.ink}}>మొదటి వారం</div>
           </div>
-        )}
-        {mapOn > 0 && (
-          <AbsoluteFill style={{opacity: mapOn}}>
-            <FlatMap t={t} cam={{cx: 470, cy: 930, z: 1.3}} pipes={[{id: 'manjeera', p: 1, grey: true, o: 0.7}, {id: 'krishna', p: 1, o: 0.8}, {id: 'godavari', p: 1, w: lerp(16, 30, e01((lt - 4.5) / 0.8))}]} drops={[{id: 'godavari', n: 9, speed: 0.35}]}
-              stations={[{at: xy('yellampally'), te: 'గోదావరి', en: 'GODAVARI', o: 1, c: C.godavari}, {at: HYD, te: 'హైదరాబాద్', en: 'HYDERABAD', o: 1, big: true, dy: 40}, {at: xy('singur'), te: 'సింగూర్', en: 'SINGUR', o: 1, c: '#9A8F84', side: -1, dy: -70}]}>
-              {(map) => { const [x, y] = map(...xy('singur')); return <div style={{position: 'absolute', left: x, top: y, transform: `translate(-50%,-50%) scale(${backOut((lt - 4.4) / 0.3)})`, fontFamily: brand.font, fontWeight: 900, fontSize: 120, color: '#E04A2E'}}>✕</div>; }}
-            </FlatMap>
-            <Sticker x={540} y={1600} te="అందుకే గోదావరి నుంచి అదనపు నీళ్లు" en="SO: EXTRA WATER FROM THE GODAVARI" bg={C.godavari} o={(lt - 4.8) / 0.4} rot={-2} size={36} />
-          </AbsoluteFill>
-        )}
-        <Kinetic lt={lt} at={0.1} y={240} size={58} words={[{w: 'Water Board'}, {w: 'చెప్పిన'}, {w: 'ప్రకారం', hi: true}]} out={3.9} />
-        <Sub en="WATER BOARD, AS REPORTED · 16 DEC 2026" lt={lt} at={0.4} y={340} out={3.9} />
+          {flip < 0.95 && <div style={{position: 'absolute', inset: 0, background: '#fff', borderRadius: 26, border: `6px solid ${PAL.ink}`, overflow: 'hidden', transformOrigin: '50% 0', transform: `rotateX(${flip * 100}deg)`}}>
+            <div style={{height: 150, background: PAL.ink, color: '#fff', fontFamily: brand.font, fontWeight: 900, fontSize: 70, textAlign: 'center', lineHeight: '150px'}}>DEC</div>
+            <div style={{textAlign: 'center', fontFamily: brand.font, fontWeight: 900, fontSize: 200, color: PAL.ink, lineHeight: '420px'}}>2026</div>
+          </div>}
+          <div style={{position: 'absolute', left: 300, top: 560, transform: `translate(-50%,-50%) rotate(-10deg) scale(${backOut((lt - 4.0) / 0.3)})`, border: '8px solid #E04A2E', color: '#E04A2E', fontFamily: TE, fontWeight: 900, fontSize: 46, padding: '6px 20px', borderRadius: 12, background: 'rgba(255,255,255,.92)', whiteSpace: 'nowrap', textAlign: 'center'}}>సింగూరు: ఆగిపోయే అవకాశం<div style={{fontFamily: brand.font, fontSize: 22, letterSpacing: 2}}>SINGUR SUPPLY MAY STOP</div></div>
+        </div>
+        <Kinetic lt={lt} at={0.1} y={240} size={62} words={[{w: 'సింగూరు'}, {w: 'కూడా?', hi: true}]} step={0.4} />
+        <Sub en="WATER BOARD OFFICIALS' WARNING, AS REPORTED" lt={lt} at={4.6} y={1360} />
       </AbsoluteFill>
     );
   }},
+  // "అందుకే ఈ కొరతను భర్తీ చేయడానికి గోదావరి నుంచి అదనంగా నీటిని తీసుకురావడానికి ప్రయత్నిస్తున్నారు"
+  {from: T.extra, tr: 'slide', render: ({t, lt}) => (
+    <AbsoluteFill>
+      <Paper />
+      <FlatMap t={t} cam={{cx: 470, cy: 930, z: 1.3}} pipes={[{id: 'manjeera', p: 1, grey: true, o: 0.7}, {id: 'krishna', p: 1, o: 0.8}, {id: 'godavari', p: 1, w: lerp(16, 32, e01((lt - 2.2) / 1))}]} drops={[{id: 'godavari', n: Math.round(lerp(4, 10, e01((lt - 2.2) / 1))), speed: 0.35}]}
+        stations={[{at: xy('yellampally'), te: 'గోదావరి', en: 'GODAVARI', o: 1, c: C.godavari}, {at: HYD, te: 'హైదరాబాద్', en: 'HYDERABAD', o: 1, big: true, dy: 40}, {at: xy('singur'), te: 'సింగూర్', en: 'SINGUR', o: 1, c: '#9A8F84', side: -1, dy: -70}]}>
+        {(map) => { const [x, y] = map(...xy('singur')); return <div style={{position: 'absolute', left: x, top: y, transform: 'translate(-50%,-50%)', fontFamily: brand.font, fontWeight: 900, fontSize: 110, color: '#E04A2E'}}>✕</div>; }}
+      </FlatMap>
+      <Sticker x={540} y={300} te="గోదావరి నుంచి అదనపు నీళ్లు" en="EXTRA WATER FROM THE GODAVARI" bg={C.godavari} o={(lt - 2.0) / 0.4} rot={-2} size={42} />
+      <Sub en="TO MAKE UP THE SHORTFALL" lt={lt} at={0.4} y={1640} />
+    </AbsoluteFill>
+  )},
+  {from: T.days, tr: 'iris', at: [540, 700], render: (c) => <Days200 {...c} />},
   // close: Chukka in the glass, three possible sources
   {from: T.close, tr: 'iris', at: [540, 1100], render: ({t, lt}) => (
     <AbsoluteFill>
@@ -516,8 +696,8 @@ const SHOTS: ShotDef[] = [
         <ellipse cx={540} cy={1150} rx={206} ry={24} fill="#D8F6FF" />
         <Chukka x={540} y={1340} s={1.4} t={t} />
       </Ov>
-      {([['కృష్ణా?', 'KRISHNA', C.krishna, 1.0, 260, 560, -6], ['గోదావరి?', 'GODAVARI', C.godavari, 2.4, 820, 640, 5], ['100 ఏళ్ల చెరువు?', 'A 100-YEAR-OLD LAKE', C.lakes, 3.8, 540, 840, -2]] as const).map(([te, en, c, at, x, y, r]) => <Sticker key={en} x={x} y={y} te={te} en={en} bg={c} rot={r} o={(lt - at) / 0.35} />)}
-      <Kinetic lt={lt} at={0.1} y={240} size={58} words={[{w: 'మీ'}, {w: 'గ్లాసులో'}, {w: 'నీళ్ల'}, {w: 'వెనుక…', hi: true}]} />
+      {([['కృష్ణా?', 'KRISHNA', C.krishna, 3.6, 260, 560, -6], ['గోదావరి?', 'GODAVARI', C.godavari, 4.9, 820, 640, 5], ['వందేళ్ల జంట జలాశయాలు?', '100-YEAR-OLD TWIN LAKES', C.lakes, 6.6, 540, 840, -2]] as const).map(([te, en, c, at, x, y, r]) => <Sticker key={en} x={x} y={y} te={te} en={en} bg={c} rot={r} o={(lt - at) / 0.35} />)}
+      <Kinetic lt={lt} at={0.3} y={240} size={58} words={[{w: 'నల్లా'}, {w: 'తిప్పితే'}, {w: 'వచ్చే'}, {w: 'నీటి'}, {w: 'వెనుక…', hi: true}]} step={0.5} />
     </AbsoluteFill>
   )},
   // prompt + follow
@@ -529,9 +709,9 @@ const SHOTS: ShotDef[] = [
           <FlatMap t={t} cam={{cx: HYD[0] + 40, cy: HYD[1] + 282 / lerp(1.7, 1.2, e01(lt / 8)), z: lerp(1.7, 1.2, e01(lt / 8))}} pipes={ALL_PIPES.map((id) => ({id, p: 1}))} drops={ALL_PIPES.map((id) => ({id, n: 3, speed: 0.25}))} stations={[{at: HYD, te: 'మీ ఏరియా?', en: 'YOUR AREA?', o: 1, big: true}]} />
         </div>
       </div>
-      <Kinetic lt={lt} at={0.1} y={1100} size={72} color="#FFF6E4" words={[{w: 'మీ'}, {w: 'ఏరియా'}, {w: 'ఏది?', hi: true}, {w: '👇'}]} />
-      <div style={{position: 'absolute', top: 1230, left: 80, right: 80, textAlign: 'center', fontFamily: TE, fontWeight: 800, fontSize: 36, color: '#FFF6E4', lineHeight: 1.4, opacity: e01((lt - 0.8) / 0.4)}}>కామెంట్ చేయండి, మీ ఇంటికి ఏ నది నీళ్లు వస్తున్నాయో next video లో చెప్తాను!</div>
-      <div style={{position: 'absolute', bottom: 340, left: 0, right: 0, textAlign: 'center', opacity: e01((lt - 4) / 0.5)}}>
+      <Kinetic lt={lt} at={0.1} y={1090} size={58} color="#FFF6E4" words={[{w: 'మీరు'}, {w: 'ఏ'}, {w: 'ఏరియా', hi: true}, {w: 'లో'}, {w: 'ఉంటారు?'}, {w: '👇'}]} step={0.25} />
+      <div style={{position: 'absolute', top: 1200, left: 80, right: 80, textAlign: 'center', fontFamily: TE, fontWeight: 800, fontSize: 34, color: '#FFF6E4', lineHeight: 1.4, opacity: e01((lt - 2.0) / 0.4)}}>కామెంట్ చేయండి! మీ ఏరియా కి నీళ్లు ఏ ప్రాజెక్ట్ నుంచి వస్తున్నాయో తెలుసుకుందాం</div>
+      <div style={{position: 'absolute', bottom: 340, left: 0, right: 0, textAlign: 'center', opacity: e01((lt - 6.8) / 0.5)}}>
         <div style={{display: 'inline-block', background: '#fff', color: PAL.ink, borderRadius: 40, padding: '10px 34px', fontFamily: brand.font, fontWeight: 900, fontSize: 40}}>Indian State Stories</div>
         <div style={{marginTop: 14, fontFamily: brand.font, fontWeight: 800, fontSize: 40, color: '#FFF6E4'}}>Follow @indian.state.stories</div>
         <div style={{marginTop: 6, fontFamily: TE, fontWeight: 800, fontSize: 32, color: PAL.hi}}>ఒక రాష్ట్రం, ఒక కథ 🇮🇳</div>
@@ -561,6 +741,7 @@ export const HydWater: React.FC = () => {
   const t = f / fps;
   return (
     <AbsoluteFill style={{background: PAL.terraD, overflow: 'hidden'}}>
+      <Audio src={staticFile('hydwater/narration.m4a')} />
       {SHOTS.map((s, i) => {
         const tr = s.tr ?? 'cut', xf = tr === 'cut' ? 0 : XF;
         const end = i + 1 < SHOTS.length ? SHOTS[i + 1].from : T.out + 1;

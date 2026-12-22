@@ -86,3 +86,20 @@ Look: flat "water metro map" (no satellite), a water-drop guide "Chukka", kineti
 15. వాటర్ బోర్డ్ ప్రకారం, జూన్ 2027 వర్షాలు వచ్చే వరకు… అంటే వచ్చే 200 రోజులు చాలా కీలకం.
 16. అంటే, మీ నల్లా తిప్పితే వచ్చే నీటి వెనక… కృష్ణా ఉండొచ్చు, గోదావరి ఉండొచ్చు, లేదా వందేళ్ల పాత జలాశయం ఉండొచ్చు.
 17. మీరు హైదరాబాద్ లో ఏ ఏరియా లో ఉంటారు? కామెంట్ చేయండి. మీ ఏరియా కి నీళ్లు ఎక్కడ నుంచి వస్తున్నాయో చెప్తాను. Follow Indian State Stories. ఒక రాష్ట్రం, ఒక కథ.
+
+## Storyline v7: built on hook 1 ("3 days ago, Manjeera stopped")
+
+| # | Beat | What it says | Visual (existing scene reused unless marked NEW) |
+|---|---|---|---|
+| 1 | Hook: the news | 3 days ago Manjeera supply to Hyderabad stopped; Singur may stop in January | NEW: dry Manjeera bed, "3 రోజుల క్రితం" stamp, metro line greys out with ✕ |
+| 2 | The question | So where does our tap water come from? | River-to-tap with 186 km flowing on the river |
+| 3 | Rewind 100 years | Twin lakes: Osman Sagar, Himayat Sagar | Lakes map + satellite photo cards |
+| 4 | Why they were built | 1908 Musi flood; dams 1920 / 1927; the city's lifeline | Flood sweeping houses, dam rises, postcard + heartbeat line |
+| 5 | City grows | More people, more need | Then/now split |
+| 6 | Big river 1: Krishna | Nagarjuna Sagar → Akkampally → pipeline → city, ~270 MGD | Map, see-through pipeline, pumps uphill |
+| 7 | Big river 2: Godavari | Yellampally, ~186 km, ~160 MGD | Map, pipeline with km counter |
+| 8 | Share | Two rivers ≈ three-quarters; rest from Singur, Manjeera, twin lakes; ~560 MGD | Glass ¾, water-metro map, four tanks |
+| 9 | Back to the news | Low rain → levels fell; 100 → 40 MGD by 16 Dec; Manjeera stopped; Singur may stop first week of Jan | Dry reservoir, gauge, grey ✕ map, Jan calendar |
+| 10 | The fix | Extra Godavari water; next 200 days crucial (till June 2027 rains) | Godavari line thickens, 200-day countdown |
+| 11 | Close | Behind your tap: Krishna, Godavari or a 100-year-old lake | Glass with three stickers |
+| 12 | CTA | Which area are you in? Comment; follow | End card |

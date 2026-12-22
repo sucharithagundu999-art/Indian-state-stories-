@@ -20,7 +20,7 @@ export const Bubble: React.FC<{x: number; y: number; text: string; o: number; ta
 };
 
 // ---------- 1. bus from Hyderabad to grandma's village ----------
-const Charminar: React.FC<{x: number; y: number; s?: number; c?: string}> = ({x, y, s = 1, c = '#C9A27A'}) => (
+export const Charminar: React.FC<{x: number; y: number; s?: number; c?: string}> = ({x, y, s = 1, c = '#C9A27A'}) => (
   <g transform={`translate(${x} ${y}) scale(${s})`} fill={c}>
     <rect x={-120} y={-170} width={240} height={170} />
     <path d="M-60 0 L-60 -90 Q0 -150 60 -90 L60 0 Z" fill="#8A6A4A" />

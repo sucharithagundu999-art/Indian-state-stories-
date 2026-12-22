@@ -17,6 +17,7 @@ import {Bhagiratha, BH_FRAMES, BH_FPS} from './bhagiratha/Bhagiratha';
 import {KrishnaEarth, KR_FRAMES, KR_FPS} from './krishna/KrishnaEarth';
 import {IntroPost} from './post/IntroPost';
 import {SangamEarth, SG_FRAMES, SG_FPS} from './sangam/SangamEarth';
+import {HydWater, HW_FRAMES, HW_FPS} from './hydwater/HydWater';
 export const Root: React.FC = () => (
   <>
     <Composition id="BrandDemo" component={Demo} durationInFrames={210} fps={30} width={1080} height={1920} />
@@ -35,6 +36,7 @@ export const Root: React.FC = () => (
     <Composition id="Monument3D" component={Monument3D} durationInFrames={240} fps={30} width={1080} height={1920} />
     <Composition id="KrishnaEarth" component={KrishnaEarth} durationInFrames={KR_FRAMES} fps={KR_FPS} width={1080} height={1920} />
     <Composition id="SangamEarth" component={SangamEarth} durationInFrames={SG_FRAMES} fps={SG_FPS} width={1080} height={1920} />
+    <Composition id="HydWater" component={HydWater} durationInFrames={HW_FRAMES} fps={HW_FPS} width={1080} height={1920} />
     <Composition id="IntroPost" component={IntroPost} durationInFrames={1} fps={30} width={1080} height={1350} />
   </>
 );

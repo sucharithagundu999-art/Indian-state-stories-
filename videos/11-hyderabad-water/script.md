@@ -127,3 +127,13 @@ Look: flat "water metro map" (no satellite), a water-drop guide "Chukka", kineti
 19. అంటే, మీ నల్లా తిప్పితే వచ్చే ప్రతి చుక్క వెనక… కృష్ణా ఉండొచ్చు, గోదావరి ఉండొచ్చు, లేదా వందేళ్ల చరిత్ర ఉన్న మన జంట జలాశయాలు ఉండొచ్చు.
 20. మీరు హైదరాబాద్ లో ఏ ఏరియా లో ఉంటారు? కామెంట్ చేయండి. మీ ఏరియా కి నీళ్లు ఎక్కడ నుంచి వస్తున్నాయో చెప్తాను.
 21. Follow Indian State Stories. ఒక రాష్ట్రం, ఒక కథ.
+
+## Narration v8 (user's own 9-scene script, 23 Dec 2026) — review notes
+
+Fix before recording:
+- Scene 1 "మూడు రోజుల క్రితం" clashes with Scene 7 "డిసెంబర్ 18న" (18 Dec is 5 days before 23 Dec). Use "డిసెంబర్ 18న" or "ఈ వారంలోనే".
+- Scene 1 / Scene 7 Singur: the user's own date note says 27–30 Dec or first week of Jan. Say "ఈ నెలాఖరు లేదా జనవరి మొదటి వారంలో".
+- Scene 8 "అదనంగా రోజుకు 40 MGD గోదావరి నుంచి": source needed (earlier sources only say extra Godavari water is being drawn).
+- Scene 8 visual "Mallanna Sagar": Godavari Phase II/III from Mallanna Sagar is a planned/under-way project, not today's source. Keep the visual to Yellampally unless a source says otherwise.
+- Length: about 3:10–3:30 at normal pace; target is under 3:00. Suggested trims: Scene 1 line 4 + "ఈ రోజు తెలుసుకుందాం", Scene 3 line 4, Scene 4 "ఒక్కసారి ఊహించండి" line, Scene 9 line 2.
+Checked and fine: 1908 flood, 1920/1927, Akkampally Balancing Reservoir, ~270/~160/~560 MGD, ~186 km, ¾, 100 → 40 MGD by mid-Dec, Manjeera stopped 18 Dec (user source), 200 days to the 2027 monsoon.

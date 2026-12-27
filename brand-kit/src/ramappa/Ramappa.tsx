@@ -251,6 +251,28 @@ const Engineering: React.FC<Ctx> = ({t, lt}) => (
   </AbsoluteFill>
 );
 
+// sculptors at work (generic silhouettes): one hammers a chisel into a stone block, chips fly
+const Sculptor: React.FC<{x: number; y: number; t: number; s?: number; flip?: boolean; ph?: number}> = ({x, y, t, s = 1, flip, ph = 0}) => {
+  const sw = Math.max(0, Math.sin(t * 7 + ph)), hit = sw > 0.95;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${flip ? -s : s} ${s})`}>
+      <rect x={60} y={-90} width={120} height={90} fill={PAL.stone} stroke={PAL.ink} strokeWidth={4} />
+      <path d="M80 -90 Q120 -130 160 -90" fill={PAL.stoneL} stroke={PAL.ink} strokeWidth={4} />
+      <g fill={PAL.ink}>
+        <circle cx={-10} cy={-150} r={22} />
+        <path d="M-34 -124 Q-10 -134 14 -124 L24 -40 L-40 -40 Z" />
+        <path d="M-30 -40 L-44 0 L-26 0 L-12 -40 Z M4 -40 L18 0 L36 0 L20 -40 Z" />
+        {/* chisel arm */}
+        <path d="M8 -112 L54 -84 L58 -92 L12 -122 Z" />
+        <rect x={52} y={-96} width={26} height={7} transform="rotate(30 52 -96)" />
+        {/* hammer arm swings */}
+        <g transform={`rotate(${-50 + 60 * sw} 0 -116)`}><path d="M-4 -118 L40 -150 L46 -142 L4 -110 Z" /><rect x={36} y={-168} width={22} height={34} rx={4} /></g>
+      </g>
+      {hit && Array.from({length: 6}).map((_, i) => <circle key={i} cx={70 + rnd(i, 3) * 30} cy={-100 - rnd(i, 5) * 40} r={4} fill={PAL.stoneL} />)}
+    </g>
+  );
+};
+
 // the temple rises in 1213 AD
 const Build: React.FC<Ctx & {dur: number}> = ({t, lt, dur}) => {
   const b = e01(lt / (dur - 0.6));
@@ -262,8 +284,10 @@ const Build: React.FC<Ctx & {dur: number}> = ({t, lt, dur}) => {
         {/* earthen ramp and blocks being hauled up while it is built */}
         {b < 0.6 && <g opacity={1 - e01((b - 0.5) / 0.1)}><path d="M-40 1310 L260 1180 L300 1180 L20 1310Z" fill="#B08A5E" opacity={0.8} />{[0, 1, 2].map((k) => { const p = ((t * 0.35 + k / 3) % 1); return <rect key={k} x={lerp(-20, 250, p) - 24} y={lerp(1300, 1170, p) - 30} width={48} height={30} fill={PAL.stoneD} stroke={PAL.ink} strokeWidth={2} />; })}</g>}
         <g transform={`translate(540 1100) scale(${lerp(0.92, 1, b)}) translate(-540 -1100)`}><Temple t={t} b={b} /></g>
+        {lt > 3.0 && <g opacity={e01((lt - 3.0) / 0.4)}><Sculptor x={150} y={1480} t={t} s={1.1} /><Sculptor x={930} y={1490} t={t} s={1.1} flip ph={1.7} /></g>}
         {b > 0.58 && b < 0.95 && (() => { const i = Math.min(6, Math.floor(((b - 0.58) / 0.36) * 7)); const tr = TOWER[i]; return <g><rect x={760 - 40} y={tr.y0 - 70 - Math.abs(Math.sin(t * 6)) * 20} width={80} height={30} fill={PAL.light} stroke={PAL.ink} strokeWidth={3} /><path d={`M760 ${tr.y0 - 40} L760 ${tr.y0 - 300}`} stroke={PAL.ink} strokeWidth={3} strokeDasharray="8 8" /></g>; })()}
       </Svg>
+      <Sticker x={540} y={1720} te="శిల్పులు" en="SCULPTORS" bg={PAL.brick} o={(lt - 3.5) / 0.35} rot={-3} size={58} />
       <div style={{position: 'absolute', top: 170, left: 0, right: 0, textAlign: 'center'}}>
         <div style={{display: 'inline-block', fontFamily: brand.font, fontWeight: 900, fontSize: 170, color: PAL.ink, transform: `scale(${backOut((lt - 0.2) / 0.4)})`, textShadow: `6px 6px 0 ${PAL.hi}`}}>{yr} <span style={{fontSize: 80}}>AD</span></div>
       </div>
@@ -363,6 +387,36 @@ const Weight: React.FC<Ctx> = ({t, lt}) => {
   );
 };
 
+// close-up: light bricks being laid one by one on the tower, the camera pushing in
+const LayBricks: React.FC<Ctx> = ({t, lt}) => {
+  const BW = 170, BH = 66, COURSE = 1010, N = 7;
+  const z = lerp(0.8, 1.12, e01(lt / 0.9)) + 0.04 * lt;
+  return (
+    <AbsoluteFill>
+      <Svg>
+        <defs><linearGradient id="rm-lsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F4B865" /><stop offset="1" stopColor="#FFF0CF" /></linearGradient></defs>
+        <rect width={W} height={H} fill="url(#rm-lsky)" />
+      </Svg>
+      <Svg style={{filter: 'blur(5px)'}}><g transform={`translate(540 760) scale(${2.4 + 0.3 * lt}) translate(-760 -560)`}><Ground t={t} /><Temple t={t} /></g></Svg>
+      <Svg>
+        <g transform={`translate(540 1000) scale(${z}) translate(-540 -1000)`}>
+          {/* the wall already built: light bricks with mortar joints */}
+          <rect x={-600} y={COURSE + BH} width={2300} height={2400} fill="#D9C7A8" />
+          {Array.from({length: 20}).map((_, r) => Array.from({length: 14}).map((_, c) => { const x = -600 + c * (BW + 10) + (r % 2 ? (BW + 10) / 2 : 0), y = COURSE + BH + 8 + r * (BH + 8); return <g key={`${r}-${c}`}><rect x={x} y={y} width={BW} height={BH} fill={PAL.light} stroke={PAL.lightD} strokeWidth={3} />{Array.from({length: 5}).map((_, k) => <circle key={k} cx={x + 14 + rnd(r * 31 + c * 7 + k, 3) * (BW - 28)} cy={y + 10 + rnd(r * 17 + c * 5 + k, 5) * (BH - 20)} r={2 + rnd(k + c, 7) * 3} fill={PAL.lightD} />)}</g>; }))}
+          {/* the new course: each brick lowers and settles, with a puff of dust */}
+          {Array.from({length: N}).map((_, i) => { const at = 0.35 + i * 0.3, u = (lt - at) / 0.35; if (u <= 0) return null; const k = backOut(u); const x = -10 + i * (BW + 10) + (BW + 10) / 2, y = lerp(COURSE - 420, COURSE, k); const puff = u > 1 && u < 2.2 ? (u - 1) / 1.2 : 0; return <g key={i}>
+            <g transform={`rotate(${(1 - cl(u)) * (i % 2 ? 6 : -6)} ${x + BW / 2} ${y + BH / 2})`}><rect x={x} y={y} width={BW} height={BH} fill={PAL.light} stroke={PAL.ink} strokeWidth={4} />{Array.from({length: 7}).map((_, k2) => <circle key={k2} cx={x + 14 + rnd(i * 9 + k2, 3) * (BW - 28)} cy={y + 10 + rnd(i * 13 + k2, 5) * (BH - 20)} r={2.5 + rnd(k2, 7) * 3} fill={PAL.lightD} />)}</g>
+            {puff > 0 && [-1, 1].map((d) => <circle key={d} cx={x + BW / 2 + d * (BW / 2 + 20 * puff)} cy={COURSE + BH - 6} r={10 + 26 * puff} fill="#E9DCC4" opacity={0.8 * (1 - puff)} />)}
+          </g>; })}
+          {/* mortar line under the new course */}
+          <rect x={-300} y={COURSE + BH} width={1700} height={8} fill="#BFAF92" />
+        </g>
+      </Svg>
+      <Sticker x={540} y={330} te="తేలికపాటి ఇటుకలు" bg={PAL.gold} fg={PAL.ink} o={(lt - 0.5) / 0.35} rot={-2} size={60} />
+    </AbsoluteFill>
+  );
+};
+
 // a construction drawing: stone below, light bricks above
 const Blueprint: React.FC<Ctx> = ({t, lt}) => {
   const d = e01(lt / 2.2);
@@ -421,7 +475,7 @@ const EndCard: React.FC<Ctx> = ({t, lt}) => (
 );
 
 // ---------- timeline (script timings) ----------
-const T = {intro: 0, eng: 13.6, map: 18.1, build: 23.6, zoom: 30.2, pores: 41.0, density: 45.0, again: 49.5, why: 54.3, weight: 59.6, blue: 71.4, dusk: 77.0, end: 98.2, out: 106.4};
+const T = {intro: 0, eng: 13.6, map: 18.1, build: 23.6, zoom: 30.2, pores: 41.0, density: 45.0, again: 49.5, why: 54.3, weight: 59.6, lay: 68.6, blue: 71.4, dusk: 77.0, end: 98.2, out: 106.4};
 type Tr = 'cut' | 'iris' | 'slide' | 'wipe' | 'fade';
 type Shot = {from: number; tr?: Tr; at?: [number, number]; render: (c: Ctx) => React.ReactNode};
 const SHOTS: Shot[] = [
@@ -435,6 +489,7 @@ const SHOTS: Shot[] = [
   {from: T.again, tr: 'wipe', render: (c) => <BrickTank {...c} mode="again" />},
   {from: T.why, tr: 'fade', render: (c) => <Why {...c} />},
   {from: T.weight, tr: 'slide', render: (c) => <Weight {...c} />},
+  {from: T.lay, tr: 'iris', at: [760, 640], render: (c) => <LayBricks {...c} />},
   {from: T.blue, tr: 'iris', at: [540, 900], render: (c) => <Blueprint {...c} />},
   {from: T.dusk, tr: 'fade', render: (c) => <Dusk {...c} unescoAt={9.3} thinkAt={17.2} />},
   {from: T.end, tr: 'slide', render: (c) => <EndCard {...c} />},

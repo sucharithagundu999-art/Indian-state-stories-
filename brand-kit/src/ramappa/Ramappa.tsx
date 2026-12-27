@@ -260,9 +260,8 @@ const Engineering: React.FC<Ctx> = ({t, lt}) => (
         <path d="M-260 220 A 300 300 0 0 1 260 220" strokeDasharray="900" strokeDashoffset={900 * (1 - e01((lt - 0.8) / 1.2))} stroke={PAL.hi} />
       </g>
     </Svg>
-    <Kinetic lt={lt} at={0.1} y={330} size={64} color="#FFF6E4" words={[{w: 'ఇది'}, {w: 'మాయ'}, {w: 'కాదు…'}]} step={0.3} />
-    <Kinetic lt={lt} at={1.2} y={470} size={80} color="#FFF6E4" words={[{w: 'కాకతీయుల'}, {w: 'ENGINEERING', hi: true}]} step={0.4} />
-    <Sub en="NOT MAGIC: KAKATIYA ENGINEERING" lt={lt} at={1.6} y={680} color="#FFF6E4" />
+    <Kinetic lt={lt} at={0.1} y={110} size={54} color="#FFF6E4" words={[{w: 'ఇది'}, {w: 'మాయ'}, {w: 'కాదు…'}]} step={0.3} />
+    <Kinetic lt={lt} at={1.2} y={200} size={70} color="#FFF6E4" words={[{w: 'కాకతీయుల'}, {w: 'ENGINEERING', hi: true}]} step={0.4} />
   </AbsoluteFill>
 );
 
@@ -315,22 +314,21 @@ const Build: React.FC<Ctx & {dur: number}> = ({t, lt, dur}) => {
 
 // camera into the tower; then the x-ray of its bricks
 const TowerZoom: React.FC<Ctx & {xrayAt: number}> = ({t, lt, xrayAt}) => {
-  const z = lerp(1, 2.4, e01((lt - 0.6) / 2.6)), fx = lerp(540, 760, e01((lt - 0.6) / 2.6)), fy = lerp(1100, 700, e01((lt - 0.6) / 2.6));
+  const z = lerp(1, 1.7, e01((lt - 0.6) / 2.6)), fx = lerp(540, 760, e01((lt - 0.6) / 2.6)), fy = lerp(1100, 600, e01((lt - 0.6) / 2.6));
   const xr = e01((lt - xrayAt) / 0.8);
   return (
     <AbsoluteFill>
       <Svg>
         <Ground t={t} />
-        <g transform={`translate(540 ${lerp(1100, 1000, e01((lt - 0.6) / 2.6))}) scale(${z}) translate(${-fx} ${-fy})`}>
+        <g transform={`translate(540 ${lerp(1100, 1020, e01((lt - 0.6) / 2.6))}) scale(${z}) translate(${-fx} ${-fy})`}>
           <Temple t={t} xray={xr} />
           {lt > 0.8 && lt < xrayAt + 0.5 && <rect x={760 - 190} y={TOWER[6].y0 - 120} width={380} height={900 - TOWER[6].y0 + 130} rx={20} fill="none" stroke={PAL.hi} strokeWidth={6 / z} strokeDasharray={`${20 / z} ${14 / z}`} opacity={e01((lt - 0.8) / 0.4)} />}
         </g>
         {xr > 0 && <rect width={W} height={H} fill={PAL.greenD} opacity={0.35 * xr} />}
       </Svg>
       <Kinetic lt={lt} at={0.2} y={150} size={62} words={[{w: 'ఈ'}, {w: 'గుడి'}, {w: 'పైన'}, {w: 'ఉన్న'}, {w: 'గోపురం', hi: true}]} step={0.3} out={3.6} />
-      <Sub en="LOOK AT THE TOWER ABOVE THE SANCTUM" lt={lt} at={1} y={350} />
-      <Sticker x={540} y={260} te="తేలికపాటి ఇటుకలు" en="LIGHTWEIGHT POROUS BRICKS" bg={PAL.gold} fg={PAL.ink} o={(lt - xrayAt - 0.4) / 0.4} rot={-2} size={56} />
-      <Sticker x={540} y={1680} te="సాధారణ ఇటుకలు కాదు!" en="NOT ORDINARY BRICKS" bg={PAL.brick} o={(lt - 3.8) / 0.4} rot={3} />
+      <Sticker x={540} y={200} te="తేలికపాటి ఇటుకలు" en="LIGHTWEIGHT POROUS BRICKS" bg={PAL.gold} fg={PAL.ink} o={(lt - xrayAt - 0.4) / 0.4} rot={-2} size={56} />
+      <Sticker x={540} y={200} te="సాధారణ ఇటుకలు కాదు!" en="NOT ORDINARY BRICKS" bg={PAL.brick} o={Math.min((lt - 3.8) / 0.4, (xrayAt + 0.3 - lt) / 0.3)} rot={3} />
     </AbsoluteFill>
   );
 };
@@ -340,7 +338,7 @@ const Pores: React.FC<Ctx> = ({t, lt}) => {
   const m = e01((lt - 0.8) / 0.8), mx = lerp(700, 560, m), my = lerp(1300, 1040, m), R = lerp(60, 330, m);
   return (
     <AbsoluteFill>
-      <Svg style={{filter: 'blur(6px)'}}><Ground t={t} /><g transform="translate(540 1100) scale(1.3) translate(-540 -1100)"><Temple t={t} /></g></Svg>
+      <Svg style={{filter: 'blur(6px)'}}><Ground t={t} /><g transform="translate(0 420) translate(540 1100) scale(1.3) translate(-540 -1100)"><Temple t={t} /></g></Svg>
       <Svg>
         <defs><clipPath id="rm-mag"><circle cx={mx} cy={my} r={R} /></clipPath></defs>
         <Brick x={540} y={1300} w={720} h={250} light pores rot={-3} />
@@ -387,8 +385,8 @@ const Density: React.FC<Ctx> = ({lt}) => {
 const Why: React.FC<Ctx> = ({t, lt}) => (
   <AbsoluteFill>
     <Svg><Ground t={t} /><g transform="translate(540 1100) scale(0.9) translate(-540 -1100)" opacity={0.95}><Temple t={t} /></g><rect width={W} height={H} fill={PAL.greenD} opacity={0.45} /></Svg>
-    <Kinetic lt={lt} at={0.1} y={260} size={66} color="#FFF6E4" words={[{w: '800 ఏళ్ల'}, {w: 'క్రితమే'}, {w: 'ఎందుకు?', hi: true}]} step={0.35} />
-    <div style={{position: 'absolute', left: 0, right: 0, top: 700, textAlign: 'center', fontFamily: brand.font, fontWeight: 900, fontSize: 300, color: PAL.hi, textShadow: `10px 10px 0 ${PAL.ink}`, transform: `scale(${backOut((lt - 0.5) / 0.4)}) rotate(${Math.sin(t * 2) * 5}deg)`}}>?</div>
+    <Kinetic lt={lt} at={0.1} y={190} size={66} color="#FFF6E4" words={[{w: '800 ఏళ్ల'}, {w: 'క్రితమే'}, {w: 'ఎందుకు?', hi: true}]} step={0.35} />
+    <div style={{position: 'absolute', left: 40, width: 440, top: 380, textAlign: 'center', fontFamily: brand.font, fontWeight: 900, fontSize: 300, color: PAL.hi, textShadow: `10px 10px 0 ${PAL.ink}`, transform: `scale(${backOut((lt - 0.5) / 0.4)}) rotate(${Math.sin(t * 2) * 5}deg)`}}>?</div>
     <Sticker x={540} y={1500} te="సింపుల్!" en="SIMPLE!" bg={PAL.gold} fg={PAL.ink} o={(lt - 4.6) / 0.35} rot={-4} size={64} />
   </AbsoluteFill>
 );
@@ -430,7 +428,7 @@ const LayBricks: React.FC<Ctx> = ({t, lt}) => {
         <defs><linearGradient id="rm-lsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F4B865" /><stop offset="1" stopColor="#FFF0CF" /></linearGradient></defs>
         <rect width={W} height={H} fill="url(#rm-lsky)" />
       </Svg>
-      <Svg style={{filter: 'blur(5px)'}}><g transform={`translate(540 760) scale(${2.4 + 0.3 * lt}) translate(-760 -560)`}><Ground t={t} /><Temple t={t} /></g></Svg>
+      <Svg style={{filter: 'blur(5px)'}}><g transform={`translate(540 1150) scale(${2.4 + 0.1 * lt}) translate(-760 -560)`}><Ground t={t} /><Temple t={t} /></g></Svg>
       <Svg>
         <g transform={`translate(540 1000) scale(${z}) translate(-540 -1000)`}>
           {/* the wall already built: light bricks with mortar joints */}
@@ -458,9 +456,9 @@ const Blueprint: React.FC<Ctx> = ({t, lt}) => {
       <Svg>
         <Ground t={t} />
         <g transform="translate(540 1050) scale(0.95) translate(-540 -1100)"><Temple t={t} xray={0.6 * d} /></g>
-        {[[760, 640, 900, 560], [380, 1060, 300, 1400], [540, 1290, 800, 1400]].map(([x1, y1, x2, y2], i) => <g key={i} opacity={e01((lt - 1 - i * 0.8) / 0.4)}><circle cx={x1} cy={y1} r={12} fill={PAL.hi} /><path d={`M${x1} ${y1} L${x2} ${y2}`} stroke={PAL.hi} strokeWidth={4} /></g>)}
+        {[[700, 600, 470, 520], [380, 1060, 300, 1400], [540, 1290, 800, 1400]].map(([x1, y1, x2, y2], i) => <g key={i} opacity={e01((lt - 1 - i * 0.8) / 0.4)}><circle cx={x1} cy={y1} r={12} fill={PAL.hi} /><path d={`M${x1} ${y1} L${x2} ${y2}`} stroke={PAL.hi} strokeWidth={4} /></g>)}
       </Svg>
-      <Sticker x={860} y={500} te="తేలికపాటి ఇటుక గోపురం" en="LIGHT-BRICK TOWER" bg={PAL.gold} fg={PAL.ink} o={(lt - 1.2) / 0.4} rot={2} size={34} />
+      <Sticker x={280} y={500} te="తేలికపాటి ఇటుక గోపురం" en="LIGHT-BRICK TOWER" bg={PAL.gold} fg={PAL.ink} o={(lt - 1.2) / 0.4} rot={2} size={34} />
       <Sticker x={300} y={1440} te="రాతి స్తంభాలు, గోడలు" en="STONE PILLARS & WALLS" bg={PAL.stoneD} o={(lt - 2.0) / 0.4} rot={-3} size={34} />
       <Sticker x={800} y={1440} te="ఎత్తైన వేదిక" en="RAISED PLATFORM" bg={PAL.stoneD} o={(lt - 2.8) / 0.4} rot={3} size={34} />
       <Kinetic lt={lt} at={0.2} y={1610} size={56} color="#FFF6E4" words={[{w: 'అందం'}, {w: 'మాత్రమే'}, {w: 'కాదు…'}]} step={0.3} />
@@ -483,9 +481,9 @@ const Dusk: React.FC<Ctx & {unescoAt: number; thinkAt: number}> = ({t, lt, unesc
         </g>
         {Array.from({length: 16}).map((_, i) => { const x = (rnd(i, 3) * W + Math.sin(t * 0.7 + i) * 40), y = 600 + rnd(i, 5) * 700 + Math.cos(t * 0.9 + i) * 30; return <circle key={i} cx={x} cy={y} r={4} fill="#FFE98A" opacity={0.5 + 0.5 * Math.sin(t * 3 + i)} />; })}
       </Svg>
-      <Kinetic lt={lt} at={0.2} y={180} size={62} color="#FFF6E4" words={[{w: 'ఇది'}, {w: 'కేవలం'}, {w: 'ఒక'}, {w: 'గుడి'}, {w: 'కాదు…', hi: true}]} step={0.3} out={unescoAt - 0.3} />
-      <Kinetic lt={lt} at={2.2} y={360} size={44} color="#FFF6E4" words={[{w: 'ఆలోచన'}, {w: '·'}, {w: 'శాస్త్రం'}, {w: '·'}, {w: 'కళ', hi: true}]} step={0.3} out={unescoAt - 0.3} />
-      {u > 0 && <div style={{position: 'absolute', left: 540, top: 470, transform: `translate(-50%,-50%) scale(${u}) rotate(${sp}deg)`, width: 470, height: 470, borderRadius: '50%', background: '#FFF6E4', border: `12px solid ${PAL.gold}`, boxShadow: '0 0 0 8px #fff, 0 20px 40px rgba(0,0,0,.4)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center'}}>
+      <Kinetic lt={lt} at={0.2} y={140} size={62} color="#FFF6E4" words={[{w: 'ఇది'}, {w: 'కేవలం'}, {w: 'ఒక'}, {w: 'గుడి'}, {w: 'కాదు…', hi: true}]} step={0.3} out={unescoAt - 0.3} />
+      <Kinetic lt={lt} at={2.2} y={250} size={44} color="#FFF6E4" words={[{w: 'ఆలోచన'}, {w: '·'}, {w: 'శాస్త్రం'}, {w: '·'}, {w: 'కళ', hi: true}]} step={0.3} out={unescoAt - 0.3} />
+      {u > 0 && <div style={{position: 'absolute', left: 270, top: 560, transform: `translate(-50%,-50%) scale(${0.85 * u}) rotate(${sp}deg)`, width: 470, height: 470, borderRadius: '50%', background: '#FFF6E4', border: `12px solid ${PAL.gold}`, boxShadow: '0 0 0 8px #fff, 0 20px 40px rgba(0,0,0,.4)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center'}}>
         <div style={{fontFamily: brand.font, fontWeight: 900, fontSize: 44, color: PAL.ink, letterSpacing: 2}}>UNESCO</div>
         <div style={{fontFamily: brand.font, fontWeight: 900, fontSize: 26, color: PAL.ink, letterSpacing: 3}}>WORLD HERITAGE SITE</div>
         <div style={{fontFamily: brand.font, fontWeight: 900, fontSize: 110, color: PAL.brick, lineHeight: 1}}>2021</div>

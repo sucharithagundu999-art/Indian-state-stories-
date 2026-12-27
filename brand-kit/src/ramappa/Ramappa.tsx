@@ -105,18 +105,11 @@ const BrickTank: React.FC<Ctx & {mode: 'intro' | 'again'}> = ({t, lt, mode}) => 
         </Tank>
       </Svg>
       {mode === 'intro' && <>
-        <Kinetic lt={lt} at={0.1} y={170} size={66} words={[{w: 'ఒక'}, {w: 'ఇటుక', hi: true}, {w: 'నీళ్లలో'}, {w: 'వేస్తే'}, {w: 'ఏమవుతుంది?'}]} step={0.25} out={4.1} />
         <Sticker x={380} y={1790} te="మునిగిపోతుంది!" en="IT SINKS" bg={PAL.brick} o={(lt - 2.7) / 0.35} rot={-4} />
-        <Kinetic lt={lt} at={4.3} y={170} size={60} words={[{w: 'కానీ'}, {w: '800 ఏళ్ల', hi: true}, {w: 'క్రితం'}, {w: 'కట్టిన'}, {w: 'ఒక'}, {w: 'గుడిలో…'}]} step={0.25} out={10.1} />
         <Sticker x={720} y={1790} te="తేలుతుంది!" en="IT FLOATS" bg={PAL.gold} fg={PAL.ink} o={(lt - 8.4) / 0.35} rot={4} size={56} />
-        <Kinetic lt={lt} at={10.3} y={180} size={80} words={[{w: 'ఎలా'}, {w: 'సాధ్యం?', hi: true}]} step={0.3} />
         {lt > 10.1 && [[200, 520, -12], [880, 560, 14], [540, 430, 0]].map(([x, y, r], i) => <div key={i} style={{position: 'absolute', left: x, top: y, transform: `translate(-50%,-50%) rotate(${r + Math.sin(t * 3 + i) * 6}deg) scale(${backOut((lt - 10.3 - i * 0.15) / 0.3)})`, fontFamily: brand.font, fontWeight: 900, fontSize: 150, color: PAL.hi, textShadow: `6px 6px 0 ${PAL.ink}`}}>?</div>)}
-        <div style={{position: 'absolute', left: 260, top: 1720, fontFamily: brand.font, fontWeight: 800, fontSize: 26, color: '#FFF6E4', letterSpacing: 2, opacity: e01((lt - 3.0) / 0.4)}}>ORDINARY BRICK</div>
-        <div style={{position: 'absolute', left: 560, top: 1000, fontFamily: brand.font, fontWeight: 800, fontSize: 26, color: '#FFF6E4', letterSpacing: 2, opacity: e01((lt - 8.8) / 0.4)}}>RAMAPPA-STYLE BRICK</div>
       </>}
       {mode === 'again' && <>
-        <Kinetic lt={lt} at={0.1} y={180} size={64} words={[{w: 'అందుకే'}, {w: 'నీళ్లలో'}, {w: 'వేస్తే…'}, {w: 'తేలుతుంది!', hi: true}]} step={0.35} />
-        <Sub en="LIGHTER THAN THE WATER IT PUSHES AWAY" lt={lt} at={1.4} y={1780} color="#FFF6E4" />
       </>}
     </AbsoluteFill>
   );
@@ -234,10 +227,8 @@ const MapScene: React.FC<Ctx> = ({t, lt}) => {
       <AbsoluteFill style={{opacity: sat1}}><Img src={staticFile('ramappa/sat-z11.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${satZ})`}} /></AbsoluteFill>
       <AbsoluteFill style={{opacity: sat2}}><Img src={staticFile('ramappa/sat-z14.jpg')} style={{width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${lerp(1.25, 1, e01((lt - 3.3) / 1.2))})`}} /></AbsoluteFill>
       {sat1 > 0 && <Svg><g transform="translate(540 960)" opacity={sat1}><circle r={46 + 14 * Math.sin(t * 5)} fill="none" stroke={PAL.hi} strokeWidth={6} /><path d="M0 0 C-30 -40 -34 -64 0 -84 C34 -64 30 -40 0 0Z" fill={PAL.brick} stroke="#fff" strokeWidth={5} transform="translate(0 -40)" /></g></Svg>}
-      <Sticker x={540} y={300} te="ములుగు జిల్లా · పాలంపేట" en="PALAMPET, MULUGU DISTRICT" bg={PAL.green} o={(lt - 0.6) / 0.4} rot={-2} />
+      <Sticker x={540} y={300} te="పాలంపేట, ములుగు" bg={PAL.green} o={(lt - 0.6) / 0.4} rot={-2} size={40} />
       <Sticker x={540} y={820} te="రామప్ప గుడి" en="RAMAPPA TEMPLE" bg={PAL.brick} o={(lt - 3.5) / 0.4} rot={3} size={50} />
-      <Sticker x={600} y={1380} te="రామప్ప చెరువు" en="RAMAPPA LAKE" bg="#2A6E8E" o={(lt - 4.0) / 0.4} rot={-3} size={36} />
-      <div style={{position: 'absolute', bottom: 120, left: 0, right: 0, textAlign: 'center', fontFamily: brand.font, fontWeight: 700, fontSize: 20, color: '#fff', textShadow: '0 2px 4px #000'}}>Sentinel-2 cloudless 2020 by EOX (contains modified Copernicus Sentinel data)</div>
     </AbsoluteFill>
   );
 };
@@ -256,9 +247,7 @@ const Engineering: React.FC<Ctx> = ({t, lt}) => (
         <path d="M-260 220 A 300 300 0 0 1 260 220" strokeDasharray="900" strokeDashoffset={900 * (1 - e01((lt - 0.8) / 1.2))} stroke={PAL.hi} />
       </g>
     </Svg>
-    <Kinetic lt={lt} at={0.1} y={330} size={64} color="#FFF6E4" words={[{w: 'ఇది'}, {w: 'మాయ'}, {w: 'కాదు…'}]} step={0.3} />
-    <Kinetic lt={lt} at={1.2} y={470} size={80} color="#FFF6E4" words={[{w: 'కాకతీయుల'}, {w: 'ENGINEERING', hi: true}]} step={0.4} />
-    <Sub en="NOT MAGIC: KAKATIYA ENGINEERING" lt={lt} at={1.6} y={680} color="#FFF6E4" />
+    <Kinetic lt={lt} at={0.4} y={470} size={80} color="#FFF6E4" words={[{w: 'కాకతీయుల'}, {w: 'ENGINEERING', hi: true}]} step={0.4} />
   </AbsoluteFill>
 );
 
@@ -277,8 +266,6 @@ const Build: React.FC<Ctx & {dur: number}> = ({t, lt, dur}) => {
       </Svg>
       <div style={{position: 'absolute', top: 170, left: 0, right: 0, textAlign: 'center'}}>
         <div style={{display: 'inline-block', fontFamily: brand.font, fontWeight: 900, fontSize: 170, color: PAL.ink, transform: `scale(${backOut((lt - 0.2) / 0.4)})`, textShadow: `6px 6px 0 ${PAL.hi}`}}>{yr} <span style={{fontSize: 80}}>AD</span></div>
-        <div style={{fontFamily: TE, fontWeight: 900, fontSize: 50, color: PAL.ink, opacity: e01((lt - 0.8) / 0.4)}}>రామప్ప గుడి నిర్మాణం ప్రారంభం</div>
-        <div style={{fontFamily: brand.font, fontWeight: 800, fontSize: 26, color: PAL.brickD, letterSpacing: 3, opacity: e01((lt - 1.1) / 0.4)}}>CONSTRUCTION BEGINS · KAKATIYA ERA</div>
       </div>
     </AbsoluteFill>
   );
@@ -298,10 +285,7 @@ const TowerZoom: React.FC<Ctx & {xrayAt: number}> = ({t, lt, xrayAt}) => {
         </g>
         {xr > 0 && <rect width={W} height={H} fill={PAL.greenD} opacity={0.35 * xr} />}
       </Svg>
-      <Kinetic lt={lt} at={0.2} y={150} size={62} words={[{w: 'ఈ'}, {w: 'గుడి'}, {w: 'పైన'}, {w: 'ఉన్న'}, {w: 'గోపురం', hi: true}]} step={0.3} out={3.6} />
-      <Sub en="LOOK AT THE TOWER ABOVE THE SANCTUM" lt={lt} at={1} y={350} />
-      <Sticker x={540} y={260} te="తేలికపాటి ఇటుకలు" en="LIGHTWEIGHT POROUS BRICKS" bg={PAL.gold} fg={PAL.ink} o={(lt - xrayAt - 0.4) / 0.4} rot={-2} size={56} />
-      <Sticker x={540} y={1680} te="సాధారణ ఇటుకలు కాదు!" en="NOT ORDINARY BRICKS" bg={PAL.brick} o={(lt - 3.8) / 0.4} rot={3} />
+      <Sticker x={540} y={260} te="తేలికపాటి ఇటుకలు" bg={PAL.gold} fg={PAL.ink} o={(lt - xrayAt - 0.4) / 0.4} rot={-2} size={56} />
     </AbsoluteFill>
   );
 };
@@ -324,8 +308,6 @@ const Pores: React.FC<Ctx> = ({t, lt}) => {
         <circle cx={mx} cy={my} r={R} fill="none" stroke="#fff" strokeWidth={6} opacity={0.6} />
         <path d={`M${mx + R * 0.7} ${my + R * 0.7} L${mx + R * 0.7 + 160 * m} ${my + R * 0.7 + 160 * m}`} stroke={PAL.ink} strokeWidth={46} strokeLinecap="round" />
       </Svg>
-      <Kinetic lt={lt} at={0.2} y={190} size={64} words={[{w: 'చాలా'}, {w: 'చిన్న'}, {w: 'చిన్న'}, {w: 'రంధ్రాలు', hi: true}]} step={0.3} />
-      <Sub en="TINY POCKETS OF AIR INSIDE THE BRICK" lt={lt} at={1} y={390} color="#fff" />
       <Sticker x={540} y={1650} te="గాలి గదులు" en="AIR POCKETS" bg={PAL.green} o={(lt - 2.8) / 0.4} rot={-3} />
     </AbsoluteFill>
   );
@@ -339,18 +321,13 @@ const Density: React.FC<Ctx> = ({lt}) => {
     <AbsoluteFill>
       <Svg><Tank t={lt} amp={0} splashes={[]} /></Svg>
       <div style={{position: 'absolute', left: 60, right: 60, top: 520, height: 1260, background: 'rgba(255,246,228,.88)', borderRadius: 30}} />
-      <Kinetic lt={lt} at={0.1} y={210} size={62} words={[{w: 'సాంద్రత', hi: true}, {w: 'నీటి'}, {w: 'కంటే'}, {w: 'తక్కువ'}]} step={0.35} />
-      <Sub en="DENSITY (g/cm³, APPROX.)" lt={lt} at={0.8} y={400} />
       {rows.map(([te, en, v, c, at], i) => { const k = e01((lt - at) / 0.7); return (
         <div key={i} style={{position: 'absolute', left: X0, top: 620 + i * 300}}>
           <div style={{fontFamily: TE, fontWeight: 900, fontSize: 48, color: PAL.ink, opacity: e01((lt - at) / 0.3)}}>{te}</div>
           <div style={{marginTop: 10, height: 90, width: S * v * k, background: c, borderRadius: 14, border: `5px solid ${PAL.ink}`}} />
-          <div style={{marginTop: 8, fontFamily: brand.font, fontWeight: 800, fontSize: 24, letterSpacing: 2, color: PAL.ink, opacity: e01((lt - at - 0.4) / 0.3)}}>{en}</div>
         </div>
       ); })}
       <div style={{position: 'absolute', left: X0 + S - 3, top: 560, width: 6, height: 1060, background: PAL.water, opacity: e01((lt - 1.2) / 0.3)}} />
-      <div style={{position: 'absolute', left: X0, top: 1640, fontFamily: TE, fontWeight: 900, fontSize: 36, color: '#1F6E9E', opacity: e01((lt - 1.4) / 0.3)}}>← ఇంతకంటే తేలిక అయితే తేలుతుంది</div>
-      <div style={{position: 'absolute', left: X0, top: 1695, fontFamily: brand.font, fontWeight: 800, fontSize: 22, letterSpacing: 2, color: '#1F6E9E', opacity: e01((lt - 1.4) / 0.3)}}>LIGHTER THAN WATER → IT FLOATS</div>
     </AbsoluteFill>
   );
 };
@@ -358,9 +335,7 @@ const Density: React.FC<Ctx> = ({lt}) => {
 const Why: React.FC<Ctx> = ({t, lt}) => (
   <AbsoluteFill>
     <Svg><Ground t={t} /><g transform="translate(540 1100) scale(0.9) translate(-540 -1100)" opacity={0.95}><Temple t={t} /></g><rect width={W} height={H} fill={PAL.greenD} opacity={0.45} /></Svg>
-    <Kinetic lt={lt} at={0.1} y={260} size={66} color="#FFF6E4" words={[{w: '800 ఏళ్ల'}, {w: 'క్రితమే'}, {w: 'ఎందుకు?', hi: true}]} step={0.35} />
     <div style={{position: 'absolute', left: 0, right: 0, top: 700, textAlign: 'center', fontFamily: brand.font, fontWeight: 900, fontSize: 300, color: PAL.hi, textShadow: `10px 10px 0 ${PAL.ink}`, transform: `scale(${backOut((lt - 0.5) / 0.4)}) rotate(${Math.sin(t * 2) * 5}deg)`}}>?</div>
-    <Sticker x={540} y={1500} te="సింపుల్!" en="SIMPLE!" bg={PAL.gold} fg={PAL.ink} o={(lt - 4.6) / 0.35} rot={-4} size={64} />
   </AbsoluteFill>
 );
 
@@ -382,11 +357,8 @@ const Weight: React.FC<Ctx> = ({t, lt}) => {
   return (
     <AbsoluteFill>
       <Svg><Ground t={t} /><MiniTower x={290} k={k} t={t} /><MiniTower x={790} k={k} t={t} light /></Svg>
-      <Kinetic lt={lt} at={0.1} y={180} size={58} words={[{w: 'ఎత్తైన'}, {w: 'గోపురం'}, {w: '='}, {w: 'ఎక్కువ'}, {w: 'బరువు', hi: true}]} step={0.3} />
-      <Sub en="A TALL TOWER MEANS A LOT OF WEIGHT ON WHAT IS BELOW" lt={lt} at={1} y={380} />
       <Sticker x={290} y={1530} te="బరువైన ఇటుకలు" en="HEAVY BRICKS" bg="#E04A2E" o={(lt - 3.6) / 0.4} rot={-3} size={38} />
       <Sticker x={790} y={1530} te="తేలికపాటి ఇటుకలు ✓" en="LIGHT BRICKS" bg={PAL.green} o={(lt - 9.4) / 0.4} rot={3} size={38} />
-      <Kinetic lt={lt} at={7.6} y={1690} size={50} color="#FFF6E4" words={[{w: 'బరువు'}, {w: 'తగ్గింది', hi: true}, {w: '→'}, {w: 'నిర్మాణం'}, {w: 'సురక్షితం'}]} step={0.25} />
     </AbsoluteFill>
   );
 };
@@ -404,9 +376,7 @@ const Blueprint: React.FC<Ctx> = ({t, lt}) => {
       <Sticker x={860} y={500} te="తేలికపాటి ఇటుక గోపురం" en="LIGHT-BRICK TOWER" bg={PAL.gold} fg={PAL.ink} o={(lt - 1.2) / 0.4} rot={2} size={34} />
       <Sticker x={300} y={1440} te="రాతి స్తంభాలు, గోడలు" en="STONE PILLARS & WALLS" bg={PAL.stoneD} o={(lt - 2.0) / 0.4} rot={-3} size={34} />
       <Sticker x={800} y={1440} te="ఎత్తైన వేదిక" en="RAISED PLATFORM" bg={PAL.stoneD} o={(lt - 2.8) / 0.4} rot={3} size={34} />
-      <Kinetic lt={lt} at={0.2} y={1610} size={56} color="#FFF6E4" words={[{w: 'అందం'}, {w: 'మాత్రమే'}, {w: 'కాదు…'}]} step={0.3} />
       <Kinetic lt={lt} at={2.2} y={1700} size={70} color="#FFF6E4" words={[{w: 'CONSTRUCTION'}, {w: 'SCIENCE', hi: true}]} step={0.35} />
-      <div style={{position: 'absolute', bottom: 120, left: 0, right: 0, textAlign: 'center', fontFamily: brand.font, fontWeight: 700, fontSize: 20, color: '#fff', textShadow: '0 2px 3px #000'}}>Illustration, not to scale</div>
     </AbsoluteFill>
   );
 };
@@ -424,15 +394,12 @@ const Dusk: React.FC<Ctx & {unescoAt: number; thinkAt: number}> = ({t, lt, unesc
         </g>
         {Array.from({length: 16}).map((_, i) => { const x = (rnd(i, 3) * W + Math.sin(t * 0.7 + i) * 40), y = 600 + rnd(i, 5) * 700 + Math.cos(t * 0.9 + i) * 30; return <circle key={i} cx={x} cy={y} r={4} fill="#FFE98A" opacity={0.5 + 0.5 * Math.sin(t * 3 + i)} />; })}
       </Svg>
-      <Kinetic lt={lt} at={0.2} y={180} size={62} color="#FFF6E4" words={[{w: 'ఇది'}, {w: 'కేవలం'}, {w: 'ఒక'}, {w: 'గుడి'}, {w: 'కాదు…', hi: true}]} step={0.3} out={unescoAt - 0.3} />
-      <Kinetic lt={lt} at={2.2} y={360} size={44} color="#FFF6E4" words={[{w: 'ఆలోచన'}, {w: '·'}, {w: 'శాస్త్రం'}, {w: '·'}, {w: 'కళ', hi: true}]} step={0.3} out={unescoAt - 0.3} />
       {u > 0 && <div style={{position: 'absolute', left: 540, top: 470, transform: `translate(-50%,-50%) scale(${u}) rotate(${sp}deg)`, width: 470, height: 470, borderRadius: '50%', background: '#FFF6E4', border: `12px solid ${PAL.gold}`, boxShadow: '0 0 0 8px #fff, 0 20px 40px rgba(0,0,0,.4)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center'}}>
         <div style={{fontFamily: brand.font, fontWeight: 900, fontSize: 44, color: PAL.ink, letterSpacing: 2}}>UNESCO</div>
         <div style={{fontFamily: brand.font, fontWeight: 900, fontSize: 26, color: PAL.ink, letterSpacing: 3}}>WORLD HERITAGE SITE</div>
         <div style={{fontFamily: brand.font, fontWeight: 900, fontSize: 110, color: PAL.brick, lineHeight: 1}}>2021</div>
         <div style={{fontFamily: TE, fontWeight: 900, fontSize: 34, color: PAL.ink}}>ప్రపంచ వారసత్వ సంపద</div>
       </div>}
-      <Kinetic lt={lt} at={thinkAt} y={1690} size={46} color="#FFF6E4" words={[{w: '800 ఏళ్ల'}, {w: 'క్రితమే'}, {w: 'ఇంతటి'}, {w: 'Engineering!', hi: true}]} step={0.3} />
     </AbsoluteFill>
   );
 };

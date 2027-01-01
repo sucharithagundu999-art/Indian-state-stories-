@@ -20,6 +20,7 @@ import {SangamEarth, SG_FRAMES, SG_FPS} from './sangam/SangamEarth';
 import {HydWater, HW_FRAMES, HW_FPS} from './hydwater/HydWater';
 import {Ramappa, RM_FRAMES, RM_FPS} from './ramappa/Ramappa';
 import {ThousandPillars, TP_FRAMES, TP_FPS} from './thousand/Thousand';
+import {Rudrama, RD_FRAMES, RD_FPS} from './rudrama/Rudrama';
 export const Root: React.FC = () => (
   <>
     <Composition id="BrandDemo" component={Demo} durationInFrames={210} fps={30} width={1080} height={1920} />
@@ -39,7 +40,8 @@ export const Root: React.FC = () => (
     <Composition id="KrishnaEarth" component={KrishnaEarth} durationInFrames={KR_FRAMES} fps={KR_FPS} width={1080} height={1920} />
     <Composition id="SangamEarth" component={SangamEarth} durationInFrames={SG_FRAMES} fps={SG_FPS} width={1080} height={1920} />
     <Composition id="HydWater" component={HydWater} durationInFrames={HW_FRAMES} fps={HW_FPS} width={1080} height={1920} />
-    <Composition id="ThousandPillars" component={ThousandPillars} durationInFrames={TP_FRAMES} fps={TP_FPS} width={1080} height={1920} />
+    <Composition id="Rudrama" component={Rudrama} durationInFrames={RD_FRAMES} fps={RD_FPS} width={1080} height={1920} />
+      <Composition id="ThousandPillars" component={ThousandPillars} durationInFrames={TP_FRAMES} fps={TP_FPS} width={1080} height={1920} />
       <Composition id="Ramappa" component={Ramappa} durationInFrames={RM_FRAMES} fps={RM_FPS} width={1080} height={1920} />
     <Composition id="IntroPost" component={IntroPost} durationInFrames={1} fps={30} width={1080} height={1350} />
   </>

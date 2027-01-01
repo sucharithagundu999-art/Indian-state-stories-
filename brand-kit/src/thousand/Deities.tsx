@@ -5,7 +5,7 @@ import {W, H, rnd} from '../godavari/paint';
 // Drawn in traditional iconography (attributes, posture, colours), respectful and simple; 1080×1920 coordinates.
 const INK = '#2A1A1A', GOLD = '#F2B33D', GOLDL = '#FFE27A';
 
-const Face: React.FC<{cx: number; cy: number; r: number; skin: string; closed?: boolean; namam?: boolean; vibhuti?: boolean; eye3?: boolean}> = ({cx, cy, r, skin, closed, namam, vibhuti, eye3}) => (
+export const Face: React.FC<{cx: number; cy: number; r: number; skin: string; closed?: boolean; namam?: boolean; vibhuti?: boolean; eye3?: boolean}> = ({cx, cy, r, skin, closed, namam, vibhuti, eye3}) => (
   <g>
     <ellipse cx={cx} cy={cy} rx={r * 0.86} ry={r} fill={skin} stroke={INK} strokeWidth={5} />
     {/* ears with earrings */}

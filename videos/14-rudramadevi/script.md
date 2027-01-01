@@ -11,6 +11,9 @@
 ## Narration
 The user's script with the added Marco Polo hook line (chat of 1–2 Jan 2027).
 
+## Look
+Restyled (2 Jan 2027) after a reference reel the user shared: warm golden sunset, marigolds, petals, red and gold saree, palace court, army charge, crowd with folded hands. Illustrated, not copied.
+
 ## Shot list (silent draft, placeholder timings)
 0:00 stone inscription, "రుద్రదేవ మహారాజు" carved in, Kala Thoranam and Orugallu fort wall ·
 0:05 Marco Polo: ship reaches the Kakatiya port (Motupalli), his book with a sketch of the queen ·
